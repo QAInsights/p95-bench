@@ -88,6 +88,16 @@ const disableAnimationFrames = page => page.addInitScript(() => {
   window.cancelAnimationFrame = () => {};
 });
 
+async function controlledHeroImage(url) {
+  const page = await browser.newPage();
+  await disableAnimationFrames(page);
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const image = await canvasImage(page);
+  await page.close();
+  return image;
+}
+
 test('rankings sorting and filtering work in a browser', async t => {
   if (!executablePath) return t.skip('Chrome is unavailable');
 
@@ -156,6 +166,14 @@ test('hero keeps controls and motion in sync with reduced-motion changes', async
   await page.waitForTimeout(180);
   assert.equal(await canvasImage(page), frozen);
   await page.close();
+});
+
+test('hero does not wrap precise offsets at the scenario cycle', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+
+  const firstCycle = await controlledHeroImage(`${baseUrl}?t=500`);
+  const laterCycle = await controlledHeroImage(`${baseUrl}?t=20500`);
+  assert.notEqual(laterCycle, firstCycle);
 });
 
 test('reduced motion preserves the requested playback offset', async t => {
