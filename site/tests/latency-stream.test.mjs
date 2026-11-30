@@ -39,6 +39,11 @@ test('gc pauses and cold start lift p95 above steady state', () => {
   assert.ok(cold > steady, `expected cold start p95 (${cold}) > steady (${steady})`);
 });
 
+test('sampleWindow stays bounded for oversized timestamps', () => {
+  const result = sampleWindow(1e18);
+  assert.ok(Array.isArray(result.points));
+});
+
 test('scaleLatency maps bounds onto [0, 1] logarithmically', () => {
   assert.equal(scaleLatency(MIN_MS), 0);
   assert.equal(scaleLatency(MIN_MS / 2), 0);

@@ -64,7 +64,7 @@ main > section { min-width: 0; }
 .pause:hover { color: var(--lime); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pause { display: inline; }
+  html:not(.is-still) .pause { display: inline; }
   .intro h1, .intro .meta, .tail { animation: hero-enter 550ms var(--ease-out-quint) both; }
   .tail { animation-delay: 80ms; }
   .intro .meta { animation-delay: 160ms; }

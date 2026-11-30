@@ -1,4 +1,4 @@
-import { SLOT_MS, WINDOW_MS, phase, sampleWindow, scaleLatency } from './latency-stream.mjs';
+import { CYCLE_MS, SLOT_MS, WINDOW_MS, phase, sampleWindow, scaleLatency } from './latency-stream.mjs';
 
 const smooth = x => {
   const c = Math.max(0, Math.min(1, x));
@@ -84,6 +84,11 @@ function drawLine(ctx, width, line, p95, colors) {
   ctx.fillText(value, gap + 2, ty);
 }
 
+const startOffset = value => {
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return value % CYCLE_MS;
+};
+
 export function mountLatencyStream(root) {
   if (!root) return () => {};
   const canvas = root.querySelector('canvas');
@@ -96,14 +101,19 @@ export function mountLatencyStream(root) {
   const params = new URLSearchParams(location.search);
   const at = Number(params.get('t'));
   const still = Number(params.get('still'));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasStill = Number.isFinite(still) && still > 0;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let width = 0;
   let height = 0;
-  let p95 = null;
   let hot = -1;
   let rafId = 0;
-  let elapsed = Number.isFinite(at) && at > 0 ? at : 0;
+  let running = false;
+  let started = false;
+  let active = true;
+  let onscreen = true;
+  let last = 0;
+  let elapsed = startOffset(at);
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -114,10 +124,9 @@ export function mountLatencyStream(root) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
-  const draw = (t, dt) => {
+  const draw = t => {
     if (!width || !height) return;
-    const { points, p95: target } = sampleWindow(t);
-    p95 = p95 === null || dt <= 0 ? target : p95 + (target - p95) * (1 - Math.exp(-dt / 240));
+    const { points, p95 } = sampleWindow(t);
     const top = 22;
     const bottom = height - 1;
     const y = ms => bottom - scaleLatency(ms) * (bottom - top);
@@ -141,40 +150,58 @@ export function mountLatencyStream(root) {
     }
   };
 
-  const ro = new ResizeObserver(() => {
-    resize();
-    draw(elapsed, 0);
-  });
-  ro.observe(canvas);
-  resize();
-
-  if (still || reduced) {
-    document.documentElement.classList.toggle('is-still', Boolean(still));
-    elapsed = (Math.max(1, Math.min(4, still || 2)) - 1) * SLOT_MS + 4200;
-    const render = () => {
-      resize();
-      draw(elapsed, 0);
-    };
-    render();
-    document.fonts?.ready?.then(render);
-    return () => ro.disconnect();
-  }
-
-  let last = performance.now();
-  let onscreen = true;
   const tick = now => {
+    if (!running) return;
     const dt = Math.min(now - last, 50);
     last = now;
     if (onscreen && !root.classList.contains('is-paused')) {
       elapsed += dt;
-      draw(elapsed, dt);
+      draw(elapsed);
     }
     rafId = requestAnimationFrame(tick);
   };
 
-  draw(elapsed, 0);
-  document.fonts?.ready?.then(() => draw(elapsed, 0));
-  rafId = requestAnimationFrame(tick);
+  const start = () => {
+    if (running) return;
+    running = true;
+    started = true;
+    last = performance.now();
+    draw(elapsed);
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const stop = () => {
+    running = false;
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  };
+
+  const staticElapsed = () => {
+    const scene = hasStill ? Math.max(1, Math.min(4, still)) : 2;
+    return (scene - 1) * SLOT_MS + 4200;
+  };
+
+  const renderStill = () => {
+    if (hasStill || !started) elapsed = staticElapsed();
+    resize();
+    draw(elapsed);
+  };
+
+  const syncMotion = () => {
+    if (hasStill || reducedMotion.matches) {
+      stop();
+      renderStill();
+    } else {
+      start();
+    }
+  };
+
+  const ro = new ResizeObserver(() => {
+    resize();
+    draw(elapsed);
+  });
+  ro.observe(canvas);
+  resize();
 
   const io = new IntersectionObserver(([entry]) => {
     onscreen = entry.isIntersecting;
@@ -184,17 +211,26 @@ export function mountLatencyStream(root) {
 
   const onToggle = () => {
     const paused = root.classList.toggle('is-paused');
-    if (button) {
-      button.textContent = paused ? 'Play' : 'Pause';
-      button.setAttribute('aria-pressed', String(paused));
-    }
+    if (button) button.textContent = paused ? 'Play' : 'Pause';
   };
   button?.addEventListener('click', onToggle);
 
+  if (hasStill) document.documentElement.classList.add('is-still');
+  reducedMotion.addEventListener('change', syncMotion);
+  syncMotion();
+  document.fonts?.ready?.then(() => {
+    if (!active) return;
+    if (hasStill || reducedMotion.matches) renderStill();
+    else draw(elapsed);
+  });
+
   return () => {
-    cancelAnimationFrame(rafId);
+    active = false;
+    stop();
     ro.disconnect();
     io.disconnect();
+    reducedMotion.removeEventListener('change', syncMotion);
     button?.removeEventListener('click', onToggle);
+    if (hasStill) document.documentElement.classList.remove('is-still');
   };
 }

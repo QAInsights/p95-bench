@@ -9,6 +9,7 @@ export const MAX_MS = 800;       // …to MAX_MS (values above are clamped)
 const BASE_MS = 105;             // median latency in steady state
 
 export const SCENARIOS = ['steady state', 'gc pauses', 'cold start', 'saturation'];
+export const CYCLE_MS = SCENARIOS.length * SLOT_MS;
 
 export function hash(k, salt) {
   let x = Math.imul(k, 0x9e3779b1) ^ Math.imul(salt + 1, 0x85ebca77);
@@ -23,8 +24,7 @@ const gauss = k => Math.sqrt(-2 * Math.log(hash(k, 1) || 1e-9)) * Math.cos(2 * M
 export const arrival = k => k * STEP_MS + hash(k, 3) * STEP_MS * 0.9;
 
 export function phase(t) {
-  const cycle = SCENARIOS.length * SLOT_MS;
-  const s = ((t % cycle) + cycle) % cycle;
+  const s = ((t % CYCLE_MS) + CYCLE_MS) % CYCLE_MS;
   return { index: Math.floor(s / SLOT_MS), local: s % SLOT_MS, u: (s % SLOT_MS) / SLOT_MS };
 }
 
@@ -45,7 +45,11 @@ export function percentile(values, p) {
 /** Requests visible at time t (age in ms, latency in ms) and their p95. */
 export function sampleWindow(t) {
   const points = [];
-  for (let k = Math.floor((t - WINDOW_MS) / STEP_MS) - 1; k <= Math.floor(t / STEP_MS); k++) {
+  const first = Math.floor((t - WINDOW_MS) / STEP_MS) - 1;
+  const last = Math.floor(t / STEP_MS);
+  const count = Math.min(Math.max(0, last - first), Math.ceil(WINDOW_MS / STEP_MS) + 3);
+  for (let offset = 0; offset <= count; offset++) {
+    const k = first + offset;
     const age = t - arrival(k);
     if (age >= 0 && age <= WINDOW_MS) points.push({ age, ms: latency(k) });
   }
