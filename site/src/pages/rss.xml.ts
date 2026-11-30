@@ -1,7 +1,7 @@
 import data from '../data/leaderboard-p95-core.json';
 import { boardModels } from '../lib/board.mjs';
 import { modelSlug } from '../lib/scores.mjs';
-import { SITE_URL } from '../lib/seo.mjs';
+import { canonicalUrl, SITE_URL } from '../lib/seo.mjs';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -22,7 +22,7 @@ export function GET() {
     '    <description>Latest AI performance testing benchmark runs across JMeter, k6, Locust, and Gatling.</description>',
     '    <language>en-us</language>',
     ...items.map(m => {
-      const link = `${SITE_URL}/models/${m.slug}`;
+      const link = canonicalUrl(`/models/${m.slug}/`);
       const pub = m.runDate ? new Date(m.runDate).toUTCString() : new Date().toUTCString();
       const desc = `${m.name} (${m.providerLabel}) scored ${m.score.toFixed(1)}/100 on P95 Bench Core at $${m.cost.toFixed(2)} total cost across ${m.taskCount} tasks.`;
       return [

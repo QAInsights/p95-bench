@@ -38,7 +38,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
   name: pageTitle,
-  url: canonicalUrl(`/models/${slug}`),
+  url: canonicalUrl(`/models/${slug}/`),
   description: pageDesc,
   isPartOf: { "@id": `${SITE_URL}/#website` },
 };
@@ -51,7 +51,7 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={pageDesc} />
     <meta name="theme-color" content="#0c0b10" />
-    <SeoHead title={pageTitle} description={pageDesc} path={`/models/${slug}`} jsonLd={jsonLd} />
+    <SeoHead title={pageTitle} description={pageDesc} path={`/models/${slug}/`} jsonLd={jsonLd} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -60,7 +60,7 @@ const jsonLd = {
   <body>
     <header class="top">
       <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
-      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href={`/?model=${slug}#tradeoffs`}>View in 3D</a><a href="/tasks">Tasks</a><a href={REPO_URL}>GitHub ↗</a></nav>
+      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href={`/?model=${slug}#tradeoffs`} rel="nofollow">View in 3D</a><a href="/tasks/">Tasks</a><a href={REPO_URL}>GitHub ↗</a></nav>
     </header>
 
     <main>
@@ -87,7 +87,7 @@ const jsonLd = {
             <tbody>
               {toolRows.map(r => (
                 <tr>
-                  <td><a href={`/tools/${r.tool}`}>{r.label}</a></td>
+                  <td><a href={`/tools/${r.tool}/`}>{r.label}</a></td>
                   <td class="n strong">{r.score === null ? "—" : r.score.toFixed(1)}</td>
                   <td class="n">{formatCost(r.cost)}</td>
                 </tr>
@@ -113,7 +113,7 @@ const jsonLd = {
 
     <footer class="bottom">
       <span>Pack {data.pack_id} · {model.key}</span>
-      <a href={`/?model=${slug}#tradeoffs`}>Inspect {model.name} in 3D Chamber →</a>
+      <a href={`/?model=${slug}#tradeoffs`} rel="nofollow">Inspect {model.name} in 3D Chamber →</a>
     </footer>
   </body>
 </html>

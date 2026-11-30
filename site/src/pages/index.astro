@@ -57,7 +57,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
   <body>
     <header class="top">
       <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
-      <nav aria-label="Site"><a href="#rankings">Rankings</a><a href="/tasks">Tasks</a><a href="#method">Method</a><a href={repo}>GitHub ↗</a></nav>
+      <nav aria-label="Site"><a href="#rankings">Rankings</a><a href="/tasks/">Tasks</a><a href="#method">Method</a><a href={repo}>GitHub ↗</a></nav>
     </header>
 
     <main>
@@ -113,7 +113,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
               {models.map((m, i) => (
                 <tr data-search={`${m.name} ${m.providerLabel}`}>
                   <td class="rank" data-value={i + 1}>{i + 1}</td>
-                  <td data-value={m.name}><a class="model-link" href={`/models/${modelSlug(m.key.split("/").slice(1).join("/"))}`}><span class="swatch" style={`background:${m.color}`}></span>{m.name}</a> <span class="provider">{m.providerLabel}</span></td>
+                  <td data-value={m.name}><a class="model-link" href={`/models/${modelSlug(m.key.split("/").slice(1).join("/"))}/`}><span class="swatch" style={`background:${m.color}`}></span>{m.name}</a> <span class="provider">{m.providerLabel}</span></td>
                   <td class="n strong" data-value={m.score}>{m.score.toFixed(1)}</td>
                   {tools.map(t => { const v = toolScore(m, t); return <td class="n" data-value={v ?? -1}>{v === null ? "—" : <span class={v === toolBest[t] ? "tool-best" : undefined}>{v === toolBest[t] && <span class="visually-hidden">best </span>}{v.toFixed(1)}</span>} <span class="provider">{formatCost(m.toolCosts[t])}</span></td>; })}
                   <td class="n" data-value={m.cost}>{formatCost(m.cost)}</td>
@@ -150,7 +150,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
       <section aria-labelledby="by-tool-title">
         <h2 id="by-tool-title" class="label">By tool <span>dedicated leaderboards</span></h2>
         <div class="tool-links">
-          {tools.map(t => <a class="tool-link-card" href={`/tools/${t}`}><strong>{toolLabel(t)}</strong><span>{tasks.length} tasks →</span></a>)}
+          {tools.map(t => <a class="tool-link-card" href={`/tools/${t}/`}><strong>{toolLabel(t)}</strong><span>{tasks.length} tasks →</span></a>)}
         </div>
       </section>
 
@@ -159,7 +159,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
       <section id="method" aria-labelledby="method-title" class="method">
         <h2 id="method-title" class="label">Method</h2>
         <ul>
-          <li>{tasks.length} public scenarios across {categories.length} categories, each written for all {tools.length} tools ({tasks.length * tools.length} tasks). Every task is <a href="/tasks">listed</a> and in the repo.</li>
+          <li>{tasks.length} public scenarios across {categories.length} categories, each written for all {tools.length} tools ({tasks.length * tools.length} tasks). Every task is <a href="/tasks/">listed</a> and in the repo.</li>
           <li>Each model answers every task through the provider's own API in its standard reasoning mode. If a script fails to compile or run, or an analysis answer is malformed, the model sees the error once and can fix it; the final answer is scored.</li>
           <li>Scripts run in isolated containers against a demo shop; the same graders score every tool.</li>
           <li>Score = 95% quality + 5% efficiency (output tokens and latency). Cost is token usage at list price.</li>

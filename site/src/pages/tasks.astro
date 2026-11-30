@@ -28,7 +28,7 @@ const jsonLd = tasksJsonLd({ scenarioCount: tasks.length, taskTotal: tasks.lengt
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={pageDesc} />
     <meta name="theme-color" content="#0c0b10" />
-    <SeoHead title={pageTitle} description={pageDesc} path="/tasks" jsonLd={jsonLd} />
+    <SeoHead title={pageTitle} description={pageDesc} path="/tasks/" jsonLd={jsonLd} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -39,7 +39,7 @@ const jsonLd = tasksJsonLd({ scenarioCount: tasks.length, taskTotal: tasks.lengt
   <body>
     <header class="top">
       <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
-      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks" aria-current="page">Tasks</a><a href="/#method">Method</a><a href={repo}>GitHub ↗</a></nav>
+      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks/" aria-current="page">Tasks</a><a href="/#method">Method</a><a href={repo}>GitHub ↗</a></nav>
     </header>
 
     <main>

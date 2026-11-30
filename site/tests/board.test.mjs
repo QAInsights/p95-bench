@@ -196,7 +196,7 @@ test('pages use the Core leaderboard and task pack without Matrix-only copy', as
   assert.match(page, /Core · \{tasks\.length\} scenarios × \{tools\.length\} tools = \{tasks\.length \* tools\.length\} tasks/);
   assert.doesNotMatch(page, /40 scenarios/);
   assert.doesNotMatch(page, /JMeter three-phase workload reference/);
-  assert.match(page, /href="\/tasks"/);
+  assert.match(page, /href="\/tasks\/"/);
   assert.match(page, /class="reasoning-context" id="reasoning-context"/);
   assert.match(page, /used for every model in this chart/);
   assert.match(page, /aria-describedby=\{sharedReasoning \? "reasoning-context chart-note" : "chart-note"\}/);

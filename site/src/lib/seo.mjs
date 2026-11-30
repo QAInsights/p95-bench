@@ -3,7 +3,9 @@ export const REPO_URL = 'https://github.com/QAInsights/p95-bench';
 
 export function canonicalUrl(pathname = '/') {
   const clean = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  return `${SITE_URL}${clean}`;
+  const hasExtension = /\/[^/]+\.[a-z0-9]+$/i.test(clean);
+  const normalized = clean === '/' || clean.endsWith('/') || hasExtension ? clean : `${clean}/`;
+  return `${SITE_URL}${normalized}`;
 }
 
 export function homeJsonLd({ models, taskTotal, scenarioCount, runDate }) {
@@ -89,7 +91,7 @@ export function tasksJsonLd({ scenarioCount, taskTotal }) {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'P95 Bench Core Tasks',
-    url: canonicalUrl('/tasks'),
+    url: canonicalUrl('/tasks/'),
     description: `All ${scenarioCount} public performance testing scenarios across JMeter, k6, Locust, and Gatling (${taskTotal} executable tasks).`,
     isPartOf: { '@id': `${SITE_URL}/#website` },
   };

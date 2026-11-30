@@ -38,7 +38,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   name: `P95 Bench ${label} Model Rankings`,
-  url: canonicalUrl(`/tools/${tool}`),
+  url: canonicalUrl(`/tools/${tool}/`),
   description: pageDesc,
   isPartOf: { "@id": `${SITE_URL}/#website` },
   numberOfItems: ranked.length,
@@ -46,7 +46,7 @@ const jsonLd = {
     "@type": "ListItem",
     position: i + 1,
     name: `${m.name} (${m.providerLabel}) — ${m.toolScore.toFixed(1)}/100 on ${label}`,
-    url: canonicalUrl(`/models/${m.slug}`),
+    url: canonicalUrl(`/models/${m.slug}/`),
   })),
 };
 ---
@@ -58,7 +58,7 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={pageDesc} />
     <meta name="theme-color" content="#0c0b10" />
-    <SeoHead title={pageTitle} description={pageDesc} path={`/tools/${tool}`} jsonLd={jsonLd} />
+    <SeoHead title={pageTitle} description={pageDesc} path={`/tools/${tool}/`} jsonLd={jsonLd} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -67,14 +67,14 @@ const jsonLd = {
   <body>
     <header class="top">
       <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
-      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/#tradeoffs">3D</a><a href="/tasks">Tasks</a><a href={REPO_URL}>GitHub ↗</a></nav>
+      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/#tradeoffs">3D</a><a href="/tasks/">Tasks</a><a href={REPO_URL}>GitHub ↗</a></nav>
     </header>
 
     <main>
       <section class="page-intro">
         <h1>Best AI models for <span class="lime">{label}</span></h1>
         <p>{ranked.length} models evaluated across {tasks.length} executable {label} tasks covering repair, migration, correlation, workload shaping, and results analysis.</p>
-        <p class="meta">Other tools: {TOOLS.filter(t => t !== tool).map((t, idx) => <>{idx > 0 && " · "}<a href={`/tools/${t}`}>{toolLabel(t)}</a></>)}</p>
+        <p class="meta">Other tools: {TOOLS.filter(t => t !== tool).map((t, idx) => <>{idx > 0 && " · "}<a href={`/tools/${t}/`}>{toolLabel(t)}</a></>)}</p>
       </section>
 
       <section aria-labelledby="tool-rankings-title">
@@ -86,7 +86,7 @@ const jsonLd = {
               {ranked.map((m, i) => (
                 <tr>
                   <td class="rank">{i + 1}</td>
-                  <td><a href={`/models/${m.slug}`}><span class="swatch" style={`background:${m.color}`}></span>{m.name}</a> <span class="provider">{m.providerLabel}</span></td>
+                  <td><a href={`/models/${m.slug}/`}><span class="swatch" style={`background:${m.color}`}></span>{m.name}</a> <span class="provider">{m.providerLabel}</span></td>
                   <td class="n strong">{m.toolScore.toFixed(1)}</td>
                   <td class="n">{m.score.toFixed(1)}</td>
                   <td class="n">{formatCost(m.toolCost)}</td>

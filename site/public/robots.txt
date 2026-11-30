@@ -1,17 +1,22 @@
 User-agent: *
 Allow: /
+Disallow: /cdn-cgi/
 
 # Explicitly welcome AI search and citation crawlers (AEO / GEO)
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /cdn-cgi/
 
 Sitemap: https://p95.qainsights.com/sitemap.xml
