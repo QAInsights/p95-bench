@@ -1,0 +1,28 @@
+---
+import { SCENARIOS } from "../lib/latency-stream.mjs";
+---
+
+<figure class="tail" id="tail">
+  <div class="tail-stage">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="tail-meta">
+    <span class="scenario-wrap" aria-hidden="true">
+      <span class="live-dot"></span>
+      <span class="scenarios">
+        {SCENARIOS.map((name, idx) => (
+          <span class={idx === 0 ? "scenario is-hot" : "scenario"}>{name}</span>
+        ))}
+      </span>
+    </span>
+    <button type="button" class="pause" aria-pressed="false">Pause</button>
+  </div>
+  <figcaption class="visually-hidden">
+    Illustration of a load test. Each dot is a request, plotted by latency as it arrives. A line tracks the 95th percentile of the last four seconds, and the slowest five percent glow above it. Traffic cycles through steady state, GC pauses, a cold start and saturation. Simulated, not a measured result.
+  </figcaption>
+</figure>
+
+<script>
+  import { mountLatencyStream } from "../lib/latency-stage.mjs";
+  mountLatencyStream(document.querySelector("#tail"));
+</script>
