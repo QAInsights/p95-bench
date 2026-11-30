@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { test } from 'node:test';
+import { after, before, test } from 'node:test';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -49,18 +49,39 @@ async function serveStatic() {
   return server;
 }
 
+const executablePath = chromeExecutable();
+let server;
+let browser;
+let baseUrl;
+
+before(async () => {
+  if (!executablePath) return;
+  execFileSync('npm', ['run', 'build'], { cwd: siteDir, stdio: 'pipe' });
+  server = await serveStatic();
+  browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
+  baseUrl = `http://127.0.0.1:${server.address().port}/`;
+});
+
+after(async () => {
+  await browser?.close();
+  if (server) await new Promise(resolveClose => server.close(resolveClose));
+});
+
+const canvasImage = page => page.locator('#tail canvas').evaluate(canvas => canvas.toDataURL());
+
+async function waitForCanvasChange(page, previous) {
+  await page.waitForFunction(
+    beforeImage => document.querySelector('#tail canvas').toDataURL() !== beforeImage,
+    previous,
+    { timeout: 1500 },
+  );
+}
+
 test('rankings sorting and filtering work in a browser', async t => {
-  const executablePath = chromeExecutable();
   if (!executablePath) return t.skip('Chrome is unavailable');
 
-  execFileSync('npm', ['run', 'build'], { cwd: siteDir, stdio: 'pipe' });
-  const server = await serveStatic();
-  t.after(() => new Promise(resolveClose => server.close(resolveClose)));
-  const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
-  t.after(() => browser.close());
-
   const page = await browser.newPage();
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.goto(baseUrl);
   const visibleModels = () => page.$$eval('#rankings-table tbody tr', rows =>
     rows.filter(row => !row.hidden).map(row => row.cells[1].textContent.trim()));
 
@@ -80,4 +101,69 @@ test('rankings sorting and filtering work in a browser', async t => {
   assert.deepEqual(await visibleModels(), ['Gemini 4 Neon Google']);
   await page.fill('#model-filter', '');
   assert.equal((await visibleModels()).length, totalRows);
+  await page.close();
+});
+
+test('hero pause freezes playback and play resumes it', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+
+  const page = await browser.newPage();
+  await page.goto(`${baseUrl}?t=500`);
+  await page.waitForSelector('#tail .pause', { state: 'visible' });
+  const first = await canvasImage(page);
+  await waitForCanvasChange(page, first);
+
+  await page.click('#tail .pause');
+  assert.equal(await page.textContent('#tail .pause'), 'Play');
+  const paused = await canvasImage(page);
+  await page.waitForTimeout(180);
+  assert.equal(await canvasImage(page), paused);
+
+  await page.click('#tail .pause');
+  assert.equal(await page.textContent('#tail .pause'), 'Pause');
+  await waitForCanvasChange(page, paused);
+  await page.close();
+});
+
+test('hero keeps controls and motion in sync with reduced-motion changes', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+
+  const page = await browser.newPage();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(baseUrl);
+  assert.equal(await page.locator('#tail .pause').isVisible(), false);
+  const reduced = await canvasImage(page);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.equal(await page.locator('#tail .pause').isVisible(), true);
+  await waitForCanvasChange(page, reduced);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await page.locator('#tail .pause').isVisible(), false);
+  await page.waitForTimeout(80);
+  const frozen = await canvasImage(page);
+  await page.waitForTimeout(180);
+  assert.equal(await canvasImage(page), frozen);
+  await page.close();
+});
+
+test('explicit still mode hides the inert pause control', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+
+  const page = await browser.newPage();
+  await page.goto(`${baseUrl}?still=1`);
+  await page.waitForSelector('#tail canvas');
+  assert.equal(await page.locator('#tail .pause').isVisible(), false);
+  await page.close();
+});
+
+test('oversized time offsets still animate', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+
+  const page = await browser.newPage();
+  await page.goto(`${baseUrl}?t=1e18`);
+  await page.waitForSelector('#tail canvas');
+  const first = await canvasImage(page);
+  await waitForCanvasChange(page, first);
+  await page.close();
 });

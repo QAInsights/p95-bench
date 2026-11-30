@@ -10,6 +10,7 @@ import { attemptFraction, modelSlug } from "../lib/scores.mjs";
 import AgentSystems from "../components/AgentSystems.astro";
 import ParetoChamber from "../components/ParetoChamber.astro";
 import FaqSection from "../components/FaqSection.astro";
+import HeroLatencyStream from "../components/HeroLatencyStream.astro";
 import SeoHead from "../components/SeoHead.astro";
 import { homeJsonLd } from "../lib/seo.mjs";
 import { parseAgentSystems, agentComparisons, agentDisplay } from "../lib/agent-systems.mjs";
@@ -63,6 +64,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
     <main>
       <section class="intro">
         <h1><span class="lime">P95 Bench</span> measures how well language models write, fix and analyse performance tests in JMeter, k6, Locust and Gatling.</h1>
+        <HeroLatencyStream />
         <p class="meta">{sharedReasoning && <span class="reasoning-pill">{sharedReasoning}</span>}Core · {tasks.length} scenarios × {tools.length} tools = {tasks.length * tools.length} tasks · {models.length} models{updated && <> · updated {updated}</>}</p>
       </section>
 
