@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  CYCLE_MS,
   MAX_MS,
   MIN_MS,
   SCENARIOS,
@@ -11,6 +12,7 @@ import {
   sampleWindow,
   scaleLatency,
 } from '../src/lib/latency-stream.mjs';
+import { MAX_PRECISE_TIME_OFFSET_MS, playbackStartOffset } from '../src/lib/latency-stage.mjs';
 
 test('phase cycles deterministically across all four scenarios', () => {
   assert.equal(SCENARIOS.length, 4);
@@ -42,6 +44,18 @@ test('gc pauses and cold start lift p95 above steady state', () => {
 test('sampleWindow stays bounded for oversized timestamps', () => {
   const result = sampleWindow(1e18);
   assert.ok(Array.isArray(result.points));
+});
+
+test('playback offsets preserve precise times beyond the first scenario cycle', () => {
+  const t = CYCLE_MS + 500;
+  assert.equal(playbackStartOffset(t), t);
+  assert.notEqual(sampleWindow(t).p95, sampleWindow(500).p95);
+});
+
+test('playback offsets clamp only imprecise oversized times', () => {
+  assert.equal(playbackStartOffset(MAX_PRECISE_TIME_OFFSET_MS), MAX_PRECISE_TIME_OFFSET_MS);
+  assert.equal(playbackStartOffset(MAX_PRECISE_TIME_OFFSET_MS + 500), MAX_PRECISE_TIME_OFFSET_MS);
+  assert.equal(playbackStartOffset(1e18), MAX_PRECISE_TIME_OFFSET_MS);
 });
 
 test('scaleLatency maps bounds onto [0, 1] logarithmically', () => {

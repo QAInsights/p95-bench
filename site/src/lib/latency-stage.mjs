@@ -1,4 +1,4 @@
-import { CYCLE_MS, SLOT_MS, WINDOW_MS, phase, sampleWindow, scaleLatency } from './latency-stream.mjs';
+import { SLOT_MS, WINDOW_MS, phase, sampleWindow, scaleLatency } from './latency-stream.mjs';
 
 const smooth = x => {
   const c = Math.max(0, Math.min(1, x));
@@ -84,9 +84,11 @@ function drawLine(ctx, width, line, p95, colors) {
   ctx.fillText(value, gap + 2, ty);
 }
 
-const startOffset = value => {
+export const MAX_PRECISE_TIME_OFFSET_MS = 2 ** 48;
+
+export const playbackStartOffset = value => {
   if (!Number.isFinite(value) || value <= 0) return 0;
-  return value % CYCLE_MS;
+  return Math.min(value, MAX_PRECISE_TIME_OFFSET_MS);
 };
 
 export function mountLatencyStream(root) {
@@ -113,7 +115,7 @@ export function mountLatencyStream(root) {
   let active = true;
   let onscreen = true;
   let last = 0;
-  let elapsed = startOffset(at);
+  let elapsed = playbackStartOffset(at);
 
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -181,10 +183,15 @@ export function mountLatencyStream(root) {
     return (scene - 1) * SLOT_MS + 4200;
   };
 
+  const redraw = () => {
+    const staticMode = hasStill || reducedMotion.matches;
+    const preview = staticMode && (hasStill || !started);
+    draw(preview ? staticElapsed() : elapsed);
+  };
+
   const renderStill = () => {
-    if (hasStill || !started) elapsed = staticElapsed();
     resize();
-    draw(elapsed);
+    redraw();
   };
 
   const syncMotion = () => {
@@ -198,7 +205,7 @@ export function mountLatencyStream(root) {
 
   const ro = new ResizeObserver(() => {
     resize();
-    draw(elapsed);
+    redraw();
   });
   ro.observe(canvas);
   resize();
@@ -219,9 +226,7 @@ export function mountLatencyStream(root) {
   reducedMotion.addEventListener('change', syncMotion);
   syncMotion();
   document.fonts?.ready?.then(() => {
-    if (!active) return;
-    if (hasStill || reducedMotion.matches) renderStill();
-    else draw(elapsed);
+    if (active) redraw();
   });
 
   return () => {
