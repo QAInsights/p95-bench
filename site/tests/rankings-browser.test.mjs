@@ -75,6 +75,27 @@ async function waitForCanvasChange(page, previous) {
     previous,
     { timeout: 1500 },
   );
+  return canvasImage(page);
+}
+
+async function waitForCanvasPlayback(page, previous) {
+  const firstChange = await waitForCanvasChange(page, previous);
+  return waitForCanvasChange(page, firstChange);
+}
+
+const disableAnimationFrames = page => page.addInitScript(() => {
+  window.requestAnimationFrame = () => 0;
+  window.cancelAnimationFrame = () => {};
+});
+
+async function controlledHeroImage(url) {
+  const page = await browser.newPage();
+  await disableAnimationFrames(page);
+  await page.goto(url);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const image = await canvasImage(page);
+  await page.close();
+  return image;
 }
 
 test('rankings sorting and filtering work in a browser', async t => {
@@ -111,7 +132,7 @@ test('hero pause freezes playback and play resumes it', async t => {
   await page.goto(`${baseUrl}?t=500`);
   await page.waitForSelector('#tail .pause', { state: 'visible' });
   const first = await canvasImage(page);
-  await waitForCanvasChange(page, first);
+  await waitForCanvasPlayback(page, first);
 
   await page.click('#tail .pause');
   assert.equal(await page.textContent('#tail .pause'), 'Play');
@@ -121,7 +142,7 @@ test('hero pause freezes playback and play resumes it', async t => {
 
   await page.click('#tail .pause');
   assert.equal(await page.textContent('#tail .pause'), 'Pause');
-  await waitForCanvasChange(page, paused);
+  await waitForCanvasPlayback(page, paused);
   await page.close();
 });
 
@@ -136,7 +157,7 @@ test('hero keeps controls and motion in sync with reduced-motion changes', async
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   assert.equal(await page.locator('#tail .pause').isVisible(), true);
-  await waitForCanvasChange(page, reduced);
+  await waitForCanvasPlayback(page, reduced);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.locator('#tail .pause').isVisible(), false);
@@ -144,6 +165,37 @@ test('hero keeps controls and motion in sync with reduced-motion changes', async
   const frozen = await canvasImage(page);
   await page.waitForTimeout(180);
   assert.equal(await canvasImage(page), frozen);
+  await page.close();
+});
+
+test('hero does not wrap precise offsets at the scenario cycle', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+
+  const firstCycle = await controlledHeroImage(`${baseUrl}?t=500`);
+  const laterCycle = await controlledHeroImage(`${baseUrl}?t=20500`);
+  assert.notEqual(laterCycle, firstCycle);
+});
+
+test('reduced motion preserves the requested playback offset', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+
+  const control = await browser.newPage();
+  await disableAnimationFrames(control);
+  await control.goto(`${baseUrl}?t=500`);
+  await control.evaluate(() => document.fonts.ready.then(() => undefined));
+  const expected = await canvasImage(control);
+  await control.close();
+
+  const page = await browser.newPage();
+  await disableAnimationFrames(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${baseUrl}?t=500`);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  assert.notEqual(await canvasImage(page), expected);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForTimeout(20);
+  assert.equal(await canvasImage(page), expected);
   await page.close();
 });
 
@@ -164,6 +216,6 @@ test('oversized time offsets still animate', async t => {
   await page.goto(`${baseUrl}?t=1e18`);
   await page.waitForSelector('#tail canvas');
   const first = await canvasImage(page);
-  await waitForCanvasChange(page, first);
+  await waitForCanvasPlayback(page, first);
   await page.close();
 });
