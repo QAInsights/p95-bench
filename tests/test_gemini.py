@@ -223,8 +223,9 @@ def test_exhausted_requests_are_not_run(monkeypatch, tmp_path):
     assert summary['attempts'] == 0
     assert json.loads((directory / 'not-run.jsonl').read_text())['status'] == 'not_run'
     assert sleeps == [1, 2]
+    transport_exhausted = Gemini(replace(PROVIDERS['gemini'], max_retries=1))
     with pytest.raises(ProviderUnavailable):
-        provider.send('gemini-4-carbon', [])
+        transport_exhausted.send('gemini-4-carbon', [])
 
 
 def test_auth_errors_do_not_retry(monkeypatch):

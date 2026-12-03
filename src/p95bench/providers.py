@@ -285,6 +285,17 @@ PROVIDERS = {
         max_retries=3,
         reasoning_mode="thinking-high",
     ),
+    "subq": ProviderConfig(
+        "https://api.subq.ai/v1", "SUBQ_API_KEY",
+        {"subq-savant-1.4": Price(.10, .01, .50)},
+        temperature=None,
+        extra={"max_tokens": DEFAULT_OUTPUT_TOKENS, "reasoning_effort": "high"},
+        timeout_seconds=600,
+        max_retries=5,
+        cost_note="USD · list-price estimate (includes reasoning tokens).",
+        pricing_source="https://docs.subq.ai/using-the-api/models/#subq-savant-14",
+        reasoning_mode="thinking-high",
+    ),
     "openai": ProviderConfig(
         "https://api.openai.com/v1", "OPENAI_API_KEY",
         {"gpt-6.2-sol": CacheWritePrice(2, .1, 10, 2.5),
