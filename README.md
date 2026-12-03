@@ -207,7 +207,7 @@ See [Anthropic streaming](https://platform.claude.com/docs/en/api/streaming) and
 
 For a fixed prompt, the output portion of each worst-case reservation changes
 by `(effective_cap - old_cap) * output_price / 1_000_000`, multiplied by
-`1 + transport_retries` (currently 3) for the shared v2 ledger. Moving from
+`1 + transport_retries` (currently 3, or 6 for SubQ) for the shared v2 ledger. Moving from
 16,384 to 128,000 multiplies that portion by 7.8125; Gemini remains at 65,536
 because of its documented lower maximum. Initial and repair calls use the same formula.
 
@@ -313,7 +313,9 @@ exhausts the cap, null answer content is graded as empty text; reasoning is not
 substituted for the answer. Responses stream with
 `stream_options.include_usage` so long reasoning generations do not look like
 socket-inactivity timeouts. A stream that ends before `data: [DONE]` or without
-provider usage is treated as a transport error and retried.
+provider usage is treated as a transport error and retried. SubQ transport
+errors use five retries after the initial request (six attempts total) because
+long streamed generations can be interrupted intermittently before completion.
 
 Verified [SubQ prices](https://docs.subq.ai/using-the-api/models/#subq-savant-14)
 are $0.10 input, $0.01 cached input, and $0.50 output per million tokens, with

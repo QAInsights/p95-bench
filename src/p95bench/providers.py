@@ -293,6 +293,7 @@ PROVIDERS = {
                "stream": True, "stream_options": {"include_usage": True}},
         timeout_seconds=600,
         max_retries=5,
+        transport_retries=5,
         cost_note="USD · list-price estimate (includes reasoning tokens).",
         pricing_source="https://docs.subq.ai/using-the-api/models/#subq-savant-14",
         reasoning_mode="thinking-high",
