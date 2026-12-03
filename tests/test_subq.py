@@ -18,6 +18,7 @@ def test_savant_transport_and_cost(monkeypatch):
     monkeypatch.setenv('SUBQ_API_KEY', 'test-key')
     provider = get_provider('subq')
     assert type(provider) is OpenAICompatible
+    assert provider.config.transport_retries == 5
     model = 'subq-savant-1.4'
     messages = [{'role': 'system', 'content': SYSTEM_PROMPT},
                 {'role': 'user', 'content': 'Return only 10'}]
