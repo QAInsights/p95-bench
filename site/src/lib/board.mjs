@@ -15,6 +15,7 @@ export const MODEL_WEIGHT_TYPES = Object.freeze({
   'anthropic/claude-sonnet-5-5': 'proprietary',
   'anthropic/claude-haiku-5-5': 'proprietary',
   'gemini/gemini-4-neon': 'proprietary',
+  'subq/subq-savant-1.4': 'proprietary',
   'qwen/Qwen-Ambassador/Qwen4-Max': 'proprietary',
   'thinkingmachines/thinkingmachines/Inkling-2-Small': 'proprietary',
   'thinkingmachines/thinkingmachines/Inkling-2-Mini': 'proprietary',
