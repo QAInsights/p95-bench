@@ -16,3 +16,4 @@
 # meta muse-spark-1.3
 # qwen Qwen-Ambassador/Qwen3.8-Max
 # thinkingmachines thinkingmachines/Inkling
+# subq subq-savant-1.4

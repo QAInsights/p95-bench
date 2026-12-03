@@ -39,6 +39,7 @@ key_var_for() {
     meta)             echo "MODEL_API_KEY" ;;
     qwen)             echo "MODELSCOPE_API_KEY" ;;
     thinkingmachines) echo "TINKER_API_KEY" ;;
+    subq)             echo "SUBQ_API_KEY" ;;
     *)                echo "" ;;
   esac
 }
