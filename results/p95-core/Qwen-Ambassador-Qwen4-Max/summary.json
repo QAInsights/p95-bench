@@ -33,7 +33,7 @@
   "estimated_cost_usd": 12.0328038,
   "input_tokens": 562257,
   "output_tokens": 2514019,
-  "latency_seconds": 38241.283306726,
+  "latency_seconds": 38160.94718275,
   "not_run": 0,
   "cost_by_tool": {
     "gatling": 3.6288177,

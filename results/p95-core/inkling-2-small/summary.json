@@ -33,7 +33,7 @@
   "estimated_cost_usd": 5.93598756,
   "input_tokens": 902644,
   "output_tokens": 5703867,
-  "latency_seconds": 52306.418263549,
+  "latency_seconds": 52306.403671706,
   "cached_tokens": 143232,
   "cache_write_tokens": 0,
   "not_run": 0,

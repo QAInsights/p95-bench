@@ -110,6 +110,10 @@ def summarize_v2(attempts, manifest):
     if len({(a["model"], a["provider"]) for a in attempts}) > 1:
         raise ValueError("Mixed model/provider run")
     weights = manifest["weights"]
+
+    def accepted_latency(response):
+        return response.get("response_latency_seconds", response.get("latency_seconds", 0))
+
     inventory = {t["id"]: t["category"] for t in manifest["tasks"]}
     repeats = manifest["repeats"]
     seen = set()
@@ -146,10 +150,7 @@ def summarize_v2(attempts, manifest):
                 combined_response[field] = (attempt["response"].get(field, 0)
                                             + (repair_response or {}).get(field, 0))
             combined_response["response_latency_seconds"] = (
-                attempt["response"].get("response_latency_seconds",
-                                        attempt["response"]["latency_seconds"])
-                + (repair_response or {}).get(
-                    "response_latency_seconds", (repair_response or {}).get("latency_seconds", 0)))
+                accepted_latency(attempt["response"]) + accepted_latency(repair_response or {}))
         else:
             combined_response = attempt["response"]
         after_quality[key[0]] += after_grade / repeats
@@ -197,6 +198,7 @@ def summarize_v2(attempts, manifest):
             "output_tokens": sum(a["response"]["output_tokens"]
                                  + ((a.get("repair") or {}).get("response") or {}).get("output_tokens", 0)
                                  for a in attempts),
-            "latency_seconds": sum(a["response"]["latency_seconds"]
-                                   + ((a.get("repair") or {}).get("response") or {}).get("latency_seconds", 0)
-                                   for a in attempts)}
+            "latency_seconds": sum(
+                accepted_latency(a["response"])
+                + accepted_latency((a.get("repair") or {}).get("response") or {})
+                for a in attempts)}
