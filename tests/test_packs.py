@@ -265,6 +265,50 @@ def test_v2_run_and_offline_rescore(tmp_path, monkeypatch, repeats):
         score_run(directory)
 
 
+def test_v2_summary_latency_uses_accepted_responses_not_retries():
+    item = task()
+    manifest = snapshot(V2, [item], budgets={item.id: {"tokens": 1000, "latency_seconds": 10}})
+    grade = result(100).to_dict()
+    attempt = {
+        "task_id": item.id,
+        "category": item.category,
+        "repeat": 0,
+        "provider": "test",
+        "model": "synthetic",
+        "pack_id": V2,
+        "pack_digest": manifest["digest"],
+        "grade": grade,
+        "response": {
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "cached_tokens": 0,
+            "latency_seconds": 12,
+            "response_latency_seconds": 4,
+            "transport_attempts": 2,
+            "backoff_seconds": 1,
+        },
+        "cost_usd": 0.01,
+        "repair": {
+            "triggered": True,
+            "response": {
+                "input_tokens": 30,
+                "output_tokens": 10,
+                "cached_tokens": 0,
+                "latency_seconds": 8,
+                "response_latency_seconds": 3,
+                "transport_attempts": 2,
+                "backoff_seconds": 1,
+            },
+            "grade": grade,
+            "cost_usd": 0.01,
+        },
+    }
+
+    summary = summarize_v2([attempt], manifest)
+
+    assert summary["latency_seconds"] == 7
+
+
 def test_repair_round_is_bounded_private_and_scored_separately(tmp_path, monkeypatch):
     tasks = [task(category) for category in pack_config(V2)["weights"]]
     tasks[0] = replace(

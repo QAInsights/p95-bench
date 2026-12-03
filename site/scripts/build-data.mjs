@@ -28,6 +28,10 @@ export function snapshotDigest(value) {
   return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 }
 
+function acceptedLatency(response) {
+  return response?.response_latency_seconds ?? response?.latency_seconds ?? 0;
+}
+
 export function costBreakdown(attempts, skipped, { packId, taskMap, total }) {
   const first = attempts[0];
   const charged = skipped.filter(attempt => attempt.response != null);
@@ -174,7 +178,8 @@ export async function buildData(directories, options = {}) {
           cache_read: costAttempts.reduce((sum, attempt) => sum + attempt.cached_tokens, 0),
           cache_write: costAttempts.reduce((sum, attempt) => sum + (attempt.cache_write_tokens ?? 0), 0),
         } : {}) },
-      latency: summary.latency_seconds, run_date: runDate,
+      latency: attempts.reduce((sum, attempt) => sum + acceptedLatency(attempt.response)
+        + acceptedLatency(attempt.repair?.response), 0), run_date: runDate,
       harness_commit: metadata.harness_commit ?? first.harness_commit ?? null,
       ...(metadata.cost_note ? { cost_note: metadata.cost_note,
         pricing_source: metadata.pricing_source ?? null } : {}),
@@ -190,7 +195,7 @@ export async function buildData(directories, options = {}) {
         return { task_id: a.task_id, category: a.category, tool: task.tool,
           ...(task.scenario ? { scenario: task.scenario } : {}),
           ...(v2 ? { score: a.grade.score, repeat: a.repeat,
-            output_tokens: a.response.output_tokens, latency_seconds: a.response.latency_seconds,
+            output_tokens: a.response.output_tokens, latency_seconds: acceptedLatency(a.response),
             ...(summary.after_repair ? { after_repair_score: afterRepair.score } : {}) } : {}),
           passed: a.grade.passed, detail: String(a.grade.detail).slice(0, 180) };
       }),

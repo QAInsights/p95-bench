@@ -457,6 +457,7 @@ test('SubQ Savant 1.4 Core publishes complete streamed provenance, repair scorin
   assert.match(model.cost_note, /streamed responses/);
   assert.match(data.publication_note, /31 for SubQ Savant 1\.4/);
   assert.match(data.publication_note, /No workflow spend cap was set/);
+  assert.match(data.publication_note, /failed transport attempts and retry backoff remain in raw archives/);
   const rawAttempts = await readFile(new URL('subq-savant-1.4/attempts.jsonl', runs), 'utf8');
   assert.doesNotMatch(rawAttempts, /sk-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{20,}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|SUBQ_API_KEY/);
   const rows = rawAttempts.trim().split('\n').map(JSON.parse);
@@ -476,11 +477,14 @@ test('SubQ Savant 1.4 Core publishes complete streamed provenance, repair scorin
   near(model.overall_score, 52.200770278830966);
   near(model.after_repair.overall_score, 62.318835700536724);
   near(model.cost, 1.24881428);
+  near(model.latency, 10177.881240934);
   near(model.cost_attempts.reduce((sum, attempt) => sum + attempt.cost_usd, 0), model.cost);
   assert.equal(model.cost_attempts.filter(attempt => attempt.status === 'repair').length, 31);
   assert.equal(model.cost_attempts.filter(attempt => attempt.output_tokens === 128000).length, 0);
   assert.equal(model.tokens.cache_read, 494848);
   assert.equal(model.tokens.cache_write, 0);
+  const retried = model.per_task_results.find(task => task.task_id === 'mx-r10-user-partition-jmeter');
+  near(retried.latency_seconds, 77.66654285499999);
   const displayed = boardModels(data).find(model => model.key === 'subq/subq-savant-1.4');
   assert.equal(displayed.score.toFixed(1), '62.3');
   assert.deepEqual(displayed.categories, model.after_repair.category_scores);
@@ -489,6 +493,19 @@ test('SubQ Savant 1.4 Core publishes complete streamed provenance, repair scorin
   near(displayed.toolCosts.k6, .21506688000000002);
   near(displayed.toolCosts.locust, .29183388000000005);
   near(displayed.toolCosts.gatling, .33124466);
+});
+
+
+test('published Core summaries use accepted-response latency', async () => {
+  for (const directory of await readdir(runs)) {
+    const rows = (await readFile(new URL(`${directory}/attempts.jsonl`, runs), 'utf8'))
+      .trim().split('\n').map(JSON.parse);
+    const accepted = response => response?.response_latency_seconds ?? response?.latency_seconds ?? 0;
+    const expected = rows.reduce((sum, attempt) => sum + accepted(attempt.response)
+      + accepted(attempt.repair?.response), 0);
+    const summary = JSON.parse(await readFile(new URL(`${directory}/summary.json`, runs)));
+    near(summary.latency_seconds, expected);
+  }
 });
 
 test('published Core data reproduces from stored runs apart from documented annotations', async () => {
