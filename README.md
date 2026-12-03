@@ -310,8 +310,10 @@ Requests use `max_tokens: 128000`; SubQ documents `max_tokens`, not
 `max_completion_tokens`.
 Reasoning tokens count inside output usage and the output cap. If reasoning
 exhausts the cap, null answer content is graded as empty text; reasoning is not
-substituted for the answer. Responses are non-streaming because SubQ does not
-document `stream_options.include_usage` for final streamed usage.
+substituted for the answer. Responses stream with
+`stream_options.include_usage` so long reasoning generations do not look like
+socket-inactivity timeouts. A stream that ends before `data: [DONE]` or without
+provider usage is treated as a transport error and retried.
 
 Verified [SubQ prices](https://docs.subq.ai/using-the-api/models/#subq-savant-14)
 are $0.10 input, $0.01 cached input, and $0.50 output per million tokens, with
