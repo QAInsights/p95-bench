@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { snapshotDigest } from '../../scripts/build-data.mjs';
-import { toolScore } from './scores.mjs';
+import { name as modelName, toolScore } from './scores.mjs';
+import { providerName } from './provider-names.mjs';
 
 const directory = new URL('../../../results/agent-systems/p95-core/feather-wand-rc1-sonnet-5-5/', import.meta.url);
 const usageFields = ['input_tokens', 'fresh_input_tokens', 'cached_tokens', 'cache_write_tokens',
@@ -129,4 +130,30 @@ export function agentComparison(entry, board) {
 
 export function agentComparisons(entries, board) {
   return entries.flatMap(entry => agentComparison(entry, board));
+}
+
+export function bestFeatherWand(entries) {
+  const candidates = entries
+    .filter(entry => /feather[- ]wand/i.test(`${entry.directory ?? ''} ${entry.metadata?.system ?? ''}`))
+    .map(entry => {
+      const display = agentDisplay(entry);
+      return {
+        key: `${entry.metadata.provider}/${entry.metadata.model}`,
+        model: entry.metadata.model,
+        provider: entry.metadata.provider,
+        name: modelName(entry.metadata.model),
+        providerLabel: providerName(entry.metadata.provider),
+        systemName: display.systemName,
+        systemDetail: display.systemDetail,
+        first: toolScore(entry.summary, 'jmeter'),
+        score: toolScore(entry.summary, 'jmeter', 'repair'),
+        cost: entry.summary.estimated_cost_usd,
+        turns: entry.summary.turns,
+        outputTokens: entry.summary.output_tokens,
+        directory: entry.directory ?? null,
+      };
+    })
+    .filter(item => Number.isFinite(item.score))
+    .sort((a, b) => b.score - a.score || a.cost - b.cost || a.name.localeCompare(b.name));
+  return candidates[0] ?? null;
 }

@@ -1,0 +1,125 @@
+---
+import { featuredLeaders, formatCost } from "../lib/board.mjs";
+import { bestFeatherWand } from "../lib/agent-systems.mjs";
+import { buildFeatherWandExportData, buildLeaderExportData } from "../lib/leader-card-actions.mjs";
+import { modelSlug } from "../lib/scores.mjs";
+
+const { models, agentSystems = [] } = Astro.props;
+const { proprietary, openWeight } = featuredLeaders(models);
+const featherWand = bestFeatherWand(agentSystems);
+
+const slugFor = key => modelSlug(key.split("/").slice(1).join("/"));
+const avgLatency = model => Number.isFinite(model.latency) && model.taskCount > 0
+  ? `${Math.round(model.latency / model.taskCount)}s/task`
+  : null;
+
+const modelCard = (kind, eyebrow, model) => {
+  const slug = slugFor(model.key);
+  const latency = avgLatency(model);
+  return {
+    kind,
+    eyebrow,
+    badge: `#${model.rank} overall`,
+    href: `/models/${slug}/`,
+    name: model.name,
+    provider: model.providerLabel,
+    color: model.color,
+    score: model.score,
+    meta: `${formatCost(model.cost)}${latency ? ` · ${latency}` : ""}`,
+    payload: buildLeaderExportData(model, { kind, eyebrow, slug }),
+  };
+};
+
+const featherWandCard = entry => {
+  const slug = slugFor(entry.key);
+  const matched = models.find(model => model.key === entry.key);
+  const color = matched?.color ?? "#4fd1e8";
+  return {
+    kind: "feather-wand",
+    eyebrow: "Best for Feather Wand",
+    badge: "JMeter only",
+    href: "#agent-systems",
+    name: entry.name,
+    provider: entry.providerLabel,
+    color,
+    score: entry.score,
+    meta: `${formatCost(entry.cost)} · ${entry.turns} turns`,
+    payload: buildFeatherWandExportData(entry, { slug, color }),
+  };
+};
+
+const cards = [
+  proprietary && modelCard("proprietary", "Best proprietary", proprietary),
+  openWeight && modelCard("open-weight", "Best open-weight", openWeight),
+  featherWand && featherWandCard(featherWand),
+].filter(Boolean);
+---
+
+{cards.length > 0 && (
+  <section class="leaders-section" aria-labelledby="leaders-title">
+    <h2 id="leaders-title" class="label">Category leaders <span>top proprietary, open-weight &amp; Feather Wand models</span></h2>
+    <p id="leaders-status" role="status" aria-live="polite" class="visually-hidden"></p>
+    <div class="leaders-grid">
+      {cards.map(card => (
+        <article class={`leader-card leader-card--${card.kind}`} data-href={card.href} data-leader={JSON.stringify(card.payload)}>
+          <div class="leader-head">
+            <span class="leader-eyebrow">{card.eyebrow}</span>
+            <span class="leader-rank">{card.badge}</span>
+          </div>
+          <a class="leader-main" href={card.href}>
+            <div class="leader-identity">
+              <span class="swatch" style={`background:${card.color}`}></span>
+              <div class="leader-titles">
+                <strong class="leader-name">{card.name}</strong>
+                <span class="leader-provider">{card.provider}</span>
+              </div>
+            </div>
+            <div class="leader-score">
+              <span>{card.score.toFixed(1)}</span>
+              <small>/100</small>
+            </div>
+          </a>
+          <div class="leader-meta">
+            <span>{card.meta}</span>
+            <div class="leader-actions" role="group" aria-label={`Actions for ${card.eyebrow}: ${card.name}`}>
+              <button type="button" class="leader-icon-btn" data-action="copy-link" aria-label={`Copy link for ${card.eyebrow}`} title="Copy link">
+                <svg class="icon-default" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6.5 9.5a3 3 0 0 0 4.24 0l2-2a3 3 0 0 0-4.24-4.24l-1 1" />
+                  <path d="M9.5 6.5a3 3 0 0 0-4.24 0l-2 2a3 3 0 0 0 4.24 4.24l1-1" />
+                </svg>
+                <svg class="icon-done" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                </svg>
+              </button>
+              <button type="button" class="leader-icon-btn" data-action="download-image" aria-label={`Download image for ${card.eyebrow}`} title="Download as image">
+                <svg class="icon-default" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2.5" width="12" height="11" rx="2" />
+                  <circle cx="5.75" cy="6" r="1" />
+                  <path d="m14 10.5-3.2-3.2L4.5 13.5" />
+                </svg>
+                <svg class="icon-done" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                </svg>
+              </button>
+              <button type="button" class="leader-icon-btn" data-action="download-data" aria-label={`Download JSON data for ${card.eyebrow}`} title="Download data">
+                <svg class="icon-default" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2.5v7.5" />
+                  <path d="m5 7.5 3 3 3-3" />
+                  <path d="M3 12.5h10" />
+                </svg>
+                <svg class="icon-done" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+<script>
+  import { initLeaderCards } from "../lib/leader-card-actions.mjs";
+  initLeaderCards();
+</script>

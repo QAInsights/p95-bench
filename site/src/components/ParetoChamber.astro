@@ -1,17 +1,42 @@
 ---
 import "../styles/chamber.css";
-import { CHAMBER_CAMERAS, chamberModels } from "../lib/pareto3d-math.mjs";
+import { CHAMBER_CAMERAS, chamberModels, computePareto } from "../lib/pareto3d-math.mjs";
+import VizActions from "./VizActions.astro";
 
 const { models, taskTotal } = Astro.props;
 const items = chamberModels(models);
+const paretoFlags = computePareto(items);
+const paretoExport = {
+  task_total: taskTotal,
+  models: items.map((item, idx) => ({
+    key: item.key,
+    name: item.name,
+    provider: item.providerLabel,
+    quality: Number(item.quality.toFixed(2)),
+    latency_seconds_per_task: Number.isFinite(item.latencyPerTask) ? Number(item.latencyPerTask.toFixed(2)) : null,
+    cost_usd_per_task: Number(item.costPerTask.toFixed(5)),
+    total_cost_usd: Number(item.totalCost.toFixed(4)),
+    pareto: paretoFlags[idx],
+  })),
+};
 ---
 
 {items.length > 0 && (
   <section id="tradeoffs" aria-labelledby="tradeoffs-title">
-    <h2 id="tradeoffs-title" class="label">
-      Speed, cost and quality
-      <span>3D Pareto chamber · avg provider API time &amp; cost per task across {taskTotal} tasks · log axes</span>
-    </h2>
+    <div class="section-head">
+      <h2 id="tradeoffs-title" class="label">
+        Speed, cost and quality
+        <span>3D Pareto chamber · avg provider API time &amp; cost per task across {taskTotal} tasks · log axes</span>
+      </h2>
+      <VizActions
+        id="tradeoffs"
+        title="Speed, cost and quality"
+        subtitle={`3D Pareto chamber · ${taskTotal} tasks · log axes`}
+        filename="p95-bench-pareto-3d"
+        kind="canvas"
+        data={paretoExport}
+      />
+    </div>
 
     <div class="chamber-layout" data-chamber data-items={JSON.stringify(items)}>
       <div class="chamber-stage" data-stage>

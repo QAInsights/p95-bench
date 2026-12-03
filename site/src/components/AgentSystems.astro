@@ -4,7 +4,51 @@ const integer = new Intl.NumberFormat('en-US');
 ---
 
 <section id="agent-systems" aria-labelledby="agent-systems-title" class="agent-systems">
-  <h2 id="agent-systems-title" class="label">Agent systems (JMeter only) <span>Not ranked</span></h2>
+  <div class="section-head">
+    <h2 id="agent-systems-title" class="label">Agent systems (JMeter only) <span>Not ranked</span></h2>
+    <div
+      class="leader-actions viz-actions"
+      role="group"
+      aria-label="Actions for Agent systems (JMeter only)"
+      data-viz-actions
+      data-viz-id="agent-systems"
+      data-viz-title="Agent systems (JMeter only)"
+      data-viz-subtitle="Tool plus model · 26 JMeter tasks · Not ranked"
+      data-viz-filename="p95-bench-agent-systems"
+      data-viz-kind="agent-table"
+      data-viz-data={JSON.stringify({ scope: "jmeter", rows })}
+    >
+      <button type="button" class="leader-icon-btn" data-action="copy-link" aria-label="Copy link for Agent systems (JMeter only)" title="Copy link">
+        <svg class="icon-default" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.5 9.5a3 3 0 0 0 4.24 0l2-2a3 3 0 0 0-4.24-4.24l-1 1" />
+          <path d="M9.5 6.5a3 3 0 0 0-4.24 0l-2 2a3 3 0 0 0 4.24 4.24l1-1" />
+        </svg>
+        <svg class="icon-done" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+        </svg>
+      </button>
+      <button type="button" class="leader-icon-btn" data-action="download-image" aria-label="Download image for Agent systems (JMeter only)" title="Download as image">
+        <svg class="icon-default" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2.5" width="12" height="11" rx="2" />
+          <circle cx="5.75" cy="6" r="1" />
+          <path d="m14 10.5-3.2-3.2L4.5 13.5" />
+        </svg>
+        <svg class="icon-done" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+        </svg>
+      </button>
+      <button type="button" class="leader-icon-btn" data-action="download-data" aria-label="Download JSON data for Agent systems (JMeter only)" title="Download data">
+        <svg class="icon-default" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 2.5v7.5" />
+          <path d="m5 7.5 3 3 3-3" />
+          <path d="M3 12.5h10" />
+        </svg>
+        <svg class="icon-done" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+        </svg>
+      </button>
+    </div>
+  </div>
   <p class="agent-note">Tool plus model, measured on 26 JMeter tasks. Separate from model scores, rankings, value frontier and heatmap.</p>
   <div class="table-wrap">
     <table class="agent-comparison">
