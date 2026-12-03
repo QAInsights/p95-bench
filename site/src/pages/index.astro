@@ -11,7 +11,9 @@ import AgentSystems from "../components/AgentSystems.astro";
 import ParetoChamber from "../components/ParetoChamber.astro";
 import FaqSection from "../components/FaqSection.astro";
 import HeroLatencyStream from "../components/HeroLatencyStream.astro";
+import ModelShowcase from "../components/ModelShowcase.astro";
 import SeoHead from "../components/SeoHead.astro";
+import VizActions from "../components/VizActions.astro";
 import { homeJsonLd } from "../lib/seo.mjs";
 import { parseAgentSystems, agentComparisons, agentDisplay } from "../lib/agent-systems.mjs";
 
@@ -35,6 +37,25 @@ const tools = TOOLS;
 const mean = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 const toolScore = (m, tool) => { const v = mean(m.tasks.filter(a => a.tool === tool).map(a => attemptFraction(a, "repair")).filter(x => x !== null)); return v === null ? null : 100 * v; };
 const toolBest = Object.fromEntries(tools.map(tool => [tool, Math.max(...models.map(model => toolScore(model, tool)).filter(value => value !== null))]));
+const scoreExport = {
+  pack_id: data.pack_id,
+  models: models.map(m => ({ rank: m.rank, key: m.key, name: m.name, provider: m.providerLabel, score: Number(m.score.toFixed(2)), color: m.color })),
+};
+const rankingsExport = {
+  pack_id: data.pack_id,
+  total_cost_usd: Number(totalCost.toFixed(4)),
+  models: models.map(m => ({
+    rank: m.rank, key: m.key, name: m.name, provider: m.providerLabel,
+    score: Number(m.score.toFixed(2)), cost_usd: Number(m.cost.toFixed(4)), color: m.color,
+    tool_scores: Object.fromEntries(tools.map(t => { const v = toolScore(m, t); return [t, v === null ? null : Number(v.toFixed(2))]; })),
+    tool_costs_usd: m.toolCosts,
+  })),
+};
+const scatterExport = {
+  pack_id: data.pack_id,
+  task_total: tasks.length * tools.length,
+  points: plot.points.map(p => ({ rank: p.rank + 1, key: p.key, name: p.name, provider: p.providerLabel, score: Number(p.score.toFixed(2)), cost_usd: Number(p.cost.toFixed(4)), reasoning_mode: p.reasoningMode })),
+};
 const pageTitle = "P95 Bench · AI Performance Testing Benchmark";
 const pageDesc = `Open-source benchmark comparing ${models.length} AI models across ${tasks.length * tools.length} executable JMeter, k6, Locust, and Gatling tasks on quality, speed, and cost.`;
 const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scenarioCount: tasks.length, runDate });
@@ -68,8 +89,13 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
         <p class="meta">{sharedReasoning && <span class="reasoning-pill">{sharedReasoning}</span>}Core · {tasks.length} scenarios × {tools.length} tools = {tasks.length * tools.length} tasks · {models.length} models{updated && <> · updated {updated}</>}</p>
       </section>
 
-      <section aria-labelledby="score-title">
-        <h2 id="score-title" class="label">Score <span>/ 100</span></h2>
+      <ModelShowcase models={models} agentSystems={agentSystems} />
+
+      <section id="score" aria-labelledby="score-title">
+        <div class="section-head">
+          <h2 id="score-title" class="label">Score <span>/ 100</span></h2>
+          <VizActions id="score" title="Score / 100" subtitle={`${models.length} models · P95 Bench Core`} filename="p95-bench-score" kind="bars" data={scoreExport} />
+        </div>
         <ol class="bars">
           {models.map(m => (
             <li>
@@ -82,7 +108,10 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
       </section>
 
       <section id="rankings" aria-labelledby="rankings-title">
-        <h2 id="rankings-title" class="label">Rankings <span>score / 100 · per-tool average task score and cost</span></h2>
+        <div class="section-head">
+          <h2 id="rankings-title" class="label">Rankings <span>score / 100 · per-tool average task score and cost</span></h2>
+          <VizActions id="rankings" title="Rankings" subtitle="score / 100 · per-tool average task score and cost" filename="p95-bench-rankings" kind="table" data={rankingsExport} />
+        </div>
         <div class="support-wrap">
           <div class="support-panel" role="group" aria-label="Benchmark cost and support options">
             <div class="support-cell support-total">
@@ -136,8 +165,11 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
       <ParetoChamber models={models} taskTotal={tasks.length * tools.length} />
 
       {plot.points.length > 1 && (
-        <section aria-labelledby="value-title">
-          <h2 id="value-title" class="label">Score versus cost <span>list price for all {tasks.length * tools.length} tasks, log scale</span></h2>
+        <section id="value" aria-labelledby="value-title">
+          <div class="section-head">
+            <h2 id="value-title" class="label">Score versus cost <span>list price for all {tasks.length * tools.length} tasks, log scale</span></h2>
+            <VizActions id="value" title="Score versus cost" subtitle={`list price for all ${tasks.length * tools.length} tasks, log scale`} filename="p95-bench-score-vs-cost" kind="svg" data={scatterExport} />
+          </div>
           <div class="table-wrap scatter-wrap">
           {sharedReasoning && <p class="reasoning-context" id="reasoning-context"><span class="reasoning-pill">{sharedReasoning}</span> used for every model in this chart</p>}<svg class="scatter" viewBox={`0 0 ${plot.width} ${plot.height}`} role="img" aria-label="Score versus cost" aria-describedby={sharedReasoning ? "reasoning-context chart-note" : "chart-note"}>
             {plot.yTicks.map(t => <g><line x1={plot.left} x2={plot.width - plot.right} y1={t.y} y2={t.y} /><text x={plot.left - 10} y={t.y + 4} text-anchor="end">{t.value}</text></g>)}

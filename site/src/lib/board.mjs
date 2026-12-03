@@ -8,6 +8,32 @@ export const categoryLabels = {
   workload: 'Workload', analysis: 'Analysis',
 };
 
+export const MODEL_WEIGHT_TYPES = Object.freeze({
+  'openai/gpt-6.1-terra': 'proprietary',
+  'openai/gpt-6.2-sol': 'proprietary',
+  'openai/gpt-6-luna': 'proprietary',
+  'anthropic/claude-sonnet-5-5': 'proprietary',
+  'anthropic/claude-haiku-5-5': 'proprietary',
+  'gemini/gemini-4-neon': 'proprietary',
+  'qwen/Qwen-Ambassador/Qwen4-Max': 'proprietary',
+  'thinkingmachines/thinkingmachines/Inkling-2-Small': 'proprietary',
+  'thinkingmachines/thinkingmachines/Inkling-2-Mini': 'proprietary',
+  'deepseek/deepseek-flash': 'open-weight',
+  'deepseek/deepseek-v4-pro': 'open-weight',
+});
+
+export const modelWeightType = key => MODEL_WEIGHT_TYPES[key] ?? null;
+
+export function featuredLeaders(models) {
+  const ranked = models.map((model, index) => ({
+    ...model,
+    rank: Number.isFinite(model.rank) ? model.rank : index + 1,
+    weightType: model.weightType ?? modelWeightType(model.key),
+  }));
+  const pick = type => ranked.find(model => model.weightType === type) ?? null;
+  return { proprietary: pick('proprietary'), openWeight: pick('open-weight') };
+}
+
 export function boardModels(data) {
   return data.models.filter(m => Number.isFinite(m.overall_score))
     .map(m => {
@@ -18,9 +44,11 @@ export function boardModels(data) {
         const tool = taskTools.get(attempt.task_id);
         if (tool) toolCosts[tool] = (toolCosts[tool] ?? 0) + attempt.cost_usd;
       }
+      const key = `${m.provider}/${m.model}`;
       return {
-        key: `${m.provider}/${m.model}`, name: name(m.model), provider: m.provider,
+        key, name: name(m.model), provider: m.provider,
         providerLabel: providerName(m.provider),
+        weightType: modelWeightType(key),
         score: final.overall_score, categories: final.category_scores,
         quality: Number.isFinite(final.quality_score) ? final.quality_score : final.overall_score,
         latency: Number.isFinite(m.latency) ? m.latency : null,
@@ -30,7 +58,7 @@ export function boardModels(data) {
       };
     })
     .sort((a, b) => b.score - a.score || a.cost - b.cost || a.name.localeCompare(b.name))
-    .map((m, i) => ({ ...m, color: palette[i % palette.length] }));
+    .map((m, i) => ({ ...m, rank: i + 1, color: palette[i % palette.length] }));
 }
 
 export function reasoningLabel(mode) {

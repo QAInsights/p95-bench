@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import {
-  boardModels, boardTasks, formatCost, palette,
+  boardModels, boardTasks, featuredLeaders, formatCost, modelWeightType, palette,
   scatter, taskCode, taskLabel, taskScore, reasoningLabel, sharedReasoningLabel,
 } from '../src/lib/board.mjs';
+import { buildFeatherWandExportData, buildLeaderExportData } from '../src/lib/leader-card-actions.mjs';
+import { bestFeatherWand, loadAgentSystem } from '../src/lib/agent-systems.mjs';
 import { fakeV2 } from './fake-v2.mjs';
 
 test('models sort by overall score and receive palette colors by rank', () => {
@@ -232,4 +234,71 @@ test('pages use the Core leaderboard and task pack without Matrix-only copy', as
   assert.match(tasksPage, /packs\/p95-core\/tasks/);
   assert.match(tasksPage, /<span class="lime">\{tasks\.length\}<\/span> scenarios × \{tools\.length\} tools = \{tasks\.length \* tools\.length\} tasks/);
   assert.doesNotMatch(tasksPage, /First try|After 1 repair|data-score|Solved|boardModels/);
+});
+
+test('every published Core model has a weight classification and featuredLeaders picks top proprietary and open-weight', async () => {
+  const core = JSON.parse(await readFile(new URL('../src/data/leaderboard-p95-core.json', import.meta.url), 'utf8'));
+  const models = boardModels(core);
+  for (const model of models) {
+    assert.ok(
+      model.weightType === 'proprietary' || model.weightType === 'open-weight',
+      `Missing weight classification for ${model.key}`,
+    );
+    assert.equal(modelWeightType(model.key), model.weightType);
+  }
+  const { proprietary, openWeight } = featuredLeaders(models);
+  assert.equal(proprietary?.key, 'openai/gpt-6.1-terra');
+  assert.equal(proprietary?.rank, 1);
+  assert.equal(openWeight?.key, 'deepseek/deepseek-flash');
+  assert.equal(openWeight?.rank, 7);
+
+  const exported = buildLeaderExportData(openWeight, {
+    kind: 'open-weight', eyebrow: 'Best open-weight', slug: 'deepseek-flash',
+  });
+  assert.equal(exported.key, 'deepseek/deepseek-flash');
+  assert.equal(exported.weight_type, 'open-weight');
+  assert.equal(exported.rank, 7);
+  assert.ok(Number.isFinite(exported.overall_score));
+  assert.ok(Number.isFinite(exported.cost_usd));
+  assert.deepEqual(Object.keys(exported.tool_scores), ['jmeter', 'k6', 'locust', 'gatling']);
+
+  assert.deepEqual(featuredLeaders([]), { proprietary: null, openWeight: null });
+  const showcase = await readFile(new URL('../src/components/ModelShowcase.astro', import.meta.url), 'utf8');
+  assert.match(showcase, /data-action="copy-link"/);
+  assert.match(showcase, /data-action="download-image"/);
+  assert.match(showcase, /data-action="download-data"/);
+  assert.match(showcase, /Best for Feather Wand/);
+});
+
+test('bestFeatherWand picks the highest-scoring Feather Wand model and builds its export payload', async () => {
+  const core = JSON.parse(await readFile(new URL('../src/data/leaderboard-p95-core.json', import.meta.url), 'utf8'));
+  const entries = await Promise.all([
+    'feather-wand-main-responses-terra',
+    'feather-wand-rc1-sonnet-5-5',
+  ].map(async dir => ({
+    ...(await loadAgentSystem(core, new URL(`../../results/agent-systems/p95-core/${dir}/`, import.meta.url))),
+    directory: dir,
+  })));
+
+  const winner = bestFeatherWand(entries);
+  assert.equal(winner?.key, 'openai/gpt-6.1-terra');
+  assert.equal(winner?.name, 'GPT-6.1 Terra');
+  assert.ok(winner.score > 85);
+
+  const exported = buildFeatherWandExportData(winner, { slug: 'gpt-6-1-terra' });
+  assert.equal(exported.category, 'feather-wand');
+  assert.equal(exported.slug, 'feather-wand-gpt-6-1-terra');
+  assert.equal(exported.scope, 'jmeter');
+  assert.equal(exported.badge, 'JMeter only');
+  assert.ok(Number.isFinite(exported.overall_score));
+  assert.equal(bestFeatherWand([]), null);
+
+  const page = await readFile(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+  const pareto = await readFile(new URL('../src/components/ParetoChamber.astro', import.meta.url), 'utf8');
+  const agent = await readFile(new URL('../src/components/AgentSystems.astro', import.meta.url), 'utf8');
+  assert.match(page, /<VizActions id="score"/);
+  assert.match(page, /<VizActions id="rankings"/);
+  assert.match(page, /<VizActions id="value"/);
+  assert.match(pareto, /<VizActions[\s\S]*id="tradeoffs"/);
+  assert.match(agent, /data-viz-id="agent-systems"/);
 });
