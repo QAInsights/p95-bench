@@ -289,7 +289,8 @@ PROVIDERS = {
         "https://api.subq.ai/v1", "SUBQ_API_KEY",
         {"subq-savant-1.4": Price(.10, .01, .50)},
         temperature=None,
-        extra={"max_tokens": DEFAULT_OUTPUT_TOKENS, "reasoning_effort": "high"},
+        extra={"max_tokens": DEFAULT_OUTPUT_TOKENS, "reasoning_effort": "high",
+               "stream": True, "stream_options": {"include_usage": True}},
         timeout_seconds=600,
         max_retries=5,
         cost_note="USD · list-price estimate (includes reasoning tokens).",
@@ -342,6 +343,7 @@ class OpenAICompatible:
     def _stream_response(self, response):
         text, reasoning = [], []
         finish_reason = usage = None
+        done = False
         for raw_line in response:
             line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else raw_line
             line = line.strip()
@@ -349,6 +351,7 @@ class OpenAICompatible:
                 continue
             payload = line[5:].strip()
             if payload == "[DONE]":
+                done = True
                 break
             try:
                 chunk = json.loads(payload)
@@ -371,12 +374,17 @@ class OpenAICompatible:
                 delta = choice.get("delta") or {}
                 if delta.get("content") is not None:
                     text.append(delta["content"])
-                if delta.get("reasoning_content") is not None:
-                    reasoning.append(delta["reasoning_content"])
+                reasoning_delta = delta.get("reasoning_content")
+                if reasoning_delta is None:
+                    reasoning_delta = delta.get("reasoning")
+                if reasoning_delta is not None:
+                    reasoning.append(reasoning_delta)
                 if choice.get("finish_reason") is not None:
                     finish_reason = choice["finish_reason"]
         if usage is None:
             raise StreamInterrupted("Streamed response ended without usage")
+        if not done:
+            raise StreamInterrupted("Streamed response ended before [DONE]")
         return {"choices": [{"message": {
             "content": "".join(text), "reasoning_content": "".join(reasoning)},
             "finish_reason": finish_reason}], "usage": usage}

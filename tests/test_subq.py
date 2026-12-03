@@ -8,6 +8,12 @@ from p95bench.providers import PROVIDERS, DeepSeekResponse, OpenAICompatible, ge
 from p95bench.runner import SYSTEM_PROMPT
 
 
+def sse_response(*chunks):
+    lines = [f"data: {json.dumps(chunk)}\n\n" for chunk in chunks]
+    lines.append("data: [DONE]\n\n")
+    return io.BytesIO("".join(lines).encode())
+
+
 def test_savant_transport_and_cost(monkeypatch):
     monkeypatch.setenv('SUBQ_API_KEY', 'test-key')
     provider = get_provider('subq')
@@ -24,14 +30,18 @@ def test_savant_transport_and_cost(monkeypatch):
         assert json.loads(req.data) == {
             'model': model, 'messages': messages,
             'max_tokens': 128000, 'reasoning_effort': 'high',
+            'stream': True, 'stream_options': {'include_usage': True},
         }
-        return io.BytesIO(json.dumps({
-            'choices': [{'message': {'content': '10', 'reasoning': 'private reasoning'},
-                         'finish_reason': 'stop'}],
-            'usage': {'prompt_tokens': 100, 'completion_tokens': 20,
-                      'prompt_tokens_details': {'cached_tokens': 40},
-                      'completion_tokens_details': {'reasoning_tokens': 12}},
-        }).encode())
+        return sse_response(
+            {'choices': [{'delta': {'reasoning': 'private reasoning'}}]},
+            {'choices': [{'delta': {'content': '1'}}]},
+            {'choices': [{'delta': {'content': '0'}, 'finish_reason': 'stop'}]},
+            {'choices': [], 'usage': {
+                'prompt_tokens': 100, 'completion_tokens': 20,
+                'prompt_tokens_details': {'cached_tokens': 40},
+                'completion_tokens_details': {'reasoning_tokens': 12},
+            }},
+        )
 
     monkeypatch.setattr('urllib.request.urlopen', request)
     clock = iter([2., 2.5])
@@ -53,20 +63,47 @@ def test_savant_transport_and_cost(monkeypatch):
 
 def test_savant_length_with_reasoning_only_is_thinking_exhausted(monkeypatch):
     monkeypatch.setenv('SUBQ_API_KEY', 'test-key')
-    payload = {
-        'choices': [{'message': {'content': None, 'reasoning': 'unfinished'},
-                     'finish_reason': 'length'}],
-        'usage': {'prompt_tokens': 100, 'completion_tokens': 128000,
-                  'completion_tokens_details': {'reasoning_tokens': 128000}},
-    }
-    monkeypatch.setattr('urllib.request.urlopen',
-                        lambda *args, **kwargs: io.BytesIO(json.dumps(payload).encode()))
 
+    def request(*args, **kwargs):
+        return sse_response(
+            {'choices': [{'delta': {'reasoning': 'unfinished'}, 'finish_reason': 'length'}]},
+            {'choices': [], 'usage': {
+                'prompt_tokens': 100, 'completion_tokens': 128000,
+                'completion_tokens_details': {'reasoning_tokens': 128000},
+            }},
+        )
+
+    monkeypatch.setattr('urllib.request.urlopen', request)
     response = get_provider('subq').send('subq-savant-1.4', [])
 
     assert response.text == ''
     assert response.reasoning_tokens == 128000
     assert response.thinking_exhausted
+
+
+def test_savant_stream_without_done_retries_as_transport_error(monkeypatch):
+    monkeypatch.setenv('SUBQ_API_KEY', 'test-key')
+    monkeypatch.setattr('p95bench.providers.time.sleep', lambda _: None)
+    calls = []
+    usage = {'prompt_tokens': 10, 'completion_tokens': 2,
+             'completion_tokens_details': {'reasoning_tokens': 1}}
+
+    def request(req, timeout):
+        calls.append(req)
+        if len(calls) == 1:
+            body = f"data: {json.dumps({'choices': [], 'usage': usage})}\n\n"
+            return io.BytesIO(body.encode())
+        return sse_response(
+            {'choices': [{'delta': {'content': '10'}, 'finish_reason': 'stop'}]},
+            {'choices': [], 'usage': usage},
+        )
+
+    monkeypatch.setattr('urllib.request.urlopen', request)
+    response = get_provider('subq').send('subq-savant-1.4', [])
+
+    assert len(calls) == 2
+    assert response.text == '10'
+    assert (response.input_tokens, response.output_tokens) == (10, 2)
 
 
 def test_missing_key_and_unknown_price(monkeypatch, tmp_path, capsys):
