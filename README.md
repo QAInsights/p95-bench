@@ -90,8 +90,8 @@ Dispatch the `Benchmark` workflow with one `provider model` entry per line or
 comma-separated in **models**, for example `deepseek deepseek-flash`. Add the
 matching repository secret for every selected provider: `DEEPSEEK_API_KEY`,
 `MODELSCOPE_API_KEY`, `MODEL_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`,
-`TINKER_API_KEY`, or `OPENAI_API_KEY`. Only secrets for selected providers are
-needed.
+`TINKER_API_KEY`, `SUBQ_API_KEY`, or `OPENAI_API_KEY`. Only secrets for selected
+providers are needed.
 
 Leave **cap_usd_per_model** blank for unlimited spend, or set it for an optional
 total spend limit of each model, and choose
@@ -188,6 +188,7 @@ except Gemini at **65,536**):
 | Muse Ember 1.0 | 524,288 | [Model](https://dev.meta.ai/docs/muse-ember) |
 | Muse Wonder 1.0 / Spark 1.2 | Unknown; model pages specify context, not maximum output | [Wonder](https://dev.meta.ai/docs/muse-wonder), [Spark](https://dev.meta.ai/docs/muse-spark) |
 | Inkling / Inkling-Small / Inkling-2-Small / Inkling-2-Mini | Unknown; context is not a separate output maximum; the API accepted a 128,000-token request in a live smoke | [Models](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/), [Chat API](https://tinker-docs.thinkingmachines.ai/inference/openai/chat-completions/) |
+| SubQ Savant 1.4 | No separate output maximum; input plus output share a 4M-token context | [Token limits](https://docs.subq.ai/endpoints/chat-completions-api/#token-limits) |
 
 Qwen limits above are the vendor's model specifications; ModelScope's hosted
 alias limits have not been independently verified. Tinker lists 64K contexts for
@@ -300,6 +301,23 @@ are USD per million tokens: Prefill is input and Sample is output.
 Keep exact model IDs in API calls and saved attempts. Run directories use
 timestamp IDs, independent of model names; published copies use the flat slugs
 above under `results/published/`. Site artifact links use those same slugs.
+
+SubQ uses the OpenAI-compatible Chat Completions endpoint at
+`https://api.subq.ai/v1`. Set `SUBQ_API_KEY` and select `--provider subq` with
+`subq-savant-1.4`. Savant always reasons before answering and fixes temperature
+at 1, so the harness omits temperature and sends `reasoning_effort: high`.
+Requests use `max_tokens: 128000`; SubQ documents `max_tokens`, not
+`max_completion_tokens`.
+Reasoning tokens count inside output usage and the output cap. If reasoning
+exhausts the cap, null answer content is graded as empty text; reasoning is not
+substituted for the answer. Responses are non-streaming because SubQ does not
+document `stream_options.include_usage` for final streamed usage.
+
+Verified [SubQ prices](https://docs.subq.ai/using-the-api/models/#subq-savant-14)
+are $0.10 input, $0.01 cached input, and $0.50 output per million tokens, with
+reasoning billed as output. Default Savant limits are 250 requests per minute
+and 10 concurrent requests per organization, so the normal four tool shards fit
+within the documented concurrency limit.
 
 OpenAI also uses the OpenAI-compatible adapter at `https://api.openai.com/v1`.
 Set `OPENAI_API_KEY` and select `--provider openai` with `gpt-6.2-sol`,
