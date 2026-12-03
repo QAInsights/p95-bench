@@ -42,8 +42,8 @@ test('Core publishes complete public Sonnet, DeepSeek, Qwen and OpenAI runs with
   assert.match(data.publication_note, /45066297860/);
   assert.match(data.publication_note, /final answer after the one allowed repair/);
   assert.doesNotMatch(JSON.stringify(data), /5a5d088256624100/);
-  assert.deepEqual((await readdir(runs)).sort(), ['Qwen-Ambassador-Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'inkling-2-mini', 'inkling-2-small']);
-  assert.deepEqual(data.models.map(model => model.model).sort(), ['Qwen-Ambassador/Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'thinkingmachines/Inkling-2-Mini', 'thinkingmachines/Inkling-2-Small']);
+  assert.deepEqual((await readdir(runs)).sort(), ['Qwen-Ambassador-Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'inkling-2-mini', 'inkling-2-small', 'subq-savant-1.4']);
+  assert.deepEqual(data.models.map(model => model.model).sort(), ['Qwen-Ambassador/Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'subq-savant-1.4', 'thinkingmachines/Inkling-2-Mini', 'thinkingmachines/Inkling-2-Small']);
   const model = data.models.find(model => model.provider === 'anthropic');
   assert.equal(model.provider, 'anthropic');
   assert.equal(model.output_cap, 64000);
@@ -439,6 +439,56 @@ test('Inkling 2 Mini Core discloses supplemented mixed-harness provenance and ca
   near(displayed.toolCosts.k6, 1.42604715);
   near(displayed.toolCosts.locust, 1.31451327);
   near(displayed.toolCosts.gatling, 1.43853914);
+});
+
+
+test('SubQ Savant 1.4 Core publishes complete streamed provenance, repair scoring and cost accounting', async () => {
+  const model = data.models.find(model => model.model === 'subq-savant-1.4');
+  assert.equal(model.provider, 'subq');
+  assert.equal(model.pack_digest, data.pack_digest);
+  assert.equal(model.budget_file_sha256, budgetHash);
+  assert.equal(model.output_cap, 128000);
+  assert.equal(model.reasoning_mode, 'thinking-high');
+  assert.equal(model.harness_commit, 'edaba30cbfef00a90cbd4b40bb73aab8b5af5462');
+  assert.equal(model.derived_from.length, 4);
+  assert.ok(model.derived_from.every(source => source.harness_commit === model.harness_commit && source.spend_cap_usd == null));
+  assert.match(model.cost_note, /31 repair responses/);
+  assert.match(model.cost_note, /47187695498/);
+  assert.match(model.cost_note, /streamed responses/);
+  assert.match(data.publication_note, /31 for SubQ Savant 1\.4/);
+  assert.match(data.publication_note, /No workflow spend cap was set/);
+  const rawAttempts = await readFile(new URL('subq-savant-1.4/attempts.jsonl', runs), 'utf8');
+  assert.doesNotMatch(rawAttempts, /sk-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{20,}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|SUBQ_API_KEY/);
+  const rows = rawAttempts.trim().split('\n').map(JSON.parse);
+  const initial = rows.map(attempt => attempt.response);
+  const triggered = rows.filter(attempt => attempt.repair?.triggered);
+  const repairs = triggered.map(attempt => attempt.repair.response).filter(Boolean);
+  assert.equal(initial.length, 104);
+  assert.equal(triggered.length, 31);
+  assert.equal(repairs.length, 31);
+  assert.equal(initial.filter(response => response.finish_reason === 'stop').length, 104);
+  assert.equal(repairs.filter(response => response.finish_reason === 'stop').length, 31);
+  assert.equal(initial.filter(response => !response.text.trim()).length, 0);
+  assert.deepEqual(model.coverage, { run: 104, total: 104, partial: false, label: '104/104 tasks run' });
+  const { tasks } = await loadTaskData({ packId: 'p95-core' });
+  assert.equal(model.per_task_results.length, 104);
+  assert.deepEqual(new Set(model.per_task_results.map(task => task.task_id)), new Set(tasks.map(task => task.id)));
+  near(model.overall_score, 52.200770278830966);
+  near(model.after_repair.overall_score, 62.318835700536724);
+  near(model.cost, 1.24881428);
+  near(model.cost_attempts.reduce((sum, attempt) => sum + attempt.cost_usd, 0), model.cost);
+  assert.equal(model.cost_attempts.filter(attempt => attempt.status === 'repair').length, 31);
+  assert.equal(model.cost_attempts.filter(attempt => attempt.output_tokens === 128000).length, 0);
+  assert.equal(model.tokens.cache_read, 494848);
+  assert.equal(model.tokens.cache_write, 0);
+  const displayed = boardModels(data).find(model => model.key === 'subq/subq-savant-1.4');
+  assert.equal(displayed.score.toFixed(1), '62.3');
+  assert.deepEqual(displayed.categories, model.after_repair.category_scores);
+  near(Object.values(displayed.toolCosts).reduce((sum, cost) => sum + cost, 0), model.cost);
+  near(displayed.toolCosts.jmeter, .4106688600000001);
+  near(displayed.toolCosts.k6, .21506688000000002);
+  near(displayed.toolCosts.locust, .29183388000000005);
+  near(displayed.toolCosts.gatling, .33124466);
 });
 
 test('published Core data reproduces from stored runs apart from documented annotations', async () => {
