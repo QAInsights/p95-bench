@@ -71,17 +71,22 @@ p95bench score results/<run-dir>`}</code></pre>
       </section>
 
       <section class="method" aria-labelledby="endpoints-title">
-        <h2 id="endpoints-title" class="label">Machine-Readable Endpoints &amp; Markdown Negotiation</h2>
+        <h2 id="endpoints-title" class="label">Public JSON API, OpenAPI &amp; Markdown Negotiation</h2>
         <ul>
+          <li><strong>OpenAPI 3.1 Specification</strong>: <a href="/openapi.json"><code>{SITE_URL}/openapi.json</code></a> and RFC 9727 <a href="/.well-known/api-catalog"><code>{SITE_URL}/.well-known/api-catalog</code></a> provide typed schemas and unique <code>operationId</code>s for LLM function calling.</li>
+          <li><strong>Read-only JSON endpoints</strong>: <a href="/api/v1/leaderboard"><code>/api/v1/leaderboard</code></a>, <a href="/api/v1/tasks"><code>/api/v1/tasks</code></a>, <code>/api/v1/tools/&#123;tool&#125;</code> (<code>jmeter</code>, <code>k6</code>, <code>locust</code>, <code>gatling</code>), and <code>/api/v1/models/&#123;slug&#125;</code>. Unknown paths or unsupported methods return structured JSON errors (<code>code</code>, <code>status</code>, <code>message</code>, <code>hint</code>, <code>docs_url</code>).</li>
           <li><strong>Markdown content negotiation</strong>: send <code>Accept: text/markdown</code> to <code>/</code>, <code>/tasks/</code>, <code>/developers/</code>, <code>/tools/&lt;tool&gt;/</code>, or <code>/models/&lt;slug&gt;/</code> to receive clean Markdown with <code>Vary: Accept</code>.</li>
           <li><strong>Direct indexes</strong>: <a href="/llms.txt"><code>{SITE_URL}/llms.txt</code></a>, <a href="/sitemap.xml"><code>{SITE_URL}/sitemap.xml</code></a>, and <a href="/rss.xml"><code>{SITE_URL}/rss.xml</code></a>.</li>
           <li><strong>Raw benchmark JSON/JSONL</strong>: full per-task attempts, usage metadata, and summaries are published in <a href={`${REPO_URL}/tree/main/results/p95-core`}><code>results/p95-core/</code> on GitHub</a>.</li>
         </ul>
-        <pre class="code-block"><code>{`# Fetch the live leaderboard as Markdown
-curl -sS -L -H 'Accept: text/markdown' ${SITE_URL}/
+        <pre class="code-block"><code>{`# Inspect the OpenAPI 3.1 specification
+curl -sS ${SITE_URL}/openapi.json
 
-# Fetch the full task catalog as Markdown
-curl -sS -L -H 'Accept: text/markdown' ${SITE_URL}/tasks/`}</code></pre>
+# Query the live JSON leaderboard (no API key required)
+curl -sS ${SITE_URL}/api/v1/leaderboard
+
+# Fetch the live leaderboard as Markdown
+curl -sS -L -H 'Accept: text/markdown' ${SITE_URL}/`}</code></pre>
       </section>
     </main>
 

@@ -38,7 +38,7 @@ export function renderHomeMarkdown({ data, models, tasks }) {
     '',
     '## Free & Self-Serve Access',
     '- **100% Free & Open Source (MIT)**: No account, no login, no proprietary API key, and no "contact sales" form required.',
-    '- **Direct Machine-Readable Endpoints**: Request any page with `Accept: text/markdown`, or fetch [`/llms.txt`](https://p95.qainsights.com/llms.txt), [`/rss.xml`](https://p95.qainsights.com/rss.xml), and [`/sitemap.xml`](https://p95.qainsights.com/sitemap.xml) directly without authentication.',
+    '- **Direct Machine-Readable Endpoints**: Use the OpenAPI 3.1 spec at [`/openapi.json`](https://p95.qainsights.com/openapi.json) and JSON API (`/api/v1/leaderboard`, `/api/v1/tasks`, `/api/v1/tools/{tool}`, `/api/v1/models/{slug}`), request any page with `Accept: text/markdown`, or fetch [`/llms.txt`](https://p95.qainsights.com/llms.txt), [`/rss.xml`](https://p95.qainsights.com/rss.xml), and [`/sitemap.xml`](https://p95.qainsights.com/sitemap.xml) directly without authentication.',
     `- **Local Docker Sandbox**: Clone [${REPO_URL}](${REPO_URL}) to run tasks locally against the included containerized demo shop (\`sandbox/\` and \`workers/Dockerfile\`) using your own model provider key.`,
     '',
     `## Leaderboard (${data.pack_id})`,
