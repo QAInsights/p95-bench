@@ -2,16 +2,32 @@ User-agent: *
 Allow: /
 Disallow: /cdn-cgi/
 
-# Explicitly welcome AI search and citation crawlers (AEO / GEO)
+# Explicitly welcome AI search, assistant, and citation crawlers (AEO / GEO)
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /cdn-cgi/
+
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /cdn-cgi/
 
-User-agent: PerplexityBot
+User-agent: GPTBot
+Allow: /
+Disallow: /cdn-cgi/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /cdn-cgi/
+
+User-agent: Claude-SearchBot
 Allow: /
 Disallow: /cdn-cgi/
 
 User-agent: ClaudeBot
+Allow: /
+Disallow: /cdn-cgi/
+
+User-agent: PerplexityBot
 Allow: /
 Disallow: /cdn-cgi/
 
