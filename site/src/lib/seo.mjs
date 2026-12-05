@@ -1,11 +1,33 @@
 export const SITE_URL = (import.meta.env?.PUBLIC_SITE_URL || 'https://p95.qainsights.com').replace(/\/$/, '');
 export const REPO_URL = 'https://github.com/QAInsights/p95-bench';
+export const CONTACT_EMAIL = 'contact@qainsights.com';
 
 export function canonicalUrl(pathname = '/') {
   const clean = pathname.startsWith('/') ? pathname : `/${pathname}`;
   const hasExtension = /\/[^/]+\.[a-z0-9]+$/i.test(clean);
   const normalized = clean === '/' || clean.endsWith('/') || hasExtension ? clean : `${clean}/`;
   return `${SITE_URL}${normalized}`;
+}
+
+export function organizationJsonLd() {
+  return {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: 'QAInsights',
+    url: 'https://qainsights.com',
+    sameAs: [REPO_URL, 'https://github.com/QAInsights'],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'technical support',
+      email: CONTACT_EMAIL,
+      url: canonicalUrl('/contact/'),
+      availableLanguage: 'English',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      addressCountry: 'US',
+    },
+  };
 }
 
 export function homeJsonLd({ models, taskTotal, scenarioCount, runDate }) {
@@ -15,13 +37,7 @@ export function homeJsonLd({ models, taskTotal, scenarioCount, runDate }) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': orgId,
-        name: 'QAInsights',
-        url: 'https://qainsights.com',
-        sameAs: [REPO_URL, 'https://github.com/QAInsights'],
-      },
+      organizationJsonLd(),
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
@@ -37,7 +53,9 @@ export function homeJsonLd({ models, taskTotal, scenarioCount, runDate }) {
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Linux, macOS, Windows',
         url: `${SITE_URL}/`,
-        description: `Free, open-source (MIT) performance testing benchmark harness and local Docker sandbox evaluating AI models across ${scenarioCount} scenarios × 4 tools (${taskTotal} executable tasks in JMeter, k6, Locust, and Gatling).`,
+        installUrl: REPO_URL,
+        softwareHelp: { '@type': 'CreativeWork', url: canonicalUrl('/developers/') },
+        description: `Free, open-source (MIT) performance testing benchmark CLI (p95bench) and local Docker sandbox evaluating AI models across ${scenarioCount} scenarios × 4 tools (${taskTotal} executable tasks in JMeter, k6, Locust, and Gatling).`,
         license: 'https://opensource.org/licenses/MIT',
         isAccessibleForFree: true,
         sameAs: [REPO_URL],
@@ -131,5 +149,22 @@ export function tasksJsonLd({ scenarioCount, taskTotal }) {
     url: canonicalUrl('/tasks/'),
     description: `All ${scenarioCount} public performance testing scenarios across JMeter, k6, Locust, and Gatling (${taskTotal} executable tasks).`,
     isPartOf: { '@id': `${SITE_URL}/#website` },
+  };
+}
+
+export function pageJsonLd({ type = 'WebPage', name, path, description }) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      organizationJsonLd(),
+      {
+        '@type': type,
+        name,
+        url: canonicalUrl(path),
+        description,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      },
+    ],
   };
 }

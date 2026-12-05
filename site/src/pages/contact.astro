@@ -1,0 +1,65 @@
+---
+import "@fontsource/bricolage-grotesque/latin-400.css";
+import "@fontsource/bricolage-grotesque/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "../styles/geist.css";
+import "../styles/board.css";
+import SeoHead from "../components/SeoHead.astro";
+import { CONTACT_EMAIL, pageJsonLd, REPO_URL } from "../lib/seo.mjs";
+
+const pageTitle = "Contact · P95 Bench";
+const pageDesc = "Contact QAInsights and the P95 Bench maintainers for model benchmark submissions, methodology questions, bug reports, or sponsorship inquiries.";
+const jsonLd = pageJsonLd({ type: "ContactPage", name: pageTitle, path: "/contact/", description: pageDesc });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDesc} />
+    <meta name="theme-color" content="#0c0b10" />
+    <SeoHead title={pageTitle} description={pageDesc} path="/contact/" jsonLd={jsonLd} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="top">
+      <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
+      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks/">Tasks</a><a href="/developers/">Developers</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <h1>Contact <span class="lime">P95 Bench</span></h1>
+        <p>P95 Bench is maintained by QAInsights (United States). No contact form or sales call is required to use the benchmark — all data and tooling are self-serve — but you can reach us directly through the channels below.</p>
+      </section>
+
+      <section class="method" aria-labelledby="channels-title">
+        <h2 id="channels-title" class="label">Support &amp; Inquiries</h2>
+        <ul>
+          <li><strong>Email</strong>: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> — for benchmark sponsorship, model evaluation requests, press, or privacy inquiries.</li>
+          <li><strong>GitHub Issues &amp; Pull Requests</strong>: <a href={`${REPO_URL}/issues`}>{REPO_URL}/issues</a> — for bug reports, grader questions, new task proposals, and reproducible benchmark contributions.</li>
+          <li><strong>Website</strong>: <a href="https://qainsights.com">https://qainsights.com</a> — QAInsights performance testing blog, tutorials, and community resources.</li>
+          <li><strong>Location</strong>: United States (remote-first open-source project).</li>
+        </ul>
+      </section>
+
+      <section class="method" aria-labelledby="self-serve-title">
+        <h2 id="self-serve-title" class="label">Self-Serve Resources</h2>
+        <ul>
+          <li>Need CLI installation or local Docker sandbox instructions? Visit the <a href="/developers/">Developer Portal</a>.</li>
+          <li>Want to inspect all 104 public Core tasks? Browse the <a href="/tasks/">Public Task Catalog</a>.</li>
+          <li>Looking for how we handle data? Read our <a href="/privacy/">Privacy Policy</a>.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span>P95 Bench · QAInsights</span>
+      <nav class="footer-links" aria-label="Footer"><a href="/">Leaderboard</a><a href="/developers/">Developers</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </footer>
+  </body>
+</html>

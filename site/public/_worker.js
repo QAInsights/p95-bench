@@ -1,7 +1,8 @@
 /**
  * Cloudflare Pages Advanced Mode Worker for P95 Bench.
- * Implements HTTP content negotiation for `Accept: text/markdown` (acceptmarkdown.com)
- * while preserving normal HTML responses and setting `Vary: Accept` on negotiated routes.
+ * Implements HTTP content negotiation for `Accept: text/markdown` (acceptmarkdown.com),
+ * sets `Vary: Accept` on negotiated routes, and returns real HTTP 404 responses
+ * (including Markdown error bodies when `Accept: text/markdown` is requested).
  */
 
 const MARKDOWN_MEDIA_TYPE = 'text/markdown';
@@ -47,9 +48,24 @@ export function prefersMarkdown(acceptHeader) {
 export function markdownAssetPath(pathname) {
   if (pathname === '/' || pathname === '/index.html') return '/index.md';
   const trimmed = pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-  // Skip non-HTML asset paths that already have a file extension
   if (/\/[^/]+\.[a-z0-9]+$/i.test(trimmed)) return null;
   return `${trimmed}.md`;
+}
+
+export function markdownNotFoundBody(pathname) {
+  return [
+    '# 404 Not Found',
+    '',
+    `The requested path \`${pathname}\` does not exist on P95 Bench (https://p95.qainsights.com).`,
+    '',
+    '## Valid Endpoints',
+    '- [Leaderboard & 3D Pareto Chamber](https://p95.qainsights.com/)',
+    '- [Developer Portal & CLI Docs](https://p95.qainsights.com/developers/)',
+    '- [Public Task Catalog](https://p95.qainsights.com/tasks/)',
+    '- [llms.txt](https://p95.qainsights.com/llms.txt)',
+    '- [sitemap.xml](https://p95.qainsights.com/sitemap.xml)',
+    '',
+  ].join('\n');
 }
 
 function appendVaryAccept(headers) {
@@ -73,16 +89,13 @@ export default {
     }
 
     const url = new URL(request.url);
-    const mdPath = markdownAssetPath(url.pathname);
-    if (!mdPath) {
-      return env.ASSETS.fetch(request);
-    }
-
     const accept = request.headers.get('Accept') || '';
-    if (prefersMarkdown(accept)) {
+    const wantsMarkdown = prefersMarkdown(accept);
+    const mdPath = markdownAssetPath(url.pathname);
+
+    if (wantsMarkdown && mdPath) {
       const mdUrl = new URL(mdPath, url.origin);
-      const mdRequest = new Request(mdUrl.toString(), { method: 'GET' });
-      const mdResponse = await env.ASSETS.fetch(mdRequest);
+      const mdResponse = await env.ASSETS.fetch(new Request(mdUrl.toString(), { method: 'GET' }));
       if (mdResponse.ok) {
         const headers = new Headers(mdResponse.headers);
         headers.set('Content-Type', 'text/markdown; charset=utf-8');
@@ -96,8 +109,21 @@ export default {
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
+    if (assetResponse.status === 404 && wantsMarkdown) {
+      const headers = new Headers({
+        'Content-Type': 'text/markdown; charset=utf-8',
+        'Vary': 'Accept',
+        'Cache-Control': 'no-store',
+      });
+      return new Response(method === 'HEAD' ? null : markdownNotFoundBody(url.pathname), {
+        status: 404,
+        statusText: 'Not Found',
+        headers,
+      });
+    }
+
     const contentType = assetResponse.headers.get('Content-Type') || '';
-    if (contentType.toLowerCase().includes(HTML_MEDIA_TYPE)) {
+    if (mdPath && (contentType.toLowerCase().includes(HTML_MEDIA_TYPE) || assetResponse.status === 404)) {
       const headers = new Headers(assetResponse.headers);
       appendVaryAccept(headers);
       return new Response(method === 'HEAD' ? null : assetResponse.body, {

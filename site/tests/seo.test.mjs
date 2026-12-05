@@ -56,6 +56,12 @@ test('homeJsonLd includes Organization and free SoftwareApplication with offers,
   assert.ok(org, 'expected Organization node');
   assert.equal(org.name, 'QAInsights');
   assert.ok(Array.isArray(org.sameAs) && org.sameAs.includes(REPO_URL));
+  assert.equal(org.contactPoint['@type'], 'ContactPoint');
+  assert.equal(org.contactPoint.email, 'contact@qainsights.com');
+  assert.equal(org.contactPoint.contactType, 'technical support');
+  assert.equal(org.contactPoint.url, `${SITE_URL}/contact/`);
+  assert.equal(org.address['@type'], 'PostalAddress');
+  assert.equal(org.address.addressCountry, 'US');
 
   const app = graph.find(node => node['@type'] === 'SoftwareApplication');
   assert.ok(app, 'expected SoftwareApplication node');

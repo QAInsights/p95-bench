@@ -11,7 +11,8 @@ const DIST_DIR = join(SITE_DIR, 'dist');
 
 before(async () => {
   try {
-    await access(join(DIST_DIR, 'index.md'));
+    await access(join(DIST_DIR, '404.html'));
+    await access(join(DIST_DIR, 'developers.md'));
   } catch {
     execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'], {
       cwd: SITE_DIR,
@@ -46,7 +47,15 @@ function createDistEnv() {
             headers: { 'Content-Type': contentType },
           });
         } catch {
-          return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+          try {
+            const notFoundHtml = await readFile(join(DIST_DIR, '404.html'));
+            return new Response(request.method === 'HEAD' ? null : notFoundHtml, {
+              status: 404,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            });
+          } catch {
+            return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+          }
         }
       },
     },
@@ -97,7 +106,7 @@ test('markdownAssetPath maps HTML routes to .md files and ignores static assets'
 
 test('Cloudflare Pages worker negotiates text/markdown and text/html with Vary: Accept on built dist', async () => {
   const env = createDistEnv();
-  const routes = ['/', '/tasks/', '/tools/k6/', '/models/gpt-6-1-terra/'];
+  const routes = ['/', '/tasks/', '/developers/', '/about/', '/contact/', '/privacy/', '/tools/k6/', '/models/gpt-6-1-terra/'];
 
   for (const route of routes) {
     const mdRes = await worker.fetch(new Request(`https://p95.qainsights.com${route}`, {
@@ -136,8 +145,49 @@ test('Cloudflare Pages worker negotiates text/markdown and text/html with Vary: 
   assert.match(await llmsRes.text(), /Free & Self-Serve Access/);
 });
 
+test('Cloudflare Pages worker returns real HTTP 404 with Markdown or HTML body for unknown paths', async () => {
+  const env = createDistEnv();
+
+  const md404 = await worker.fetch(new Request('https://p95.qainsights.com/some-path-that-does-not-exist', {
+    headers: { Accept: 'text/markdown' },
+  }), env);
+  assert.equal(md404.status, 404);
+  assert.match(md404.headers.get('Content-Type') || '', /^text\/markdown\b/i);
+  assert.match(md404.headers.get('Vary') || '', /\bAccept\b/i);
+  const mdBody = await md404.text();
+  assert.ok(mdBody.length >= 20);
+  assert.match(mdBody, /# 404 Not Found/);
+  assert.match(mdBody, /llms\.txt/);
+  assert.match(mdBody, /sitemap\.xml/);
+
+  const head404 = await worker.fetch(new Request('https://p95.qainsights.com/some-path-that-does-not-exist', {
+    method: 'HEAD',
+    headers: { Accept: 'text/markdown' },
+  }), env);
+  assert.equal(head404.status, 404);
+  assert.match(head404.headers.get('Content-Type') || '', /^text\/markdown\b/i);
+  assert.equal(await head404.text(), '');
+
+  const html404 = await worker.fetch(new Request('https://p95.qainsights.com/some-path-that-does-not-exist', {
+    headers: { Accept: 'text/html' },
+  }), env);
+  assert.equal(html404.status, 404);
+  assert.match(html404.headers.get('Content-Type') || '', /^text\/html\b/i);
+  assert.match(html404.headers.get('Vary') || '', /\bAccept\b/i);
+  assert.match(await html404.text(), /404 Page not found|<title>404 Not Found/i);
+});
+
 test('built raw HTML pages have >=500 chars visible text, single H1, sequential headings, and homepage JSON-LD', async () => {
-  const pages = ['index.html', 'tasks/index.html', 'tools/k6/index.html', 'models/gpt-6-1-terra/index.html'];
+  const pages = [
+    'index.html',
+    'tasks/index.html',
+    'developers/index.html',
+    'about/index.html',
+    'contact/index.html',
+    'privacy/index.html',
+    'tools/k6/index.html',
+    'models/gpt-6-1-terra/index.html',
+  ];
 
   for (const rel of pages) {
     const html = await readFile(join(DIST_DIR, rel), 'utf8');
@@ -160,5 +210,10 @@ test('built raw HTML pages have >=500 chars visible text, single H1, sequential 
   const types = new Set(ld['@graph'].map(n => n['@type']));
   for (const expectedType of ['Organization', 'WebSite', 'SoftwareApplication', 'Dataset', 'ItemList', 'FAQPage']) {
     assert.ok(types.has(expectedType), `expected ${expectedType} in homepage JSON-LD`);
+  }
+
+  const sitemap = await readFile(join(DIST_DIR, 'sitemap.xml'), 'utf8');
+  for (const route of ['/developers/', '/about/', '/contact/', '/privacy/']) {
+    assert.ok(sitemap.includes(`https://p95.qainsights.com${route}`), `expected ${route} in sitemap.xml`);
   }
 });

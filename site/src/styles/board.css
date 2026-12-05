@@ -267,6 +267,8 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
 .faq-list details p { margin-top: 8px; color: var(--mute); font-size: 14px; line-height: 1.55; }
 
 .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; padding: 22px 0 40px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--dim); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+.code-block { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface, #13121a); overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; color: var(--ink); }
 
 @media (max-width: 640px) {
   .top, main, .bottom { width: calc(100% - 28px); }

@@ -1,0 +1,48 @@
+---
+import "@fontsource/bricolage-grotesque/latin-400.css";
+import "@fontsource/bricolage-grotesque/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "../styles/geist.css";
+import "../styles/board.css";
+import { REPO_URL } from "../lib/seo.mjs";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#0c0b10" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>404 Not Found · P95 Bench</title>
+  </head>
+  <body>
+    <header class="top">
+      <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
+      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks/">Tasks</a><a href="/developers/">Developers</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <h1><span class="lime">404</span> Page not found</h1>
+        <p>The requested path does not exist on P95 Bench. Use the leaderboard, developer portal, or machine-readable indexes below to find valid resources.</p>
+      </section>
+
+      <section class="method" aria-labelledby="links-title">
+        <h2 id="links-title" class="label">Available resources</h2>
+        <ul>
+          <li><a href="/">Leaderboard &amp; 3D Pareto Chamber</a> — live model scores, costs, and latency.</li>
+          <li><a href="/tasks/">Public Task Catalog</a> — all 26 scenarios across JMeter, k6, Locust, and Gatling.</li>
+          <li><a href="/developers/">Developer Portal</a> — <code>p95bench</code> CLI, Docker sandbox, and Markdown negotiation docs.</li>
+          <li><a href="/llms.txt"><code>/llms.txt</code></a> and <a href="/sitemap.xml"><code>/sitemap.xml</code></a> — machine-readable site indexes.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span>P95 Bench · QAInsights</span>
+      <a href="/">Back to the board</a>
+    </footer>
+  </body>
+</html>
