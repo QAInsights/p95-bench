@@ -198,6 +198,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
           <li>Scripts run in isolated containers against a demo shop; the same graders score every tool.</li>
           <li>Score = 95% quality + 5% efficiency (output tokens and latency). Cost is token usage at list price.</li>
           <li>Raw attempts and run metadata are <a href={`${repo}/tree/main/results/p95-core`}>on GitHub</a>.</li>
+          <li>Free and open-source (MIT) with no signup or API key required to read results, request Markdown via <code>Accept: text/markdown</code> or <a href="/llms.txt"><code>/llms.txt</code></a>, or run benchmarks self-serve in the included local Docker sandbox.</li>
         </ul>
       </section>
     </main>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { canonicalUrl, SITE_URL } from '../src/lib/seo.mjs';
+import { canonicalUrl, homeJsonLd, REPO_URL, SITE_URL } from '../src/lib/seo.mjs';
 
 test('canonicalUrl normalizes page paths with trailing slash and preserves file extensions', () => {
   assert.equal(canonicalUrl('/'), `${SITE_URL}/`);
@@ -32,4 +32,39 @@ test('model page uses trailing-slash canonical and rel="nofollow" on parameteriz
   for (const link of queryLinks) {
     assert.match(link, /rel="nofollow"/);
   }
+});
+
+test('robots.txt explicitly allows major AI agent user-agents', async () => {
+  const robots = await readFile(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  for (const agent of ['ChatGPT-User', 'OAI-SearchBot', 'Claude-User', 'PerplexityBot', 'ClaudeBot', 'Google-Extended']) {
+    const escaped = agent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(robots, new RegExp(`User-agent:\\s*${escaped}\\r?\\nAllow:\\s*/\\r?\\nDisallow:\\s*/cdn-cgi/`), `missing allow block for ${agent}`);
+  }
+});
+
+test('homeJsonLd includes Organization and free SoftwareApplication with offers, author, and sameAs', () => {
+  const ld = homeJsonLd({
+    models: [{ name: 'Model A', providerLabel: 'Acme', score: 91.2, cost: 1.25 }],
+    taskTotal: 104,
+    scenarioCount: 26,
+    runDate: '2026-11-20T00:00:00Z',
+  });
+  const graph = ld['@graph'];
+  assert.ok(Array.isArray(graph));
+
+  const org = graph.find(node => node['@type'] === 'Organization');
+  assert.ok(org, 'expected Organization node');
+  assert.equal(org.name, 'QAInsights');
+  assert.ok(Array.isArray(org.sameAs) && org.sameAs.includes(REPO_URL));
+
+  const app = graph.find(node => node['@type'] === 'SoftwareApplication');
+  assert.ok(app, 'expected SoftwareApplication node');
+  assert.equal(app.name, 'P95 Bench');
+  assert.equal(app.url, `${SITE_URL}/`);
+  assert.equal(app.isAccessibleForFree, true);
+  assert.deepEqual(app.author, { '@id': org['@id'] });
+  assert.ok(Array.isArray(app.sameAs) && app.sameAs.includes(REPO_URL));
+  assert.equal(app.offers['@type'], 'Offer');
+  assert.equal(app.offers.price, '0');
+  assert.equal(app.offers.priceCurrency, 'USD');
 });

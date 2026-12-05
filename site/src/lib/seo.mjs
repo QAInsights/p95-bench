@@ -11,16 +11,44 @@ export function canonicalUrl(pathname = '/') {
 export function homeJsonLd({ models, taskTotal, scenarioCount, runDate }) {
   const leader = models[0];
   const modified = runDate ? new Date(runDate).toISOString().slice(0, 10) : undefined;
+  const orgId = `${SITE_URL}/#organization`;
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': orgId,
+        name: 'QAInsights',
+        url: 'https://qainsights.com',
+        sameAs: [REPO_URL, 'https://github.com/QAInsights'],
+      },
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
         name: 'P95 Bench',
         description: 'Open-source benchmark measuring how well AI language models write, fix, and analyse performance tests in JMeter, k6, Locust, and Gatling.',
-        publisher: { '@type': 'Organization', name: 'QAInsights', url: REPO_URL },
+        publisher: { '@id': orgId },
+      },
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `${SITE_URL}/#software`,
+        name: 'P95 Bench',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Linux, macOS, Windows',
+        url: `${SITE_URL}/`,
+        description: `Free, open-source (MIT) performance testing benchmark harness and local Docker sandbox evaluating AI models across ${scenarioCount} scenarios × 4 tools (${taskTotal} executable tasks in JMeter, k6, Locust, and Gatling).`,
+        license: 'https://opensource.org/licenses/MIT',
+        isAccessibleForFree: true,
+        sameAs: [REPO_URL],
+        author: { '@id': orgId },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+          url: REPO_URL,
+        },
       },
       {
         '@type': 'Dataset',
@@ -29,6 +57,7 @@ export function homeJsonLd({ models, taskTotal, scenarioCount, runDate }) {
         description: `Executable benchmark across ${scenarioCount} scenarios × 4 performance testing tools (${taskTotal} tasks) evaluating ${models.length} language models on quality, cost, and provider API latency.`,
         url: `${SITE_URL}/`,
         sameAs: REPO_URL,
+        creator: { '@id': orgId },
         license: 'https://opensource.org/licenses/MIT',
         dateModified: modified,
         isAccessibleForFree: true,
@@ -80,6 +109,14 @@ export function homeJsonLd({ models, taskTotal, scenarioCount, runDate }) {
               text: `${leader.name} (${leader.providerLabel}) currently ranks #1 on P95 Bench Core with an overall score of ${leader.score.toFixed(1)} / 100 at $${leader.cost.toFixed(2)} list-price run cost.`,
             },
           }] : []),
+          {
+            '@type': 'Question',
+            name: 'Is P95 Bench free to use, and is there a local sandbox?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. P95 Bench is 100% free and MIT-licensed with no account, API key, or sales form required. Agents and developers can fetch any page as Markdown via Accept: text/markdown or /llms.txt, and run benchmarks self-serve against the included Docker demo-shop sandbox from GitHub.',
+            },
+          },
         ],
       },
     ],

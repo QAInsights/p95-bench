@@ -37,5 +37,9 @@ const fastest = [...models].filter(m => m.latency).sort((a, b) => (a.latency / a
         <p>{leader.name} ({leader.providerLabel}) currently ranks #1 with an overall score of {leader.score.toFixed(1)} / 100 at ${leader.cost.toFixed(2)} list-price run cost.</p>
       </details>
     )}
+    <details>
+      <summary>Is P95 Bench free to use, and is there a local sandbox?</summary>
+      <p>Yes. P95 Bench is 100% free and MIT-licensed with no account, paywall, or sales contact required. You can fetch any page as Markdown (<code>Accept: text/markdown</code>) or <a href="/llms.txt"><code>/llms.txt</code></a> without an API key, and run the benchmark self-serve against the included Docker demo-shop sandbox from GitHub.</p>
+    </details>
   </div>
 </section>

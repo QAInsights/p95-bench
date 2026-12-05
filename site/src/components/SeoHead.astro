@@ -4,9 +4,11 @@ import { canonicalUrl, SITE_URL } from "../lib/seo.mjs";
 const { title, description, path = "/", jsonLd } = Astro.props;
 const url = canonicalUrl(path);
 const ogImage = `${SITE_URL}/og-image.png`;
+const mdPath = path === "/" ? "/index.md" : `${path.replace(/\/$/, "")}.md`;
 ---
 
 <link rel="canonical" href={url} />
+<link rel="alternate" type="text/markdown" title={`${title} (Markdown)`} href={`${SITE_URL}${mdPath}`} />
 <link rel="alternate" type="application/rss+xml" title="P95 Bench Updates" href={`${SITE_URL}/rss.xml`} />
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 <meta name="application-name" content="P95 Bench" />
