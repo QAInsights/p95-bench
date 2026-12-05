@@ -12,7 +12,8 @@ const DIST_DIR = join(SITE_DIR, 'dist');
 before(async () => {
   try {
     await access(join(DIST_DIR, '404.html'));
-    await access(join(DIST_DIR, 'developers.md'));
+    await access(join(DIST_DIR, 'openapi.json'));
+    await access(join(DIST_DIR, '.well-known', 'api-catalog'));
   } catch {
     execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'], {
       cwd: SITE_DIR,
@@ -36,26 +37,35 @@ function createDistEnv() {
       async fetch(request) {
         const url = new URL(request.url);
         let pathname = decodeURIComponent(url.pathname);
-        if (pathname.endsWith('/')) pathname += 'index.html';
-        else if (!extname(pathname)) pathname += '/index.html';
-        const filePath = join(DIST_DIR, pathname.replace(/^\/+/, ''));
-        try {
-          const content = await readFile(filePath);
-          const contentType = MIME_BY_EXT[extname(filePath).toLowerCase()] || 'application/octet-stream';
-          return new Response(request.method === 'HEAD' ? null : content, {
-            status: 200,
-            headers: { 'Content-Type': contentType },
-          });
-        } catch {
+        const candidates = [];
+        if (pathname.endsWith('/')) {
+          candidates.push(pathname + 'index.html');
+        } else if (extname(pathname)) {
+          candidates.push(pathname);
+        } else {
+          candidates.push(pathname, pathname + '/index.html');
+        }
+        for (const candidate of candidates) {
+          const filePath = join(DIST_DIR, candidate.replace(/^\/+/, ''));
           try {
-            const notFoundHtml = await readFile(join(DIST_DIR, '404.html'));
-            return new Response(request.method === 'HEAD' ? null : notFoundHtml, {
-              status: 404,
-              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            const content = await readFile(filePath);
+            const contentType = MIME_BY_EXT[extname(filePath).toLowerCase()] || 'application/octet-stream';
+            return new Response(request.method === 'HEAD' ? null : content, {
+              status: 200,
+              headers: { 'Content-Type': contentType },
             });
           } catch {
-            return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+            // try next candidate
           }
+        }
+        try {
+          const notFoundHtml = await readFile(join(DIST_DIR, '404.html'));
+          return new Response(request.method === 'HEAD' ? null : notFoundHtml, {
+            status: 404,
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          });
+        } catch {
+          return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
         }
       },
     },
@@ -216,4 +226,73 @@ test('built raw HTML pages have >=500 chars visible text, single H1, sequential 
   for (const route of ['/developers/', '/about/', '/contact/', '/privacy/']) {
     assert.ok(sitemap.includes(`https://p95.qainsights.com${route}`), `expected ${route} in sitemap.xml`);
   }
+});
+
+test('OpenAPI 3.1 spec, RFC 9727 api-catalog, JSON API, structured JSON errors, and llms.txt guidance work end-to-end', async () => {
+  const env = createDistEnv();
+
+  const specRes = await worker.fetch(new Request('https://p95.qainsights.com/openapi.json'), env);
+  assert.equal(specRes.status, 200);
+  assert.match(specRes.headers.get('Content-Type') || '', /^application\/json\b/i);
+  const spec = await specRes.json();
+  assert.equal(spec.openapi, '3.1.0');
+  assert.ok(spec.info?.title && spec.info?.version && spec.info?.description);
+  assert.ok(Array.isArray(spec.servers) && spec.servers.length >= 1);
+
+  const opIds = new Set();
+  const pathEntries = Object.entries(spec.paths || {});
+  assert.ok(pathEntries.length >= 4, 'expected at least 4 API paths in OpenAPI spec');
+  for (const [pathKey, methods] of pathEntries) {
+    for (const [method, op] of Object.entries(methods)) {
+      assert.ok(op.operationId, `missing operationId on ${method} ${pathKey}`);
+      assert.ok(!opIds.has(op.operationId), `duplicate operationId: ${op.operationId}`);
+      opIds.add(op.operationId);
+      assert.ok(op.description && op.description.length > 20, `missing description on ${op.operationId}`);
+      assert.ok(op.responses?.['200']?.content?.['application/json']?.schema, `missing 200 JSON schema on ${op.operationId}`);
+    }
+  }
+
+  const catalogRes = await worker.fetch(new Request('https://p95.qainsights.com/.well-known/api-catalog'), env);
+  assert.equal(catalogRes.status, 200);
+  assert.match(catalogRes.headers.get('Content-Type') || '', /application\/linkset\+json/i);
+  const catalog = await catalogRes.json();
+  assert.equal(catalog.linkset?.[0]?.['service-desc']?.[0]?.href, 'https://p95.qainsights.com/openapi.json');
+
+  for (const apiRoute of ['/api/v1/leaderboard', '/api/v1/tasks', '/api/v1/tools/k6', '/api/v1/models/gpt-6-1-terra']) {
+    const res = await worker.fetch(new Request(`https://p95.qainsights.com${apiRoute}`), env);
+    assert.equal(res.status, 200, `expected 200 for ${apiRoute}`);
+    assert.match(res.headers.get('Content-Type') || '', /^application\/json\b/i);
+    assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+    const payload = await res.json();
+    assert.equal(payload.pack_id, 'p95-core');
+  }
+
+  const api404 = await worker.fetch(new Request('https://p95.qainsights.com/api/v1/does-not-exist'), env);
+  assert.equal(api404.status, 404);
+  assert.match(api404.headers.get('Content-Type') || '', /^application\/json\b/i);
+  const err404 = await api404.json();
+  assert.equal(err404.error.code, 'NOT_FOUND');
+  assert.equal(err404.error.status, 404);
+  assert.ok(err404.error.message && err404.error.hint && err404.error.docs_url);
+
+  const api405 = await worker.fetch(new Request('https://p95.qainsights.com/api/v1/leaderboard', { method: 'POST' }), env);
+  assert.equal(api405.status, 405);
+  assert.equal(api405.headers.get('Allow'), 'GET, HEAD');
+  assert.match(api405.headers.get('Content-Type') || '', /^application\/json\b/i);
+  const err405 = await api405.json();
+  assert.equal(err405.error.code, 'METHOD_NOT_ALLOWED');
+  assert.equal(err405.error.status, 405);
+
+  const json404 = await worker.fetch(new Request('https://p95.qainsights.com/nonexistent-page', {
+    headers: { Accept: 'application/json' },
+  }), env);
+  assert.equal(json404.status, 404);
+  assert.match(json404.headers.get('Content-Type') || '', /^application\/json\b/i);
+  assert.match(json404.headers.get('Vary') || '', /\bAccept\b/i);
+  assert.equal((await json404.json()).error.code, 'NOT_FOUND');
+
+  const llms = await readFile(join(DIST_DIR, 'llms.txt'), 'utf8');
+  assert.match(llms, /## When to Use P95 Bench/);
+  assert.match(llms, /\/openapi\.json/);
+  assert.match(llms, /\/\.well-known\/api-catalog/);
 });
