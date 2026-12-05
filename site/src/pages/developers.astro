@@ -1,0 +1,93 @@
+---
+import "@fontsource/bricolage-grotesque/latin-400.css";
+import "@fontsource/bricolage-grotesque/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "../styles/geist.css";
+import "../styles/board.css";
+import SeoHead from "../components/SeoHead.astro";
+import { pageJsonLd, REPO_URL, SITE_URL } from "../lib/seo.mjs";
+
+const pageTitle = "Developer Portal · P95 Bench";
+const pageDesc = "Quickstart guide for the p95bench CLI, zero-auth public endpoints, Accept: text/markdown negotiation, API key usage, and the local Docker demo-shop sandbox.";
+const jsonLd = pageJsonLd({ type: "WebPage", name: pageTitle, path: "/developers/", description: pageDesc });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDesc} />
+    <meta name="theme-color" content="#0c0b10" />
+    <SeoHead title={pageTitle} description={pageDesc} path="/developers/" jsonLd={jsonLd} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="top">
+      <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
+      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks/">Tasks</a><a href="/developers/" aria-current="page">Developers</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <h1><span class="lime">P95 Bench</span> Developer Portal</h1>
+        <p>Everything developers and AI agents need to query P95 Bench programmatically, install the <code>p95bench</code> CLI, and execute benchmarks self-serve in the local Docker sandbox.</p>
+      </section>
+
+      <section class="method" aria-labelledby="auth-title">
+        <h2 id="auth-title" class="label">API Keys &amp; Authentication</h2>
+        <ul>
+          <li><strong>No P95 Bench API key required</strong>: all leaderboard pages, Markdown endpoints, <a href="/llms.txt"><code>/llms.txt</code></a>, <a href="/sitemap.xml"><code>/sitemap.xml</code></a>, <a href="/rss.xml"><code>/rss.xml</code></a>, and raw GitHub result artifacts are 100% free and unauthenticated under the MIT license.</li>
+          <li><strong>Bring your own provider key for local runs</strong>: when running the <code>p95bench</code> CLI against live LLMs, set your model provider's environment variable (for example <code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>GEMINI_API_KEY</code>, or <code>DEEPSEEK_API_KEY</code>). Synthetic offline tests require no API keys.</li>
+          <li><strong>Optional spend guard</strong>: set <code>P95_BUDGET_LIMIT_USD</code> (up to $100) to enforce a conservative local list-price cap before generation begins.</li>
+        </ul>
+      </section>
+
+      <section class="method" aria-labelledby="cli-title">
+        <h2 id="cli-title" class="label">Official CLI Quickstart <span>p95bench (Python 3.11+)</span></h2>
+        <p class="blurb">Install the <code>p95bench</code> CLI directly from GitHub and run or score tasks locally:</p>
+        <pre class="code-block"><code>{`git clone ${REPO_URL}.git
+cd p95-bench
+python -m pip install -e '.[dev]'
+
+# Verify the harness offline (no API keys needed)
+pytest
+
+# Run a benchmark pack with your provider key and score offline
+p95bench run --provider deepseek --model deepseek-flash --tasks packs/p95-core/tasks --out results/ --repeats 1
+p95bench score results/<run-dir>`}</code></pre>
+      </section>
+
+      <section class="method" aria-labelledby="sandbox-title">
+        <h2 id="sandbox-title" class="label">Local Docker Sandbox</h2>
+        <ul>
+          <li>Every generated JMeter, k6, Locust, and Gatling script executes inside isolated containers built from <code>workers/Dockerfile</code> against the deterministic demo shop in <code>sandbox/</code>.</li>
+          <li>Build the pinned worker image locally with <code>python -m p95bench.images build</code>. No external staging environment or vendor credentials are needed to reproduce grading.</li>
+          <li>All 26 public Core scenarios and rubrics are inspectable in the <a href="/tasks/">Public Task Catalog</a> and in <code>packs/p95-core/tasks/</code>.</li>
+        </ul>
+      </section>
+
+      <section class="method" aria-labelledby="endpoints-title">
+        <h2 id="endpoints-title" class="label">Machine-Readable Endpoints &amp; Markdown Negotiation</h2>
+        <ul>
+          <li><strong>Markdown content negotiation</strong>: send <code>Accept: text/markdown</code> to <code>/</code>, <code>/tasks/</code>, <code>/developers/</code>, <code>/tools/&lt;tool&gt;/</code>, or <code>/models/&lt;slug&gt;/</code> to receive clean Markdown with <code>Vary: Accept</code>.</li>
+          <li><strong>Direct indexes</strong>: <a href="/llms.txt"><code>{SITE_URL}/llms.txt</code></a>, <a href="/sitemap.xml"><code>{SITE_URL}/sitemap.xml</code></a>, and <a href="/rss.xml"><code>{SITE_URL}/rss.xml</code></a>.</li>
+          <li><strong>Raw benchmark JSON/JSONL</strong>: full per-task attempts, usage metadata, and summaries are published in <a href={`${REPO_URL}/tree/main/results/p95-core`}><code>results/p95-core/</code> on GitHub</a>.</li>
+        </ul>
+        <pre class="code-block"><code>{`# Fetch the live leaderboard as Markdown
+curl -sS -L -H 'Accept: text/markdown' ${SITE_URL}/
+
+# Fetch the full task catalog as Markdown
+curl -sS -L -H 'Accept: text/markdown' ${SITE_URL}/tasks/`}</code></pre>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span>P95 Bench · QAInsights</span>
+      <nav class="footer-links" aria-label="Footer"><a href="/">Leaderboard</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </footer>
+  </body>
+</html>

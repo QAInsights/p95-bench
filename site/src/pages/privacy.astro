@@ -1,0 +1,64 @@
+---
+import "@fontsource/bricolage-grotesque/latin-400.css";
+import "@fontsource/bricolage-grotesque/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "../styles/geist.css";
+import "../styles/board.css";
+import SeoHead from "../components/SeoHead.astro";
+import { CONTACT_EMAIL, pageJsonLd, REPO_URL } from "../lib/seo.mjs";
+
+const pageTitle = "Privacy Policy · P95 Bench";
+const pageDesc = "Privacy policy for P95 Bench (p95.qainsights.com): static site with no user accounts, no tracking cookies, and no personal data collection.";
+const jsonLd = pageJsonLd({ type: "WebPage", name: pageTitle, path: "/privacy/", description: pageDesc });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDesc} />
+    <meta name="theme-color" content="#0c0b10" />
+    <SeoHead title={pageTitle} description={pageDesc} path="/privacy/" jsonLd={jsonLd} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="top">
+      <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
+      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks/">Tasks</a><a href="/developers/">Developers</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <h1>Privacy <span class="lime">Policy</span></h1>
+        <p>P95 Bench (<code>p95.qainsights.com</code>), operated by QAInsights, is a public, static open-source benchmark site designed to minimize data collection.</p>
+      </section>
+
+      <section class="method" aria-labelledby="collection-title">
+        <h2 id="collection-title" class="label">Data We Do Not Collect</h2>
+        <ul>
+          <li><strong>No user accounts or sign-ins</strong>: P95 Bench does not require registration, passwords, or API keys to view results or download machine-readable data.</li>
+          <li><strong>No advertising or third-party tracking cookies</strong>: We do not run ad trackers, cross-site behavioral analytics, or sell visitor data.</li>
+          <li><strong>No prompt or key capture</strong>: When you run the <code>p95bench</code> CLI locally, your provider API keys and benchmark outputs stay on your own machine and are never transmitted to P95 Bench servers.</li>
+        </ul>
+      </section>
+
+      <section class="method" aria-labelledby="infra-title">
+        <h2 id="infra-title" class="label">Infrastructure &amp; External Links</h2>
+        <ul>
+          <li><strong>Cloudflare Pages hosting</strong>: This site is served via Cloudflare Pages. Standard HTTP request metadata (such as IP address, user-agent, and requested URL) may be processed transiently by Cloudflare for DDoS mitigation, TLS termination, and operational reliability under Cloudflare's privacy policy.</li>
+          <li><strong>External services</strong>: Links to GitHub (<a href={REPO_URL}>QAInsights/p95-bench</a>) and Buy Me a Coffee are governed by those respective providers' privacy policies.</li>
+          <li><strong>Questions</strong>: If you have privacy questions or requests, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or see our <a href="/contact/">Contact page</a>.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span>P95 Bench · QAInsights</span>
+      <nav class="footer-links" aria-label="Footer"><a href="/">Leaderboard</a><a href="/developers/">Developers</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </footer>
+  </body>
+</html>

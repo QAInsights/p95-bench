@@ -1,0 +1,64 @@
+---
+import "@fontsource/bricolage-grotesque/latin-400.css";
+import "@fontsource/bricolage-grotesque/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "../styles/geist.css";
+import "../styles/board.css";
+import SeoHead from "../components/SeoHead.astro";
+import { pageJsonLd, REPO_URL } from "../lib/seo.mjs";
+
+const pageTitle = "About · P95 Bench";
+const pageDesc = "About P95 Bench and QAInsights: why we built an open-source, executable performance testing benchmark for AI models across JMeter, k6, Locust, and Gatling.";
+const jsonLd = pageJsonLd({ type: "AboutPage", name: pageTitle, path: "/about/", description: pageDesc });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDesc} />
+    <meta name="theme-color" content="#0c0b10" />
+    <SeoHead title={pageTitle} description={pageDesc} path="/about/" jsonLd={jsonLd} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="top">
+      <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
+      <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks/">Tasks</a><a href="/developers/">Developers</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </header>
+
+    <main>
+      <section class="page-intro">
+        <h1>About <span class="lime">P95 Bench</span></h1>
+        <p>P95 Bench is an open-source benchmark maintained by QAInsights to measure how reliably AI language models author, repair, migrate, correlate, and analyse real performance tests across Apache JMeter, Grafana k6, Locust, and Gatling.</p>
+      </section>
+
+      <section class="method" aria-labelledby="mission-title">
+        <h2 id="mission-title" class="label">Why Executable Performance Testing?</h2>
+        <ul>
+          <li>Most coding benchmarks test toy algorithms or static syntax. Real performance engineering requires valid protocol correlation, realistic workload shaping, working tool-specific DSLs, and accurate latency/bottleneck diagnosis.</li>
+          <li>Every script generated during a P95 Bench run is executed in an isolated Docker container against a deterministic demo shop and graded by reproducible checkpoint assertions — never subjective LLM-as-a-judge vibes.</li>
+          <li>Each model is evaluated on three dimensions simultaneously: weighted checkpoint quality, provider list-price USD cost, and accepted-response API latency, visualized on the 3D Pareto Chamber.</li>
+        </ul>
+      </section>
+
+      <section class="method" aria-labelledby="governance-title">
+        <h2 id="governance-title" class="label">Open-Source Governance &amp; Provenance</h2>
+        <ul>
+          <li><strong>MIT Licensed</strong>: The entire benchmark harness, task packs, graders, sandbox containers, and published run logs are open source at <a href={REPO_URL}>github.com/QAInsights/p95-bench</a>.</li>
+          <li><strong>Auditable Provenance</strong>: Every published model run records its exact provider API model ID, reasoning mode, token usage, list-price cost calculation, and raw per-task attempts.</li>
+          <li><strong>Maintained by QAInsights</strong>: Created by NaveenKumar Namachivayam and the QAInsights performance engineering community in the United States. Learn how to run the benchmark on the <a href="/developers/">Developer Portal</a> or reach out via <a href="/contact/">Contact</a>.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span>P95 Bench · QAInsights</span>
+      <nav class="footer-links" aria-label="Footer"><a href="/">Leaderboard</a><a href="/developers/">Developers</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href={REPO_URL}>GitHub ↗</a></nav>
+    </footer>
+  </body>
+</html>

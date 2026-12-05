@@ -10,6 +10,10 @@ export function GET() {
   const urls = [
     { loc: canonicalUrl('/'), priority: '1.0', changefreq: 'weekly' },
     { loc: canonicalUrl('/tasks/'), priority: '0.8', changefreq: 'monthly' },
+    { loc: canonicalUrl('/developers/'), priority: '0.8', changefreq: 'monthly' },
+    { loc: canonicalUrl('/about/'), priority: '0.6', changefreq: 'monthly' },
+    { loc: canonicalUrl('/contact/'), priority: '0.5', changefreq: 'yearly' },
+    { loc: canonicalUrl('/privacy/'), priority: '0.4', changefreq: 'yearly' },
     ...TOOLS.map(t => ({ loc: canonicalUrl(`/tools/${t}/`), priority: '0.8', changefreq: 'weekly' })),
     ...models.map(m => ({
       loc: canonicalUrl(`/models/${modelSlug(m.key.split('/').slice(1).join('/'))}/`),
