@@ -7,6 +7,7 @@ import "../styles/board.css";
 import data from "../data/leaderboard-p95-core.json";
 import { boardModels, boardTasks, scatter, toolLabel, TOOLS, formatCost, reasoningLabel, sharedReasoningLabel } from "../lib/board.mjs";
 import { attemptFraction, modelSlug } from "../lib/scores.mjs";
+import MuseVersions from "../components/MuseVersions.astro";
 import AgentSystems from "../components/AgentSystems.astro";
 import ParetoChamber from "../components/ParetoChamber.astro";
 import FaqSection from "../components/FaqSection.astro";
@@ -161,6 +162,8 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
           </table>
         </div>
       </section>
+
+      <MuseVersions core={data.models} repo={repo} />
 
       <ParetoChamber models={models} taskTotal={tasks.length * tools.length} />
 

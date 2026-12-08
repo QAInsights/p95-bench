@@ -28445,6 +28445,3383 @@
       "budget_file_sha256": "897a8fe49321c2bd40582f1a2abd67e40b90cc566d5801e6b94a598ab79a837d"
     },
     {
+      "provider": "meta",
+      "model": "muse-ember-1.1",
+      "overall_score": 49.267377011045625,
+      "pack_id": "p95-core",
+      "pack_digest": "f07f902e5bf1542afa91818eb962abbdb4873c8999983f17ff7a983a685fc9de",
+      "quality_score": 49.974826388888886,
+      "efficiency_score": 35.82583883202378,
+      "repeats": 1,
+      "after_repair": {
+        "overall_score": 60.91786095896881,
+        "quality_score": 61.87413194444444,
+        "efficiency_score": 42.74871223493183,
+        "category_scores": {
+          "repair": 90.90277777777777,
+          "migration": 25.624999999999996,
+          "correlation": 35.88541666666667,
+          "workload": 56.666666666666664,
+          "analysis": 100
+        }
+      },
+      "repair_rounds": 1,
+      "reasoning_mode": "thinking-high",
+      "category_scores": {
+        "repair": 85.34722222222223,
+        "migration": 25.624999999999996,
+        "correlation": 19.84375,
+        "workload": 24.166666666666668,
+        "analysis": 100
+      },
+      "cost": 0.96438671,
+      "tokens": {
+        "input": 918283,
+        "output": 2580982,
+        "cache_read": 47600,
+        "cache_write": 0
+      },
+      "latency": 6046.329803366004,
+      "run_date": "2026-12-08T21:23:23.978423+00:00",
+      "harness_commit": "0051821d9f518003e141a5c5f63910a090fdd02c",
+      "cost_note": "USD list-price estimate from reported token usage for all 104 Core first tries and 42 recorded repair responses; Core usage cost $0.964387. Rates per million tokens: $0.07 input, $0.002 cached input, and $0.35 output including reasoning. Not an invoice. Muse Ember 1.1 was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/48164369847 (JMeter) and https://github.com/QAInsights/p95-bench/actions/runs/48122574662 (k6, Locust and Gatling), both at head 0051821d9f518003e141a5c5f63910a090fdd02c. It used high reasoning effort with a 128,000-token output cap and no workflow spend cap. 0 first tries and 0 repairs ended at the output cap and remain scored as recorded. It ran during Meta's December 2026 free introductory period; costs use Meta's regular list prices, not the promotional rate.",
+      "pricing_source": "https://dev.meta.ai/products/meta-model-api",
+      "derived_from": [
+        {
+          "pack_id": "p95-core",
+          "pack_digest": "924ec8d9236f6502841960046c493ebe2e8dfd015b1214ffb1156589d528e491",
+          "run": "20261208T212323Z-c2469a41",
+          "harness_commit": "0051821d9f518003e141a5c5f63910a090fdd02c",
+          "spend_cap_usd": null
+        },
+        {
+          "pack_id": "p95-core",
+          "pack_digest": "c1bdc7627e4769d5d1256f0accad2686390996d4c5f2d6b17436491ab41657bf",
+          "run": "20261208T174923Z-cc684558",
+          "harness_commit": "0051821d9f518003e141a5c5f63910a090fdd02c",
+          "spend_cap_usd": null
+        },
+        {
+          "pack_id": "p95-core",
+          "pack_digest": "99ea76a056c6939bc55f05f23cb553a3f7eecb35339a2f2b1eb1dab808214313",
+          "run": "20261208T174923Z-f39c862a",
+          "harness_commit": "0051821d9f518003e141a5c5f63910a090fdd02c",
+          "spend_cap_usd": null
+        },
+        {
+          "pack_id": "p95-core",
+          "pack_digest": "4855c7ba95ae6fc4a35db70a2d7d6c802153b0deb867dbd5fb5dab9d5594b666",
+          "run": "20261208T174920Z-d72f6033",
+          "harness_commit": "0051821d9f518003e141a5c5f63910a090fdd02c",
+          "spend_cap_usd": null
+        }
+      ],
+      "output_cap": 128000,
+      "cost_attempts": [
+        {
+          "task_id": "mx-a01-jtl-endpoints-gatling",
+          "input_tokens": 482,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1158,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00043903999999999997
+        },
+        {
+          "task_id": "mx-a01-jtl-endpoints-jmeter",
+          "input_tokens": 530,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1064,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0004095
+        },
+        {
+          "task_id": "mx-a01-jtl-endpoints-k6",
+          "input_tokens": 800,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 935,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00038325
+        },
+        {
+          "task_id": "mx-a01-jtl-endpoints-locust",
+          "input_tokens": 529,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 916,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00035763
+        },
+        {
+          "task_id": "mx-a04-k6-errors-gatling",
+          "input_tokens": 553,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1316,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00049931
+        },
+        {
+          "task_id": "mx-a04-k6-errors-jmeter",
+          "input_tokens": 506,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 973,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00037597
+        },
+        {
+          "task_id": "mx-a04-k6-errors-k6",
+          "input_tokens": 616,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1113,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00043266999999999996
+        },
+        {
+          "task_id": "mx-a04-k6-errors-locust",
+          "input_tokens": 532,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 951,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00037008999999999995
+        },
+        {
+          "task_id": "mx-a05-jtl-omission-gatling",
+          "input_tokens": 519,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1024,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00039473
+        },
+        {
+          "task_id": "mx-a05-jtl-omission-jmeter",
+          "input_tokens": 569,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1241,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00047417999999999994
+        },
+        {
+          "task_id": "mx-a05-jtl-omission-k6",
+          "input_tokens": 843,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1624,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00062741
+        },
+        {
+          "task_id": "mx-a05-jtl-omission-locust",
+          "input_tokens": 547,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1328,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00050309
+        },
+        {
+          "task_id": "mx-a06-k6-decomposition-gatling",
+          "input_tokens": 606,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1251,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00048027
+        },
+        {
+          "task_id": "mx-a06-k6-decomposition-jmeter",
+          "input_tokens": 598,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1205,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00046361
+        },
+        {
+          "task_id": "mx-a06-k6-decomposition-k6",
+          "input_tokens": 596,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1167,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00045017
+        },
+        {
+          "task_id": "mx-a06-k6-decomposition-locust",
+          "input_tokens": 545,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 1366,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00051625
+        },
+        {
+          "task_id": "mx-c01-html-csrf-gatling",
+          "input_tokens": 1024,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 44934,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01579858
+        },
+        {
+          "task_id": "mx-c01-html-csrf-jmeter",
+          "input_tokens": 1072,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 27560,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00972104
+        },
+        {
+          "task_id": "mx-c01-html-csrf-k6",
+          "input_tokens": 955,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 30399,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0107065
+        },
+        {
+          "task_id": "mx-c01-html-csrf-locust",
+          "input_tokens": 1028,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 30292,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.010674159999999999
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-gatling",
+          "input_tokens": 1010,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 42531,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.014956549999999999
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-jmeter",
+          "input_tokens": 1058,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 51109,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01796221
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-k6",
+          "input_tokens": 941,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 23544,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.008306270000000001
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-locust",
+          "input_tokens": 1014,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 28048,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.009887779999999999
+        },
+        {
+          "task_id": "mx-c04-json-pagination-gatling",
+          "input_tokens": 1010,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 40004,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0140721
+        },
+        {
+          "task_id": "mx-c04-json-pagination-jmeter",
+          "input_tokens": 1058,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 75113,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.02636361
+        },
+        {
+          "task_id": "mx-c04-json-pagination-k6",
+          "input_tokens": 941,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 21688,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.007656669999999999
+        },
+        {
+          "task_id": "mx-c04-json-pagination-locust",
+          "input_tokens": 1014,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 35954,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.012654879999999999
+        },
+        {
+          "task_id": "mx-c06-etag-update-gatling",
+          "input_tokens": 1058,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 28104,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00991046
+        },
+        {
+          "task_id": "mx-c06-etag-update-jmeter",
+          "input_tokens": 1106,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 39021,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.013734769999999999
+        },
+        {
+          "task_id": "mx-c06-etag-update-k6",
+          "input_tokens": 989,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 14486,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.005139329999999999
+        },
+        {
+          "task_id": "mx-c06-etag-update-locust",
+          "input_tokens": 1062,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 33738,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01188264
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-gatling",
+          "input_tokens": 1020,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 30575,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01077265
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-jmeter",
+          "input_tokens": 1068,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 88314,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.030984659999999997
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-k6",
+          "input_tokens": 951,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 18265,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.006459319999999999
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-locust",
+          "input_tokens": 1024,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 35494,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01249458
+        },
+        {
+          "task_id": "mx-c09-async-reservation-gatling",
+          "input_tokens": 1063,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 23860,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00842541
+        },
+        {
+          "task_id": "mx-c09-async-reservation-jmeter",
+          "input_tokens": 1111,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 37426,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.013176869999999999
+        },
+        {
+          "task_id": "mx-c09-async-reservation-k6",
+          "input_tokens": 994,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 14352,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00509278
+        },
+        {
+          "task_id": "mx-c09-async-reservation-locust",
+          "input_tokens": 1067,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 27364,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00965209
+        },
+        {
+          "task_id": "mx-m01-basic-flow-gatling",
+          "input_tokens": 8010,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 26331,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.009776549999999998
+        },
+        {
+          "task_id": "mx-m01-basic-flow-jmeter",
+          "input_tokens": 2688,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 40664,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.014420559999999999
+        },
+        {
+          "task_id": "mx-m01-basic-flow-k6",
+          "input_tokens": 7941,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 11150,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00445837
+        },
+        {
+          "task_id": "mx-m01-basic-flow-locust",
+          "input_tokens": 8014,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 29441,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.010865329999999998
+        },
+        {
+          "task_id": "mx-m04-data-driven-gatling",
+          "input_tokens": 14927,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 24367,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.009573339999999998
+        },
+        {
+          "task_id": "mx-m04-data-driven-jmeter",
+          "input_tokens": 2548,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 25111,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00896721
+        },
+        {
+          "task_id": "mx-m04-data-driven-k6",
+          "input_tokens": 14857,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 13149,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0056421399999999995
+        },
+        {
+          "task_id": "mx-m04-data-driven-locust",
+          "input_tokens": 14931,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 19606,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00790727
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-gatling",
+          "input_tokens": 8322,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 28693,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01062509
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-jmeter",
+          "input_tokens": 3008,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 46187,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01637601
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-k6",
+          "input_tokens": 8253,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 23351,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00875056
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-locust",
+          "input_tokens": 8326,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 28492,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.010555019999999998
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-gatling",
+          "input_tokens": 8002,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 23768,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.008878939999999998
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-jmeter",
+          "input_tokens": 2682,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 48927,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01731219
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-k6",
+          "input_tokens": 7931,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 15725,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00605892
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-locust",
+          "input_tokens": 8010,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 22907,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00857815
+        },
+        {
+          "task_id": "mx-r01-extractor-scope-gatling",
+          "input_tokens": 4956,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 8484,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0033163199999999998
+        },
+        {
+          "task_id": "mx-r01-extractor-scope-jmeter",
+          "input_tokens": 8045,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 9616,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00392875
+        },
+        {
+          "task_id": "mx-r01-extractor-scope-k6",
+          "input_tokens": 2582,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 8023,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00298879
+        },
+        {
+          "task_id": "mx-r01-extractor-scope-locust",
+          "input_tokens": 3978,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 8384,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0032128599999999997
+        },
+        {
+          "task_id": "mx-r02-cookie-lifetime-gatling",
+          "input_tokens": 4969,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 15094,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00563073
+        },
+        {
+          "task_id": "mx-r02-cookie-lifetime-jmeter",
+          "input_tokens": 7897,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 15491,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00597464
+        },
+        {
+          "task_id": "mx-r02-cookie-lifetime-k6",
+          "input_tokens": 2513,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 15476,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.005592509999999999
+        },
+        {
+          "task_id": "mx-r02-cookie-lifetime-locust",
+          "input_tokens": 3953,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 9043,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00344176
+        },
+        {
+          "task_id": "mx-r04-status-recovery-gatling",
+          "input_tokens": 4978,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 21325,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.007812209999999999
+        },
+        {
+          "task_id": "mx-r04-status-recovery-jmeter",
+          "input_tokens": 8199,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 24881,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.009282279999999999
+        },
+        {
+          "task_id": "mx-r04-status-recovery-k6",
+          "input_tokens": 2529,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 7478,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00279433
+        },
+        {
+          "task_id": "mx-r04-status-recovery-locust",
+          "input_tokens": 3891,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 10378,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0039046699999999994
+        },
+        {
+          "task_id": "mx-r05-business-assertion-gatling",
+          "input_tokens": 4963,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 10894,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0041603099999999995
+        },
+        {
+          "task_id": "mx-r05-business-assertion-jmeter",
+          "input_tokens": 8041,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 14239,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.005546519999999999
+        },
+        {
+          "task_id": "mx-r05-business-assertion-k6",
+          "input_tokens": 2554,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 5541,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00211813
+        },
+        {
+          "task_id": "mx-r05-business-assertion-locust",
+          "input_tokens": 3926,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 7932,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0030510199999999998
+        },
+        {
+          "task_id": "mx-r06-threshold-tags-gatling",
+          "input_tokens": 5047,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 6616,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0026688899999999997
+        },
+        {
+          "task_id": "mx-r06-threshold-tags-jmeter",
+          "input_tokens": 8928,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 8929,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0037501099999999996
+        },
+        {
+          "task_id": "mx-r06-threshold-tags-k6",
+          "input_tokens": 2603,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 4335,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00169946
+        },
+        {
+          "task_id": "mx-r06-threshold-tags-locust",
+          "input_tokens": 4054,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 4375,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00181503
+        },
+        {
+          "task_id": "mx-r08-arrival-options-gatling",
+          "input_tokens": 5208,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 10373,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00399511
+        },
+        {
+          "task_id": "mx-r08-arrival-options-jmeter",
+          "input_tokens": 12114,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 20009,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00785113
+        },
+        {
+          "task_id": "mx-r08-arrival-options-k6",
+          "input_tokens": 2853,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 7747,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00291116
+        },
+        {
+          "task_id": "mx-r08-arrival-options-locust",
+          "input_tokens": 4190,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 12689,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.004734449999999999
+        },
+        {
+          "task_id": "mx-r10-user-partition-gatling",
+          "input_tokens": 5112,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 12683,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00479689
+        },
+        {
+          "task_id": "mx-r10-user-partition-jmeter",
+          "input_tokens": 8335,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 20589,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0077896
+        },
+        {
+          "task_id": "mx-r10-user-partition-k6",
+          "input_tokens": 2349,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 10389,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0038005799999999996
+        },
+        {
+          "task_id": "mx-r10-user-partition-locust",
+          "input_tokens": 3819,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 8523,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0032503799999999998
+        },
+        {
+          "task_id": "mx-r11-timer-scope-gatling",
+          "input_tokens": 5808,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 9795,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00383481
+        },
+        {
+          "task_id": "mx-r11-timer-scope-jmeter",
+          "input_tokens": 8362,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 13585,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0053400900000000005
+        },
+        {
+          "task_id": "mx-r11-timer-scope-k6",
+          "input_tokens": 2882,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 5065,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00197449
+        },
+        {
+          "task_id": "mx-r11-timer-scope-locust",
+          "input_tokens": 4245,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 5896,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00236075
+        },
+        {
+          "task_id": "mx-r12-error-metric-gatling",
+          "input_tokens": 4971,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 15142,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0056476700000000005
+        },
+        {
+          "task_id": "mx-r12-error-metric-jmeter",
+          "input_tokens": 12093,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 19841,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.007790859999999999
+        },
+        {
+          "task_id": "mx-r12-error-metric-k6",
+          "input_tokens": 2530,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 9322,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0034398
+        },
+        {
+          "task_id": "mx-r12-error-metric-locust",
+          "input_tokens": 3937,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 8471,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0032404400000000002
+        },
+        {
+          "task_id": "mx-w01-steady-starts-gatling",
+          "input_tokens": 1232,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 19182,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00679994
+        },
+        {
+          "task_id": "mx-w01-steady-starts-jmeter",
+          "input_tokens": 1280,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 39975,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01408085
+        },
+        {
+          "task_id": "mx-w01-steady-starts-k6",
+          "input_tokens": 1163,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 8209,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0029545599999999993
+        },
+        {
+          "task_id": "mx-w01-steady-starts-locust",
+          "input_tokens": 1236,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 20335,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.007203770000000001
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-gatling",
+          "input_tokens": 1249,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 16571,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00588728
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-jmeter",
+          "input_tokens": 1297,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 39758,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01400609
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-k6",
+          "input_tokens": 1179,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 12926,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00460663
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-locust",
+          "input_tokens": 1253,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 24442,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.008642409999999998
+        },
+        {
+          "task_id": "mx-w07-burst-control-gatling",
+          "input_tokens": 1234,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 26739,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.009445029999999998
+        },
+        {
+          "task_id": "mx-w07-burst-control-jmeter",
+          "input_tokens": 1282,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 42202,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.014860439999999999
+        },
+        {
+          "task_id": "mx-w07-burst-control-k6",
+          "input_tokens": 1165,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 7025,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0025403
+        },
+        {
+          "task_id": "mx-w07-burst-control-locust",
+          "input_tokens": 1238,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 16897,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00600061
+        },
+        {
+          "task_id": "mx-c01-html-csrf-gatling",
+          "input_tokens": 8437,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 13811,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00542444,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c01-html-csrf-jmeter",
+          "input_tokens": 7415,
+          "cached_tokens": 1012,
+          "cache_write_tokens": 0,
+          "output_tokens": 14348,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.005472034,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c01-html-csrf-locust",
+          "input_tokens": 7606,
+          "cached_tokens": 1012,
+          "cache_write_tokens": 0,
+          "output_tokens": 10214,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.004038504,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-gatling",
+          "input_tokens": 12375,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 13298,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.005520549999999999,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-jmeter",
+          "input_tokens": 22565,
+          "cached_tokens": 1012,
+          "cache_write_tokens": 0,
+          "output_tokens": 24995,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.010258984,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-locust",
+          "input_tokens": 6267,
+          "cached_tokens": 1012,
+          "cache_write_tokens": 0,
+          "output_tokens": 6355,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0025941239999999997,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c04-json-pagination-gatling",
+          "input_tokens": 7774,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 10705,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.004290929999999999,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c04-json-pagination-jmeter",
+          "input_tokens": 40101,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 44133,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.018253619999999998,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c04-json-pagination-locust",
+          "input_tokens": 8326,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 10619,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00429947,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c06-etag-update-gatling",
+          "input_tokens": 3625,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 14171,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0052136,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c06-etag-update-jmeter",
+          "input_tokens": 12363,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 18123,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.007208459999999999,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c06-etag-update-locust",
+          "input_tokens": 8262,
+          "cached_tokens": 1012,
+          "cache_write_tokens": 0,
+          "output_tokens": 10827,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0042989740000000005,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-gatling",
+          "input_tokens": 5069,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 9628,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0037246299999999996,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-jmeter",
+          "input_tokens": 53987,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 40239,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01786274,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-locust",
+          "input_tokens": 8777,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 13206,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00523649,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c09-async-reservation-gatling",
+          "input_tokens": 3520,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 8358,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0031717,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c09-async-reservation-jmeter",
+          "input_tokens": 13164,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 14030,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0058319800000000005,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-c09-async-reservation-locust",
+          "input_tokens": 6185,
+          "cached_tokens": 1012,
+          "cache_write_tokens": 0,
+          "output_tokens": 18092,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.006696334,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m01-basic-flow-gatling",
+          "input_tokens": 10789,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 15664,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.006237629999999999,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m01-basic-flow-jmeter",
+          "input_tokens": 22509,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 24346,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01009673,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m01-basic-flow-locust",
+          "input_tokens": 12667,
+          "cached_tokens": 7924,
+          "cache_write_tokens": 0,
+          "output_tokens": 6043,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0024629079999999998,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m04-data-driven-gatling",
+          "input_tokens": 18210,
+          "cached_tokens": 14836,
+          "cache_write_tokens": 0,
+          "output_tokens": 12273,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.004561402,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m04-data-driven-locust",
+          "input_tokens": 19436,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 5827,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0033999700000000004,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-gatling",
+          "input_tokens": 10416,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 11929,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00490427,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-jmeter",
+          "input_tokens": 21771,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 14427,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00657342,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-locust",
+          "input_tokens": 12721,
+          "cached_tokens": 8308,
+          "cache_write_tokens": 0,
+          "output_tokens": 10289,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.003926676,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-gatling",
+          "input_tokens": 11585,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 15092,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0060931499999999994,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-jmeter",
+          "input_tokens": 23945,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 29058,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.01184645,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-locust",
+          "input_tokens": 11347,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 9680,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00418229,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-r04-status-recovery-jmeter",
+          "input_tokens": 25110,
+          "cached_tokens": 8180,
+          "cache_write_tokens": 0,
+          "output_tokens": 15839,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0067451099999999995,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-r08-arrival-options-jmeter",
+          "input_tokens": 22980,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 16441,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00736295,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-r12-error-metric-gatling",
+          "input_tokens": 9244,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 11380,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00463008,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-r12-error-metric-jmeter",
+          "input_tokens": 18851,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 17415,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00741482,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w01-steady-starts-gatling",
+          "input_tokens": 3479,
+          "cached_tokens": 1140,
+          "cache_write_tokens": 0,
+          "output_tokens": 8274,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.0030619099999999997,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w01-steady-starts-jmeter",
+          "input_tokens": 14396,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 22578,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00891002,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w01-steady-starts-locust",
+          "input_tokens": 3701,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 5416,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00215467,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-gatling",
+          "input_tokens": 1872,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 12846,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.004627139999999999,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-jmeter",
+          "input_tokens": 16928,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 11767,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00530341,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-locust",
+          "input_tokens": 3909,
+          "cached_tokens": 1140,
+          "cache_write_tokens": 0,
+          "output_tokens": 7214,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00272101,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w07-burst-control-gatling",
+          "input_tokens": 4551,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 7602,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00297927,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w07-burst-control-jmeter",
+          "input_tokens": 13473,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 19446,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.007749209999999999,
+          "status": "repair"
+        },
+        {
+          "task_id": "mx-w07-burst-control-locust",
+          "input_tokens": 3894,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 5394,
+          "price_per_million": {
+            "input": 0.07,
+            "cached": 0.002,
+            "output": 0.35
+          },
+          "cost_usd": 0.00216048,
+          "status": "repair"
+        }
+      ],
+      "coverage": {
+        "run": 104,
+        "total": 104,
+        "partial": false,
+        "label": "104/104 tasks run"
+      },
+      "per_task_results": [
+        {
+          "task_id": "mx-a01-jtl-endpoints-gatling",
+          "category": "analysis",
+          "tool": "gatling",
+          "scenario": "mx-a01-jtl-endpoints",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1158,
+          "latency_seconds": 2.662968157999984,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a01-jtl-endpoints-jmeter",
+          "category": "analysis",
+          "tool": "jmeter",
+          "scenario": "mx-a01-jtl-endpoints",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1064,
+          "latency_seconds": 2.7891481430000056,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a01-jtl-endpoints-k6",
+          "category": "analysis",
+          "tool": "k6",
+          "scenario": "mx-a01-jtl-endpoints",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 935,
+          "latency_seconds": 2.2321516309999936,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a01-jtl-endpoints-locust",
+          "category": "analysis",
+          "tool": "locust",
+          "scenario": "mx-a01-jtl-endpoints",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 916,
+          "latency_seconds": 1.9462939899999867,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a04-k6-errors-gatling",
+          "category": "analysis",
+          "tool": "gatling",
+          "scenario": "mx-a04-k6-errors",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1316,
+          "latency_seconds": 2.7710050870000202,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a04-k6-errors-jmeter",
+          "category": "analysis",
+          "tool": "jmeter",
+          "scenario": "mx-a04-k6-errors",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 973,
+          "latency_seconds": 2.365857768999973,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a04-k6-errors-k6",
+          "category": "analysis",
+          "tool": "k6",
+          "scenario": "mx-a04-k6-errors",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1113,
+          "latency_seconds": 2.5300227720000237,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a04-k6-errors-locust",
+          "category": "analysis",
+          "tool": "locust",
+          "scenario": "mx-a04-k6-errors",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 951,
+          "latency_seconds": 1.9773702429999958,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a05-jtl-omission-gatling",
+          "category": "analysis",
+          "tool": "gatling",
+          "scenario": "mx-a05-jtl-omission",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1024,
+          "latency_seconds": 2.9925300509999886,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a05-jtl-omission-jmeter",
+          "category": "analysis",
+          "tool": "jmeter",
+          "scenario": "mx-a05-jtl-omission",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1241,
+          "latency_seconds": 3.8004756839999914,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a05-jtl-omission-k6",
+          "category": "analysis",
+          "tool": "k6",
+          "scenario": "mx-a05-jtl-omission",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1624,
+          "latency_seconds": 3.7787069249999945,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a05-jtl-omission-locust",
+          "category": "analysis",
+          "tool": "locust",
+          "scenario": "mx-a05-jtl-omission",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1328,
+          "latency_seconds": 2.959884525999996,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a06-k6-decomposition-gatling",
+          "category": "analysis",
+          "tool": "gatling",
+          "scenario": "mx-a06-k6-decomposition",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1251,
+          "latency_seconds": 2.7268444599999953,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a06-k6-decomposition-jmeter",
+          "category": "analysis",
+          "tool": "jmeter",
+          "scenario": "mx-a06-k6-decomposition",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1205,
+          "latency_seconds": 2.78062573699998,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a06-k6-decomposition-k6",
+          "category": "analysis",
+          "tool": "k6",
+          "scenario": "mx-a06-k6-decomposition",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1167,
+          "latency_seconds": 2.247614390999985,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-a06-k6-decomposition-locust",
+          "category": "analysis",
+          "tool": "locust",
+          "scenario": "mx-a06-k6-decomposition",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 1366,
+          "latency_seconds": 3.263233043000014,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Structured values, enums and evidence IDs; numeric absolute tolerance 1e-6"
+        },
+        {
+          "task_id": "mx-c01-html-csrf-gatling",
+          "category": "correlation",
+          "tool": "gatling",
+          "scenario": "mx-c01-html-csrf",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 44934,
+          "latency_seconds": 112.48724933599999,
+          "after_repair_score": 1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c01-html-csrf-jmeter",
+          "category": "correlation",
+          "tool": "jmeter",
+          "scenario": "mx-c01-html-csrf",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 27560,
+          "latency_seconds": 69.91132389399999,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 447, column 2"
+        },
+        {
+          "task_id": "mx-c01-html-csrf-k6",
+          "category": "correlation",
+          "tool": "k6",
+          "scenario": "mx-c01-html-csrf",
+          "score": 0.2625,
+          "repeat": 0,
+          "output_tokens": 30399,
+          "latency_seconds": 69.77359632,
+          "after_repair_score": 0.2625,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c01-html-csrf-locust",
+          "category": "correlation",
+          "tool": "locust",
+          "scenario": "mx-c01-html-csrf",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 30292,
+          "latency_seconds": 77.27480812900001,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-gatling",
+          "category": "correlation",
+          "tool": "gatling",
+          "scenario": "mx-c03-json-parent-child",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 42531,
+          "latency_seconds": 100.64286283199999,
+          "after_repair_score": 1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-jmeter",
+          "category": "correlation",
+          "tool": "jmeter",
+          "scenario": "mx-c03-json-parent-child",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 51109,
+          "latency_seconds": 121.330821222,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ValueError): IfController must use boolean expression mode"
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-k6",
+          "category": "correlation",
+          "tool": "k6",
+          "scenario": "mx-c03-json-parent-child",
+          "score": 0.75,
+          "repeat": 0,
+          "output_tokens": 23544,
+          "latency_seconds": 53.43466600099998,
+          "after_repair_score": 0.75,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c03-json-parent-child-locust",
+          "category": "correlation",
+          "tool": "locust",
+          "scenario": "mx-c03-json-parent-child",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 28048,
+          "latency_seconds": 64.80200245200001,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c04-json-pagination-gatling",
+          "category": "correlation",
+          "tool": "gatling",
+          "scenario": "mx-c04-json-pagination",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 40004,
+          "latency_seconds": 97.66763399700005,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c04-json-pagination-jmeter",
+          "category": "correlation",
+          "tool": "jmeter",
+          "scenario": "mx-c04-json-pagination",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 75113,
+          "latency_seconds": 166.12579969299998,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 709, column 2"
+        },
+        {
+          "task_id": "mx-c04-json-pagination-k6",
+          "category": "correlation",
+          "tool": "k6",
+          "scenario": "mx-c04-json-pagination",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 21688,
+          "latency_seconds": 49.310873888,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c04-json-pagination-locust",
+          "category": "correlation",
+          "tool": "locust",
+          "scenario": "mx-c04-json-pagination",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 35954,
+          "latency_seconds": 85.73091374099994,
+          "after_repair_score": 0.75,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c06-etag-update-gatling",
+          "category": "correlation",
+          "tool": "gatling",
+          "scenario": "mx-c06-etag-update",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 28104,
+          "latency_seconds": 78.623219425,
+          "after_repair_score": 0.1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c06-etag-update-jmeter",
+          "category": "correlation",
+          "tool": "jmeter",
+          "scenario": "mx-c06-etag-update",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 39021,
+          "latency_seconds": 100.50987011999996,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ValueError): IfController must use boolean expression mode"
+        },
+        {
+          "task_id": "mx-c06-etag-update-k6",
+          "category": "correlation",
+          "tool": "k6",
+          "scenario": "mx-c06-etag-update",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 14486,
+          "latency_seconds": 32.08280560200001,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c06-etag-update-locust",
+          "category": "correlation",
+          "tool": "locust",
+          "scenario": "mx-c06-etag-update",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 33738,
+          "latency_seconds": 78.46726615800003,
+          "after_repair_score": 1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-gatling",
+          "category": "correlation",
+          "tool": "gatling",
+          "scenario": "mx-c08-expiry-resume",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 30575,
+          "latency_seconds": 81.11160970699996,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-jmeter",
+          "category": "correlation",
+          "tool": "jmeter",
+          "scenario": "mx-c08-expiry-resume",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 88314,
+          "latency_seconds": 185.16684717299995,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 3960, column 2"
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-k6",
+          "category": "correlation",
+          "tool": "k6",
+          "scenario": "mx-c08-expiry-resume",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 18265,
+          "latency_seconds": 45.400678459000005,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c08-expiry-resume-locust",
+          "category": "correlation",
+          "tool": "locust",
+          "scenario": "mx-c08-expiry-resume",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 35494,
+          "latency_seconds": 81.84167561800007,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c09-async-reservation-gatling",
+          "category": "correlation",
+          "tool": "gatling",
+          "scenario": "mx-c09-async-reservation",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 23860,
+          "latency_seconds": 60.97153809400004,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c09-async-reservation-jmeter",
+          "category": "correlation",
+          "tool": "jmeter",
+          "scenario": "mx-c09-async-reservation",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 37426,
+          "latency_seconds": 88.87272081600008,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 889, column 2"
+        },
+        {
+          "task_id": "mx-c09-async-reservation-k6",
+          "category": "correlation",
+          "tool": "k6",
+          "scenario": "mx-c09-async-reservation",
+          "score": 0.75,
+          "repeat": 0,
+          "output_tokens": 14352,
+          "latency_seconds": 32.71865297400001,
+          "after_repair_score": 0.75,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-c09-async-reservation-locust",
+          "category": "correlation",
+          "tool": "locust",
+          "scenario": "mx-c09-async-reservation",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 27364,
+          "latency_seconds": 66.01257379899994,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m01-basic-flow-gatling",
+          "category": "migration",
+          "tool": "gatling",
+          "scenario": "mx-m01-basic-flow",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 26331,
+          "latency_seconds": 68.50998022499994,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m01-basic-flow-jmeter",
+          "category": "migration",
+          "tool": "jmeter",
+          "scenario": "mx-m01-basic-flow",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 40664,
+          "latency_seconds": 88.34040206899999,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): duplicate attribute: line 355, column 77"
+        },
+        {
+          "task_id": "mx-m01-basic-flow-k6",
+          "category": "migration",
+          "tool": "k6",
+          "scenario": "mx-m01-basic-flow",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 11150,
+          "latency_seconds": 29.157613454000057,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m01-basic-flow-locust",
+          "category": "migration",
+          "tool": "locust",
+          "scenario": "mx-m01-basic-flow",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 29441,
+          "latency_seconds": 73.71622065199995,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m04-data-driven-gatling",
+          "category": "migration",
+          "tool": "gatling",
+          "scenario": "mx-m04-data-driven",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 24367,
+          "latency_seconds": 63.741580900000145,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m04-data-driven-jmeter",
+          "category": "migration",
+          "tool": "jmeter",
+          "scenario": "mx-m04-data-driven",
+          "score": 0.1,
+          "repeat": 0,
+          "output_tokens": 25111,
+          "latency_seconds": 63.75419586399994,
+          "after_repair_score": 0.1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m04-data-driven-k6",
+          "category": "migration",
+          "tool": "k6",
+          "scenario": "mx-m04-data-driven",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 13149,
+          "latency_seconds": 32.460090577000074,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m04-data-driven-locust",
+          "category": "migration",
+          "tool": "locust",
+          "scenario": "mx-m04-data-driven",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 19606,
+          "latency_seconds": 47.284122572000115,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-gatling",
+          "category": "migration",
+          "tool": "gatling",
+          "scenario": "mx-m05-pacing-semantics",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 28693,
+          "latency_seconds": 78.14973392899992,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-jmeter",
+          "category": "migration",
+          "tool": "jmeter",
+          "scenario": "mx-m05-pacing-semantics",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 46187,
+          "latency_seconds": 108.96973419000005,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 664, column 2"
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-k6",
+          "category": "migration",
+          "tool": "k6",
+          "scenario": "mx-m05-pacing-semantics",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 23351,
+          "latency_seconds": 59.10445930900005,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m05-pacing-semantics-locust",
+          "category": "migration",
+          "tool": "locust",
+          "scenario": "mx-m05-pacing-semantics",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 28492,
+          "latency_seconds": 73.04009668599997,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-gatling",
+          "category": "migration",
+          "tool": "gatling",
+          "scenario": "mx-m06-assertions-metrics",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 23768,
+          "latency_seconds": 63.151294276000044,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-jmeter",
+          "category": "migration",
+          "tool": "jmeter",
+          "scenario": "mx-m06-assertions-metrics",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 48927,
+          "latency_seconds": 113.23006507800005,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 354, column 2"
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-k6",
+          "category": "migration",
+          "tool": "k6",
+          "scenario": "mx-m06-assertions-metrics",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 15725,
+          "latency_seconds": 37.94534430600004,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-m06-assertions-metrics-locust",
+          "category": "migration",
+          "tool": "locust",
+          "scenario": "mx-m06-assertions-metrics",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 22907,
+          "latency_seconds": 57.12178677399993,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r01-extractor-scope-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r01-extractor-scope",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 8484,
+          "latency_seconds": 18.011473240999976,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r01-extractor-scope-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r01-extractor-scope",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 9616,
+          "latency_seconds": 17.986913032999837,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r01-extractor-scope-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r01-extractor-scope",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 8023,
+          "latency_seconds": 18.572656794999943,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r01-extractor-scope-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r01-extractor-scope",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 8384,
+          "latency_seconds": 16.89816455800019,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r02-cookie-lifetime-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r02-cookie-lifetime",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 15094,
+          "latency_seconds": 36.88879235099989,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r02-cookie-lifetime-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r02-cookie-lifetime",
+          "score": 0.1,
+          "repeat": 0,
+          "output_tokens": 15491,
+          "latency_seconds": 34.58031475500002,
+          "after_repair_score": 0.1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r02-cookie-lifetime-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r02-cookie-lifetime",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 15476,
+          "latency_seconds": 41.06101482600002,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r02-cookie-lifetime-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r02-cookie-lifetime",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 9043,
+          "latency_seconds": 20.082167505000143,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r04-status-recovery-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r04-status-recovery",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 21325,
+          "latency_seconds": 52.77145831100006,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r04-status-recovery-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r04-status-recovery",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 24881,
+          "latency_seconds": 47.13570125499996,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 1, column 69777"
+        },
+        {
+          "task_id": "mx-r04-status-recovery-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r04-status-recovery",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 7478,
+          "latency_seconds": 18.066267646999904,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r04-status-recovery-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r04-status-recovery",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 10378,
+          "latency_seconds": 22.794020806999924,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r05-business-assertion-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r05-business-assertion",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 10894,
+          "latency_seconds": 28.740163034000034,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r05-business-assertion-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r05-business-assertion",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 14239,
+          "latency_seconds": 35.21724019699991,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r05-business-assertion-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r05-business-assertion",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 5541,
+          "latency_seconds": 13.036253226999975,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r05-business-assertion-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r05-business-assertion",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 7932,
+          "latency_seconds": 17.09119594499998,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r06-threshold-tags-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r06-threshold-tags",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 6616,
+          "latency_seconds": 11.387207397999873,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r06-threshold-tags-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r06-threshold-tags",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 8929,
+          "latency_seconds": 15.469103805000032,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r06-threshold-tags-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r06-threshold-tags",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 4335,
+          "latency_seconds": 9.310994290000053,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r06-threshold-tags-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r06-threshold-tags",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 4375,
+          "latency_seconds": 7.514550778999819,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r08-arrival-options-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r08-arrival-options",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 10373,
+          "latency_seconds": 26.14240615699987,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r08-arrival-options-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r08-arrival-options",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 20009,
+          "latency_seconds": 42.98534338700006,
+          "after_repair_score": 1,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 1, column 45180"
+        },
+        {
+          "task_id": "mx-r08-arrival-options-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r08-arrival-options",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 7747,
+          "latency_seconds": 20.00126782199993,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r08-arrival-options-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r08-arrival-options",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 12689,
+          "latency_seconds": 30.767132777999905,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r10-user-partition-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r10-user-partition",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 12683,
+          "latency_seconds": 31.090328601000238,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r10-user-partition-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r10-user-partition",
+          "score": 0.75,
+          "repeat": 0,
+          "output_tokens": 20589,
+          "latency_seconds": 40.46331101499982,
+          "after_repair_score": 0.75,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r10-user-partition-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r10-user-partition",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 10389,
+          "latency_seconds": 27.594437724000045,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r10-user-partition-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r10-user-partition",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 8523,
+          "latency_seconds": 17.63250865000009,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r11-timer-scope-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r11-timer-scope",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 9795,
+          "latency_seconds": 21.187954450000234,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r11-timer-scope-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r11-timer-scope",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 13585,
+          "latency_seconds": 42.954291744999864,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r11-timer-scope-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r11-timer-scope",
+          "score": 0.875,
+          "repeat": 0,
+          "output_tokens": 5065,
+          "latency_seconds": 11.560835836000024,
+          "after_repair_score": 0.875,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r11-timer-scope-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r11-timer-scope",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 5896,
+          "latency_seconds": 11.096281666999857,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r12-error-metric-gatling",
+          "category": "repair",
+          "tool": "gatling",
+          "scenario": "mx-r12-error-metric",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 15142,
+          "latency_seconds": 36.504802129999916,
+          "after_repair_score": 1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r12-error-metric-jmeter",
+          "category": "repair",
+          "tool": "jmeter",
+          "scenario": "mx-r12-error-metric",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 19841,
+          "latency_seconds": 51.59409673600021,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 1, column 28014"
+        },
+        {
+          "task_id": "mx-r12-error-metric-k6",
+          "category": "repair",
+          "tool": "k6",
+          "scenario": "mx-r12-error-metric",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 9322,
+          "latency_seconds": 22.531019214000025,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-r12-error-metric-locust",
+          "category": "repair",
+          "tool": "locust",
+          "scenario": "mx-r12-error-metric",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 8471,
+          "latency_seconds": 18.25746668900001,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w01-steady-starts-gatling",
+          "category": "workload",
+          "tool": "gatling",
+          "scenario": "mx-w01-steady-starts",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 19182,
+          "latency_seconds": 53.605997433000084,
+          "after_repair_score": 1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w01-steady-starts-jmeter",
+          "category": "workload",
+          "tool": "jmeter",
+          "scenario": "mx-w01-steady-starts",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 39975,
+          "latency_seconds": 99.76949218800019,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 756, column 2"
+        },
+        {
+          "task_id": "mx-w01-steady-starts-k6",
+          "category": "workload",
+          "tool": "k6",
+          "scenario": "mx-w01-steady-starts",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 8209,
+          "latency_seconds": 20.200838861999955,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w01-steady-starts-locust",
+          "category": "workload",
+          "tool": "locust",
+          "scenario": "mx-w01-steady-starts",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 20335,
+          "latency_seconds": 53.23706940300008,
+          "after_repair_score": 1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-gatling",
+          "category": "workload",
+          "tool": "gatling",
+          "scenario": "mx-w02-open-arrivals",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 16571,
+          "latency_seconds": 46.209715412999685,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-jmeter",
+          "category": "workload",
+          "tool": "jmeter",
+          "scenario": "mx-w02-open-arrivals",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 39758,
+          "latency_seconds": 93.97975269300014,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ValueError): IfController must use boolean expression mode"
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-k6",
+          "category": "workload",
+          "tool": "k6",
+          "scenario": "mx-w02-open-arrivals",
+          "score": 0.9,
+          "repeat": 0,
+          "output_tokens": 12926,
+          "latency_seconds": 32.01926853500004,
+          "after_repair_score": 0.9,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w02-open-arrivals-locust",
+          "category": "workload",
+          "tool": "locust",
+          "scenario": "mx-w02-open-arrivals",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 24442,
+          "latency_seconds": 62.350950424000075,
+          "after_repair_score": 0.9,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w07-burst-control-gatling",
+          "category": "workload",
+          "tool": "gatling",
+          "scenario": "mx-w07-burst-control",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 26739,
+          "latency_seconds": 74.26023089799992,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w07-burst-control-jmeter",
+          "category": "workload",
+          "tool": "jmeter",
+          "scenario": "mx-w07-burst-control",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 42202,
+          "latency_seconds": 105.79643428500003,
+          "after_repair_score": 0,
+          "passed": false,
+          "detail": "Invalid model artifact (ParseError): mismatched tag: line 891, column 2"
+        },
+        {
+          "task_id": "mx-w07-burst-control-k6",
+          "category": "workload",
+          "tool": "k6",
+          "scenario": "mx-w07-burst-control",
+          "score": 1,
+          "repeat": 0,
+          "output_tokens": 7025,
+          "latency_seconds": 16.30537871699994,
+          "after_repair_score": 1,
+          "passed": true,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        },
+        {
+          "task_id": "mx-w07-burst-control-locust",
+          "category": "workload",
+          "tool": "locust",
+          "scenario": "mx-w07-burst-control",
+          "score": 0,
+          "repeat": 0,
+          "output_tokens": 16897,
+          "latency_seconds": 43.00739804099976,
+          "after_repair_score": 1,
+          "passed": false,
+          "detail": "Per-case credit capped by prerequisites; see native artifacts and owner audit"
+        }
+      ],
+      "budget_file_sha256": "897a8fe49321c2bd40582f1a2abd67e40b90cc566d5801e6b94a598ab79a837d"
+    },
+    {
       "provider": "thinkingmachines",
       "model": "thinkingmachines/Inkling-2-Small",
       "overall_score": 46.09237679534985,
@@ -37385,5 +40762,5 @@
     }
   ],
   "budget_file_sha256": "897a8fe49321c2bd40582f1a2abd67e40b90cc566d5801e6b94a598ab79a837d",
-  "publication_note": "Core: 26 public scenarios across JMeter, k6, Locust and Gatling (104 tasks). Anthropic claude-sonnet-5-5 uses adaptive thinking at high effort; DeepSeek deepseek-flash, deepseek-v4-pro and Qwen-Ambassador/Qwen4-Max use thinking-high; OpenAI gpt-6.2-sol, gpt-6.1-terra and gpt-6-luna use reasoning_effort high; Anthropic claude-haiku-5-5 uses adaptive thinking at high effort; Tinker thinkingmachines/Inkling-2-Small and thinkingmachines/Inkling-2-Mini use reasoning_effort high; Gemini gemini-4-neon uses thinkingLevel HIGH; SubQ subq-savant-1.4 uses reasoning_effort high. Sonnet, DeepSeek and Qwen use a 64,000-token output cap; OpenAI and Tinker use a 128,000-token output cap; Gemini 4 Neon uses its documented 65,536-token synchronous output cap; SubQ uses a 128,000-token output cap. All use one conditional repair round. Scores are the final answer after the one allowed repair. Costs include all 104 first tries per model and the recorded repair responses (24 for Sonnet, 27 for Flash, 29 for V4 Pro, 16 for Qwen4-Max, 3 for GPT-6.2 Sol, 17 for GPT-6.1 Terra, 28 for GPT-6 Luna, 14 for Claude Haiku 5.5, 0 for Inkling 2 Mini, 21 for Inkling 2 Small, 33 for Gemini 4 Neon, 31 for SubQ Savant 1.4), estimated from reported token usage at frozen registry prices, not provider invoices. GPT-6.2 Sol was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45511510673 at head 9a664f881e7c78dfea26e54b71b0e0d8fc6fa514. Its workflow spend cap was $50 per model, and no first try or repair ended at the output cap. GPT-6.1 Terra was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45529880940 at head de0702215439bb0b7bf3f9dbe5ef383c57f18b82. Its workflow spend cap was $50 per model, and no first try or repair ended at the output cap. GPT-6 Luna was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45530991214 at head eb48304999a6052305cb32ce6688523143afb4b5. Its workflow spend cap was $10 per model, and no first try or repair ended at the output cap. Claude Haiku 5.5 was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45545062689 at head 3a2c67f3d393dad99dd32751c2846383b29058f1. Its workflow spend cap was $10 per model. Twenty-four Haiku first tries ended at the 64,000-token output cap and remain scored as recorded; no Haiku repair ended at the cap. Inkling 2 Mini was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45673110614 at head 2383300f46e2929e43ee0740b349a675eb1bfcae, plus a supplemental local execution at harness commit 8d9fe2996ec19d8a34ff19b3133f65e46b8cbb87 for three JMeter correlation tasks that timed out in the original non-streaming shard. Its workflow spend cap was $10 per model, and the supplemental spend cap was $1. Eighty-six Inkling 2 Mini first tries ended at the 128,000-token output cap and remain scored as recorded; every capped response was empty, so no repair was triggered. Inkling 2 Small was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45733052845 at head 8560bb6289ff6bf2f923f4593e9091b345de1c5d. It ran uncapped by user direction. Twenty-one Inkling 2 Small first tries and five repair responses ended at the 128,000-token output cap and remain scored as recorded. Gemini 4 Neon was published from Actions runs https://github.com/QAInsights/p95-bench/actions/runs/45891406569, https://github.com/QAInsights/p95-bench/actions/runs/45906808151, and https://github.com/QAInsights/p95-bench/actions/runs/45920115434 at heads f41ba293ae1c70121a2a16ad7a44f2ed75938a85, 41254217a577b37e067af6912361e3fa3d2c6586, and 0f9fff71653c3d35645d10a165cea9ea0ea135fb, plus local serialization of one provider-blocked refusal at harness commit 428a7100e05383c1457959f656305c14b108980a. The supplements were exact targeted continuations after Google monthly spending-cap 429 interruptions; no completed first attempt was rerun. Thirty-seven repairs were triggered; 32 recorded repair responses reported provider token usage, one recorded repair was the zero-usage blocked refusal, and four repair requests failed with monthly-cap 429s before a response. Thirty-three Neon first tries were empty, one first try ended at the 65,536-token output cap, and no repair ended at the cap. Footnote: mx-c01-html-csrf-jmeter was blocked before generation with promptFeedback.blockReason=OTHER in repeated API responses. It is counted once as a zero-score provider refusal at zero measured cost; canceled Actions run https://github.com/QAInsights/p95-bench/actions/runs/45935870372 is not used. SubQ Savant 1.4 was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/47187695498 at head edaba30cbfef00a90cbd4b40bb73aab8b5af5462. No workflow spend cap was set, and no first try or repair ended at the output cap. Sonnet was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45066297860; both DeepSeek models from https://github.com/QAInsights/p95-bench/actions/runs/45082823742; Qwen4-Max from https://github.com/QAInsights/p95-bench/actions/runs/45113245263 at head 2d6e43f309d0ef51698fee94e503439cdb4b09a6. Qwen ran uncapped via the ModelScope free tier; board costs retain public list prices. Five Qwen first tries ended at the output cap and remain scored as recorded. Flash's Gatling shard uses attempt 2 after an IncompleteRead transport failure in attempt 1; costs cover the merged saved responses. All use merged manifest f07f902e5bf1542afa91818eb962abbdb4873c8999983f17ff7a983a685fc9de. Offline regrade with native-numeric grader commit beda2d574631a6c0f3becfa02481fb59c3ff6d95: only fix-affected attempts were re-graded. Scanned the four pre-OpenAI models; replaced only eight Sonnet JMeter phase grades (initial and recorded repair for m05, w01, w02 and w07) originally rejected with JMX component or serialization attribute outside the allowed subset and now accepted by patched validation. All other phase grades remain exactly as originally recorded. Historical repair selection, cost, tokens and latency are unchanged; no provider calls or new repairs. Leaderboard latency totals use accepted-response response_latency_seconds for initial and repair responses, falling back to elapsed latency_seconds only for older runs without the field; failed transport attempts and retry backoff remain in raw archives but are not speed measurements."
+  "publication_note": "Core: 26 public scenarios across JMeter, k6, Locust and Gatling (104 tasks). Anthropic claude-sonnet-5-5 uses adaptive thinking at high effort; DeepSeek deepseek-flash, deepseek-v4-pro and Qwen-Ambassador/Qwen4-Max use thinking-high; OpenAI gpt-6.2-sol, gpt-6.1-terra and gpt-6-luna use reasoning_effort high; Anthropic claude-haiku-5-5 uses adaptive thinking at high effort; Tinker thinkingmachines/Inkling-2-Small and thinkingmachines/Inkling-2-Mini use reasoning_effort high; Gemini gemini-4-neon uses thinkingLevel HIGH; SubQ subq-savant-1.4 uses reasoning_effort high. Sonnet, DeepSeek and Qwen use a 64,000-token output cap; OpenAI and Tinker use a 128,000-token output cap; Gemini 4 Neon uses its documented 65,536-token synchronous output cap; SubQ uses a 128,000-token output cap. All use one conditional repair round. Scores are the final answer after the one allowed repair. Costs include all 104 first tries per model and the recorded repair responses (24 for Sonnet, 27 for Flash, 29 for V4 Pro, 16 for Qwen4-Max, 3 for GPT-6.2 Sol, 17 for GPT-6.1 Terra, 28 for GPT-6 Luna, 14 for Claude Haiku 5.5, 0 for Inkling 2 Mini, 21 for Inkling 2 Small, 33 for Gemini 4 Neon, 31 for SubQ Savant 1.4), estimated from reported token usage at frozen registry prices, not provider invoices. GPT-6.2 Sol was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45511510673 at head 9a664f881e7c78dfea26e54b71b0e0d8fc6fa514. Its workflow spend cap was $50 per model, and no first try or repair ended at the output cap. GPT-6.1 Terra was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45529880940 at head de0702215439bb0b7bf3f9dbe5ef383c57f18b82. Its workflow spend cap was $50 per model, and no first try or repair ended at the output cap. GPT-6 Luna was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45530991214 at head eb48304999a6052305cb32ce6688523143afb4b5. Its workflow spend cap was $10 per model, and no first try or repair ended at the output cap. Claude Haiku 5.5 was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45545062689 at head 3a2c67f3d393dad99dd32751c2846383b29058f1. Its workflow spend cap was $10 per model. Twenty-four Haiku first tries ended at the 64,000-token output cap and remain scored as recorded; no Haiku repair ended at the cap. Inkling 2 Mini was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45673110614 at head 2383300f46e2929e43ee0740b349a675eb1bfcae, plus a supplemental local execution at harness commit 8d9fe2996ec19d8a34ff19b3133f65e46b8cbb87 for three JMeter correlation tasks that timed out in the original non-streaming shard. Its workflow spend cap was $10 per model, and the supplemental spend cap was $1. Eighty-six Inkling 2 Mini first tries ended at the 128,000-token output cap and remain scored as recorded; every capped response was empty, so no repair was triggered. Inkling 2 Small was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45733052845 at head 8560bb6289ff6bf2f923f4593e9091b345de1c5d. It ran uncapped by user direction. Twenty-one Inkling 2 Small first tries and five repair responses ended at the 128,000-token output cap and remain scored as recorded. Gemini 4 Neon was published from Actions runs https://github.com/QAInsights/p95-bench/actions/runs/45891406569, https://github.com/QAInsights/p95-bench/actions/runs/45906808151, and https://github.com/QAInsights/p95-bench/actions/runs/45920115434 at heads f41ba293ae1c70121a2a16ad7a44f2ed75938a85, 41254217a577b37e067af6912361e3fa3d2c6586, and 0f9fff71653c3d35645d10a165cea9ea0ea135fb, plus local serialization of one provider-blocked refusal at harness commit 428a7100e05383c1457959f656305c14b108980a. The supplements were exact targeted continuations after Google monthly spending-cap 429 interruptions; no completed first attempt was rerun. Thirty-seven repairs were triggered; 32 recorded repair responses reported provider token usage, one recorded repair was the zero-usage blocked refusal, and four repair requests failed with monthly-cap 429s before a response. Thirty-three Neon first tries were empty, one first try ended at the 65,536-token output cap, and no repair ended at the cap. Footnote: mx-c01-html-csrf-jmeter was blocked before generation with promptFeedback.blockReason=OTHER in repeated API responses. It is counted once as a zero-score provider refusal at zero measured cost; canceled Actions run https://github.com/QAInsights/p95-bench/actions/runs/45935870372 is not used. SubQ Savant 1.4 was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/47187695498 at head edaba30cbfef00a90cbd4b40bb73aab8b5af5462. No workflow spend cap was set, and no first try or repair ended at the output cap. Sonnet was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/45066297860; both DeepSeek models from https://github.com/QAInsights/p95-bench/actions/runs/45082823742; Qwen4-Max from https://github.com/QAInsights/p95-bench/actions/runs/45113245263 at head 2d6e43f309d0ef51698fee94e503439cdb4b09a6. Qwen ran uncapped via the ModelScope free tier; board costs retain public list prices. Five Qwen first tries ended at the output cap and remain scored as recorded. Flash's Gatling shard uses attempt 2 after an IncompleteRead transport failure in attempt 1; costs cover the merged saved responses. All use merged manifest f07f902e5bf1542afa91818eb962abbdb4873c8999983f17ff7a983a685fc9de. Offline regrade with native-numeric grader commit beda2d574631a6c0f3becfa02481fb59c3ff6d95: only fix-affected attempts were re-graded. Scanned the four pre-OpenAI models; replaced only eight Sonnet JMeter phase grades (initial and recorded repair for m05, w01, w02 and w07) originally rejected with JMX component or serialization attribute outside the allowed subset and now accepted by patched validation. All other phase grades remain exactly as originally recorded. Historical repair selection, cost, tokens and latency are unchanged; no provider calls or new repairs. Leaderboard latency totals use accepted-response response_latency_seconds for initial and repair responses, falling back to elapsed latency_seconds only for older runs without the field; failed transport attempts and retry backoff remain in raw archives but are not speed measurements. Muse Ember 1.1 was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/48164369847 (JMeter) and https://github.com/QAInsights/p95-bench/actions/runs/48122574662 (k6, Locust and Gatling), both at head 0051821d9f518003e141a5c5f63910a090fdd02c. It used high reasoning effort with a 128,000-token output cap and no workflow spend cap. 0 first tries and 0 repairs ended at the output cap and remain scored as recorded. It ran during Meta's December 2026 free introductory period; costs use Meta's regular list prices, not the promotional rate. Costs cover 104 first tries and 42 recorded repair responses for Muse Ember 1.1."
 }

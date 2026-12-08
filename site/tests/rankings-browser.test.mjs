@@ -110,7 +110,7 @@ test('rankings sorting and filtering work in a browser', async t => {
 
   await page.click('#rankings-table thead th:nth-child(8) button');
   assert.equal(await page.getAttribute('#rankings-table thead th:nth-child(8)', 'aria-sort'), 'ascending');
-  assert.match((await visibleModels())[0], /^GPT-6 Luna/);
+  assert.match((await visibleModels())[0], /^Muse Ember 1\.1/);
 
   await page.click('#rankings-table thead th:nth-child(5) button');
   assert.match((await visibleModels())[0], /^Inkling 2 Mini/);
@@ -122,6 +122,21 @@ test('rankings sorting and filtering work in a browser', async t => {
   assert.deepEqual(await visibleModels(), ['Gemini 4 Neon Google']);
   await page.fill('#model-filter', '');
   assert.equal((await visibleModels()).length, totalRows);
+  await page.close();
+});
+
+test('Muse history shows older versions only when expanded', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+
+  const page = await browser.newPage();
+  await page.goto(baseUrl);
+  const history = page.getByRole('region', { name: /Muse versions/ });
+  const older = history.locator('details');
+  assert.deepEqual(await history.locator(':scope > ul a').allTextContents(),
+    ['Muse Ember 1.1', 'Muse Spark 1.3', 'Muse Wonder 1.0']);
+  assert.equal(await older.getByText('Muse Ember 1.0').isVisible(), false);
+  await older.locator('summary').click();
+  assert.deepEqual(await older.getByRole('link').allTextContents(), ['Muse Ember 1.0', 'Muse Spark 1.2']);
   await page.close();
 });
 

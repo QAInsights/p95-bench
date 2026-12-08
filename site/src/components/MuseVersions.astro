@@ -1,0 +1,32 @@
+---
+import legacy from "../data/leaderboard.json";
+import { modelSlug, museVersions, name } from "../lib/scores.mjs";
+
+interface Props {
+  core: { provider: string; model: string }[];
+  repo: string;
+}
+const { core, repo } = Astro.props;
+const { latest, older } = museVersions(core, legacy.models);
+const coreIds = new Set(core.filter(model => model.provider === "meta").map(model => model.model));
+const link = (id: string) => coreIds.has(id)
+  ? { href: `/models/${modelSlug(id)}/`, pack: "Core" }
+  : { href: `${repo}/tree/main/results/published/${modelSlug(id)}`, pack: "Legacy pack" };
+---
+
+<section aria-labelledby="muse-versions-title">
+  <h2 id="muse-versions-title" class="label">Muse versions <span>latest benchmarked version in each family</span></h2>
+  <ul>
+    {latest.map(id => { const { href, pack } = link(id); return <li><a href={href}>{name(id)}</a> <span class="provider">{pack}</span></li>; })}
+  </ul>
+  {older.length > 0 && (
+    <div class="faq-list">
+      <details>
+        <summary>Show older Muse versions</summary>
+        <ul>
+          {older.map(id => { const { href, pack } = link(id); return <li><a href={href}>{name(id)}</a> <span class="provider">{pack}</span></li>; })}
+        </ul>
+      </details>
+    </div>
+  )}
+</section>
