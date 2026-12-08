@@ -42,8 +42,8 @@ test('Core publishes complete public Sonnet, DeepSeek, Qwen and OpenAI runs with
   assert.match(data.publication_note, /45066297860/);
   assert.match(data.publication_note, /final answer after the one allowed repair/);
   assert.doesNotMatch(JSON.stringify(data), /5a5d088256624100/);
-  assert.deepEqual((await readdir(runs)).sort(), ['Qwen-Ambassador-Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'inkling-2-mini', 'inkling-2-small', 'subq-savant-1.4']);
-  assert.deepEqual(data.models.map(model => model.model).sort(), ['Qwen-Ambassador/Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'subq-savant-1.4', 'thinkingmachines/Inkling-2-Mini', 'thinkingmachines/Inkling-2-Small']);
+  assert.deepEqual((await readdir(runs)).sort(), ['Qwen-Ambassador-Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'inkling-2-mini', 'inkling-2-small', 'muse-ember-1.1', 'subq-savant-1.4']);
+  assert.deepEqual(data.models.map(model => model.model).sort(), ['Qwen-Ambassador/Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'muse-ember-1.1', 'subq-savant-1.4', 'thinkingmachines/Inkling-2-Mini', 'thinkingmachines/Inkling-2-Small']);
   const model = data.models.find(model => model.provider === 'anthropic');
   assert.equal(model.provider, 'anthropic');
   assert.equal(model.output_cap, 64000);
@@ -495,6 +495,35 @@ test('SubQ Savant 1.4 Core publishes complete streamed provenance, repair scorin
   near(displayed.toolCosts.gatling, .33124466);
 });
 
+
+test('Muse Ember 1.1 publishes complete Core results at list prices from matching harness commits', async () => {
+  const model = data.models.find(model => model.model === 'muse-ember-1.1');
+  assert.equal(model.provider, 'meta');
+  assert.equal(model.reasoning_mode, 'thinking-high');
+  assert.equal(model.output_cap, 128000);
+  assert.equal(model.budget_file_sha256, budgetHash);
+  assert.equal(model.harness_commit, '0051821d9f518003e141a5c5f63910a090fdd02c');
+  assert.equal(model.derived_from.length, 4);
+  assert.ok(model.derived_from.every(source => source.harness_commit === model.harness_commit
+    && source.spend_cap_usd === null && source.run.startsWith('20261208T')));
+  assert.match(model.cost_note, /list-price estimate/);
+  assert.match(data.publication_note, /48164369847/);
+  assert.match(data.publication_note, /48122574662/);
+  assert.deepEqual(model.coverage, { run: 104, total: 104, partial: false, label: '104/104 tasks run' });
+  const rawAttempts = await readFile(new URL('muse-ember-1.1/attempts.jsonl', runs), 'utf8');
+  assert.doesNotMatch(rawAttempts, /sk-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{20,}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|META_API_KEY/);
+  const attempts = rawAttempts.trim().split('\n').map(JSON.parse);
+  const { tasks } = await loadTaskData({ packId: 'p95-core' });
+  assert.deepEqual(new Set(attempts.map(attempt => attempt.task_id)), new Set(tasks.map(task => task.id)));
+  assert.ok(attempts.every(attempt => attempt.price_per_million.input === .07
+    && attempt.price_per_million.cached === .002 && attempt.price_per_million.output === .35));
+  near(model.cost, model.cost_attempts.reduce((total, attempt) => total + attempt.cost_usd, 0));
+  assert.ok(model.cost > 0);
+  const displayed = boardModels(data).find(model => model.key === 'meta/muse-ember-1.1');
+  assert.equal(displayed.score, model.after_repair.overall_score);
+  assert.equal(displayed.weightType, 'proprietary');
+  near(Object.values(displayed.toolCosts).reduce((total, cost) => total + cost, 0), model.cost);
+});
 
 test('published Core summaries use accepted-response latency', async () => {
   for (const directory of await readdir(runs)) {

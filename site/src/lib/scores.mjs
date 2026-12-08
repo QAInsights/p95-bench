@@ -20,6 +20,7 @@ export const name = (model) => model === 'deepseek-v4-pro' ? 'DeepSeek V4 Pro'
   : model === 'muse-wonder-1.0' ? 'Muse Wonder 1.0'
   : model === 'muse-spark-1.3' ? 'Muse Spark 1.3'
   : model === 'muse-spark-1.2' ? 'Muse Spark 1.2'
+  : model === 'muse-ember-1.1' ? 'Muse Ember 1.1'
   : model === 'muse-ember-1.0' ? 'Muse Ember 1.0'
   : model === 'gpt-6.2-sol' ? 'GPT-6.2 Sol'
   : model === 'gpt-6.2-astra' ? 'GPT-6.2 Astra'
@@ -28,6 +29,23 @@ export const name = (model) => model === 'deepseek-v4-pro' ? 'DeepSeek V4 Pro'
 
 export const modelSlug = (model) => model.replace(/^thinkingmachines\//, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export function museVersions(core, legacy) {
+  const versions = new Map();
+  for (const entry of [...legacy, ...core]) {
+    const match = /^muse-([a-z]+)-(\d+)\.(\d+)$/.exec(entry.model);
+    if (entry.provider !== 'meta' || !match) continue;
+    const [, family, major, minor] = match;
+    versions.set(entry.model, { model: entry.model, family, major: Number(major), minor: Number(minor) });
+  }
+  const latest = [], older = [], families = new Set();
+  for (const { model, family } of [...versions.values()].sort((a, b) =>
+    a.family.localeCompare(b.family) || b.major - a.major || b.minor - a.minor)) {
+    (families.has(family) ? older : latest).push(model);
+    families.add(family);
+  }
+  return { latest, older };
+}
 
 export function taskCoverage(model, tasks) {
   const expected = new Set(tasks.map(task => task.id));
