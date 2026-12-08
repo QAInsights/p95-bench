@@ -36,7 +36,7 @@ def stream_reply(data):
     ('muse-spark-1.2', (1.25, .15, 4.25)), ('muse-ember-1.0', (.1, .004, .5)),
 ])
 def test_muse_payload_and_reasoning_inclusive_price(monkeypatch, model, rates):
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     provider = Muse(PROVIDERS['meta'], spend_limit=3)
     messages = [{'role': 'system', 'content': 'system'}, {'role': 'user', 'content': 'prompt'}]
 
@@ -62,7 +62,7 @@ def test_muse_payload_and_reasoning_inclusive_price(monkeypatch, model, rates):
 
 
 def test_ember_1_1_uses_high_reasoning_and_flat_list_price(monkeypatch):
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     model = 'muse-ember-1.1'
     provider = get_provider('meta')
     messages = [{'role': 'user', 'content': 'x' * 200000}]
@@ -95,7 +95,7 @@ def test_ember_1_1_uses_high_reasoning_and_flat_list_price(monkeypatch):
 
 @pytest.mark.parametrize('text', [None, '', ' '])
 def test_reasoning_only_cap_is_empty_and_still_billed(monkeypatch, text):
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     monkeypatch.setattr('urllib.request.urlopen', lambda *a, **kw: stream_reply(
         reply(text, 8192, 8192, 'length')))
     response = get_provider('meta').send('muse-wonder-1.0', [])
@@ -105,7 +105,7 @@ def test_reasoning_only_cap_is_empty_and_still_billed(monkeypatch, text):
 
 
 def test_null_usage_details_and_non_reasoning_empty_response(monkeypatch):
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     data = reply(None, 0, 0, 'content_filter')
     data['usage'].update(prompt_tokens_details=None, completion_tokens_details=None)
     monkeypatch.setattr('urllib.request.urlopen', lambda *a, **kw: stream_reply(data))
@@ -120,7 +120,7 @@ def test_null_usage_details_and_non_reasoning_empty_response(monkeypatch):
                                  IncompleteRead(b'partial'), ConnectionResetError('reset')])
 @pytest.mark.parametrize('recover', [True, False])
 def test_transient_retry_and_exhaustion(monkeypatch, error, recover):
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     calls, sleeps = [], []
     monkeypatch.setattr('p95bench.providers.time.sleep', sleeps.append)
 
@@ -150,7 +150,7 @@ def test_transient_retry_and_exhaustion(monkeypatch, error, recover):
 ])
 @pytest.mark.parametrize('recover', [True, False])
 def test_transient_stream_error_retries_with_uncertain_accounting(monkeypatch, error, recover):
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     calls, sleeps = [], []
     monkeypatch.setattr('p95bench.providers.time.sleep', sleeps.append)
     partial = {'choices': [{'delta': {'content': 'discard this'}}]}
@@ -189,7 +189,7 @@ def test_transient_stream_error_retries_with_uncertain_accounting(monkeypatch, e
     {'type': 'billing_error'}, {'code': 'content_policy_violation'}, {},
 ])
 def test_nontransient_stream_error_does_not_retry(monkeypatch, error):
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     calls = []
     monkeypatch.setattr('p95bench.providers.time.sleep', lambda _: pytest.fail('must not retry'))
 
@@ -207,13 +207,13 @@ def test_nontransient_stream_error_does_not_retry(monkeypatch, error):
 
 
 def test_missing_key_auth_budget_and_ember_context_guards(monkeypatch):
-    monkeypatch.delenv('MODEL_API_KEY', raising=False)
+    monkeypatch.delenv('META_API_KEY', raising=False)
     assert isinstance(get_provider('meta'), Muse)
     assert set(PROVIDERS['meta'].prices) == {'muse-wonder-1.0', 'muse-spark-1.3',
                                            'muse-spark-1.2', 'muse-ember-1.0', 'muse-ember-1.1'}
-    with pytest.raises(ValueError, match='Set MODEL_API_KEY'):
+    with pytest.raises(ValueError, match='Set META_API_KEY'):
         get_provider('meta').models()
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     monkeypatch.setattr('urllib.request.urlopen', lambda *a, **kw: pytest.fail('must stop before request'))
     with pytest.raises(SpendLimitExceeded):
         Muse(PROVIDERS['meta'], spend_limit=.001).send('muse-wonder-1.0', [])
@@ -224,7 +224,7 @@ def test_missing_key_auth_budget_and_ember_context_guards(monkeypatch):
 
 
 def test_auth_errors_do_not_retry(monkeypatch):
-    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    monkeypatch.setenv('META_API_KEY', 'test-key')
     monkeypatch.setattr('p95bench.providers.time.sleep', lambda _: pytest.fail('must not retry'))
 
     def request(req, timeout):

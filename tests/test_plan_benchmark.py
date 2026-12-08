@@ -36,6 +36,15 @@ def test_plan_benchmark_builds_model_and_tool_shards(monkeypatch, capsys):
     assert shards[0] == {**models[0], "tool": "jmeter", "cap_usd": "10.030864"}
 
 
+def test_plan_benchmark_uses_meta_api_key_for_muse_models():
+    models, shards = plan_benchmark.build_plan({
+        "MODELS": "meta muse-ember-1.1, meta muse-wonder-1.0",
+    })
+
+    assert [model["key_env"] for model in models] == ["META_API_KEY"] * 2
+    assert [shard["key_env"] for shard in shards] == ["META_API_KEY"] * 8
+
+
 @pytest.mark.parametrize(
     "models,cap,error",
     [

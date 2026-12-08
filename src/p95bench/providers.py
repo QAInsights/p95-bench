@@ -194,7 +194,7 @@ class ProviderConfig:
 
 PROVIDERS = {
     "meta": ProviderConfig(
-        "https://api.meta.ai/v1", "MODEL_API_KEY",
+        "https://api.meta.ai/v1", "META_API_KEY",
         {"muse-wonder-1.0": Price(4, .2, 20),
          "muse-spark-1.3": Price(1.25, .15, 4.25),
          "muse-spark-1.2": Price(1.25, .15, 4.25),

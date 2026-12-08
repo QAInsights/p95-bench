@@ -89,7 +89,7 @@ The workflow file is not included in this repository; a maintainer must first ad
 Dispatch the `Benchmark` workflow with one `provider model` entry per line or
 comma-separated in **models**, for example `deepseek deepseek-flash`. Add the
 matching repository secret for every selected provider: `DEEPSEEK_API_KEY`,
-`MODELSCOPE_API_KEY`, `MODEL_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`,
+`MODELSCOPE_API_KEY`, `META_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`,
 `TINKER_API_KEY`, `SUBQ_API_KEY`, or `OPENAI_API_KEY`. Only secrets for selected
 providers are needed.
 
@@ -572,7 +572,7 @@ full reservation. Insufficient remaining budget stops before another request.
 ## Meta Muse
 
 The `meta` provider uses OpenAI-compatible Chat Completions at
-`https://api.meta.ai/v1`, authenticating with `MODEL_API_KEY`. Models are
+`https://api.meta.ai/v1`, authenticating with `META_API_KEY`. Models are
 `muse-wonder-1.0`, `muse-spark-1.3`, `muse-spark-1.2`, `muse-ember-1.1`, and
 `muse-ember-1.0`.
 Contributor variants and Spark 1.1 are not included.
