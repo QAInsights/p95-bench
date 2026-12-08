@@ -89,7 +89,7 @@ The workflow file is not included in this repository; a maintainer must first ad
 Dispatch the `Benchmark` workflow with one `provider model` entry per line or
 comma-separated in **models**, for example `deepseek deepseek-flash`. Add the
 matching repository secret for every selected provider: `DEEPSEEK_API_KEY`,
-`MODELSCOPE_API_KEY`, `MODEL_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`,
+`MODELSCOPE_API_KEY`, `META_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`,
 `TINKER_API_KEY`, `SUBQ_API_KEY`, or `OPENAI_API_KEY`. Only secrets for selected
 providers are needed.
 
@@ -185,7 +185,7 @@ except Gemini at **65,536**):
 | Qwen3.8-Max / Qwen3.7-Max | 131,072 each | [3.8](https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max), [3.7](https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max) |
 | Qwen3.8-Flash-Next | Unknown; no hosted output maximum verified | [Vendor announcement](https://www.alibabacloud.com/blog/603501) |
 | Muse Spark 1.3 | 131,072 in official agent configuration | [Official configuration](https://dev.meta.ai/docs/quickstart) |
-| Muse Ember 1.0 | 524,288 | [Model](https://dev.meta.ai/docs/muse-ember) |
+| Muse Ember 1.1 / 1.0 | 524,288 each | [Model](https://dev.meta.ai/docs/muse-ember) |
 | Muse Wonder 1.0 / Spark 1.2 | Unknown; model pages specify context, not maximum output | [Wonder](https://dev.meta.ai/docs/muse-wonder), [Spark](https://dev.meta.ai/docs/muse-spark) |
 | Inkling / Inkling-Small / Inkling-2-Small / Inkling-2-Mini | Unknown; context is not a separate output maximum; the API accepted a 128,000-token request in a live smoke | [Models](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/), [Chat API](https://tinker-docs.thinkingmachines.ai/inference/openai/chat-completions/) |
 | SubQ Savant 1.4 | No separate output maximum; input plus output share a 4M-token context | [Token limits](https://docs.subq.ai/endpoints/chat-completions-api/#token-limits) |
@@ -572,12 +572,14 @@ full reservation. Insufficient remaining budget stops before another request.
 ## Meta Muse
 
 The `meta` provider uses OpenAI-compatible Chat Completions at
-`https://api.meta.ai/v1`, authenticating with `MODEL_API_KEY`. Models are
-`muse-wonder-1.0`, `muse-spark-1.3`, `muse-spark-1.2`, and `muse-ember-1.0`.
+`https://api.meta.ai/v1`, authenticating with `META_API_KEY`. Models are
+`muse-wonder-1.0`, `muse-spark-1.3`, `muse-spark-1.2`, `muse-ember-1.1`, and
+`muse-ember-1.0`.
 Contributor variants and Spark 1.1 are not included.
 
-Temperature is omitted per Meta's recommendation (default 1). Reasoning effort
-is omitted: Wonder and Ember default to max, Spark to high. The 128,000
+Temperature is omitted (API default 1). Ember 1.1 explicitly requests
+`reasoning_effort: high`; the other models use provider defaults (max for
+Wonder and Ember 1.0, high for Spark). The 128,000
 `max_completion_tokens` cap includes reasoning and visible output. Returned
 `completion_tokens` already includes reasoning; the harness does not add
 `completion_tokens_details.reasoning_tokens` again. It records the latter
@@ -586,9 +588,12 @@ An empty reasoning-only `length` response requires review before cap changes.
 
 [Verified list prices](https://dev.meta.ai/products/meta-model-api), USD per
 million input / cached input / output tokens: Wonder 4 / 0.20 / 20;
-Spark 1.3 and 1.2 1.25 / 0.15 / 4.25; Ember 0.10 / 0.004 / 0.50 below 200k
-context. The Ember adapter conservatively rejects larger text contexts before
-sending, rather than silently underbilling the higher tier. Prompts, caps and
+Spark 1.3 and 1.2 1.25 / 0.15 / 4.25; Ember 1.1 0.07 / 0.002 / 0.35 at all
+context lengths; Ember 1.0 0.10 / 0.004 / 0.50 below 200k context. The adapter
+conservatively rejects larger text contexts for Ember 1.0 only, rather than
+silently underbilling the higher tier. Ember 1.1 cost estimates use list rates
+even during Meta's [free introductory period](https://dev.meta.ai/docs/pricing-rate-limits)
+(December 8–15, 2026, ending at 11:59 p.m. Pacific Time). Prompts, caps and
 grading are otherwise unchanged. Transient requests retry with bounded backoff;
 exhaustion is Not run. The client timeout is 600 seconds.
 `Muse(config, spend_limit=3)` shares the conservative per-network-attempt budget

@@ -36,7 +36,7 @@ key_var_for() {
     anthropic)        echo "ANTHROPIC_API_KEY" ;;
     gemini)           echo "GEMINI_API_KEY" ;;
     deepseek)         echo "DEEPSEEK_API_KEY" ;;
-    meta)             echo "MODEL_API_KEY" ;;
+    meta)             echo "META_API_KEY" ;;
     qwen)             echo "MODELSCOPE_API_KEY" ;;
     thinkingmachines) echo "TINKER_API_KEY" ;;
     subq)             echo "SUBQ_API_KEY" ;;
