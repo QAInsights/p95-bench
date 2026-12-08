@@ -61,6 +61,38 @@ def test_muse_payload_and_reasoning_inclusive_price(monkeypatch, model, rates):
     assert provider.spent_upper_bound == pytest.approx(price.cost(response))
 
 
+def test_ember_1_1_uses_high_reasoning_and_flat_list_price(monkeypatch):
+    monkeypatch.setenv('MODEL_API_KEY', 'test-key')
+    model = 'muse-ember-1.1'
+    provider = get_provider('meta')
+    messages = [{'role': 'user', 'content': 'x' * 200000}]
+    data = reply()
+    data['usage']['prompt_tokens'] = 200001
+
+    def request(req, timeout):
+        assert req.full_url == 'https://api.meta.ai/v1/chat/completions'
+        assert req.get_header('Authorization') == 'Bearer test-key'
+        assert json.loads(req.data) == {
+            'model': model, 'messages': messages, 'reasoning_effort': 'high',
+            'max_completion_tokens': 128000, 'stream': True,
+            'stream_options': {'include_usage': True},
+        }
+        return stream_reply(data)
+
+    monkeypatch.setattr('urllib.request.urlopen', request)
+    response = provider.send(model, messages)
+    assert provider.spend_limit is None
+    assert provider.config.reasoning_mode_for(model) == 'thinking-high'
+    assert provider.config.output_cap(model) == 128000
+    assert response.text == '10'
+    assert response.output_tokens == 22
+    assert response.reasoning_tokens == 20
+    assert response.cached_tokens == 60
+    price = provider.config.prices[model]
+    assert (price.input, price.cached, price.output) == (.07, .002, .35)
+    assert price.cost(response) == pytest.approx((199941 * .07 + 60 * .002 + 22 * .35) / 1_000_000)
+
+
 @pytest.mark.parametrize('text', [None, '', ' '])
 def test_reasoning_only_cap_is_empty_and_still_billed(monkeypatch, text):
     monkeypatch.setenv('MODEL_API_KEY', 'test-key')
@@ -178,7 +210,7 @@ def test_missing_key_auth_budget_and_ember_context_guards(monkeypatch):
     monkeypatch.delenv('MODEL_API_KEY', raising=False)
     assert isinstance(get_provider('meta'), Muse)
     assert set(PROVIDERS['meta'].prices) == {'muse-wonder-1.0', 'muse-spark-1.3',
-                                           'muse-spark-1.2', 'muse-ember-1.0'}
+                                           'muse-spark-1.2', 'muse-ember-1.0', 'muse-ember-1.1'}
     with pytest.raises(ValueError, match='Set MODEL_API_KEY'):
         get_provider('meta').models()
     monkeypatch.setenv('MODEL_API_KEY', 'test-key')

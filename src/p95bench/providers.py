@@ -198,6 +198,7 @@ PROVIDERS = {
         {"muse-wonder-1.0": Price(4, .2, 20),
          "muse-spark-1.3": Price(1.25, .15, 4.25),
          "muse-spark-1.2": Price(1.25, .15, 4.25),
+         "muse-ember-1.1": Price(.07, .002, .35),
          "muse-ember-1.0": Price(.1, .004, .5)},
         temperature=None,
         extra={"max_completion_tokens": DEFAULT_OUTPUT_TOKENS, "stream": True,
@@ -208,6 +209,8 @@ PROVIDERS = {
         cost_note="USD · list-price estimate (includes reasoning tokens).",
         pricing_source="https://dev.meta.ai/products/meta-model-api",
         reasoning_mode="provider-default",
+        model_reasoning_modes={"muse-ember-1.1": "thinking-high"},
+        model_extra={"muse-ember-1.1": {"reasoning_effort": "high"}},
     ),
     "gemini": ProviderConfig(
         "https://generativelanguage.googleapis.com/v1beta", "GEMINI_API_KEY",
