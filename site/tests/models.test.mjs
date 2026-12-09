@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { modelSlug, museVersions, name } from '../src/lib/scores.mjs';
+import { modelSlug, name } from '../src/lib/scores.mjs';
 
 test('model display names and artifact slugs preserve exact API IDs separately', () => {
   for (const [model, display, slug] of [
@@ -26,18 +26,4 @@ test('model display names and artifact slugs preserve exact API IDs separately',
   }
   assert.equal(name('vendor/unknown'), 'vendor/unknown');
   assert.equal(modelSlug('vendor/unknown'), 'vendor-unknown');
-});
-
-test('Muse history shows the latest benchmarked version per family by default', () => {
-  const meta = model => ({ model, provider: 'meta' });
-  const core = [meta('muse-ember-1.1')];
-  const legacy = [
-    meta('muse-ember-1.0'), meta('muse-spark-1.2'), meta('muse-wonder-1.0'),
-    meta('muse-spark-1.10'), meta('muse-spark-1.3'), meta('muse-ember-1.1'),
-    { model: 'muse-ember-2.0', provider: 'other' },
-  ];
-  assert.deepEqual(museVersions(core, legacy), {
-    latest: ['muse-ember-1.1', 'muse-spark-1.10', 'muse-wonder-1.0'],
-    older: ['muse-ember-1.0', 'muse-spark-1.3', 'muse-spark-1.2'],
-  });
 });

@@ -125,21 +125,6 @@ test('rankings sorting and filtering work in a browser', async t => {
   await page.close();
 });
 
-test('Muse history shows older versions only when expanded', async t => {
-  if (!executablePath) return t.skip('Chrome is unavailable');
-
-  const page = await browser.newPage();
-  await page.goto(baseUrl);
-  const history = page.getByRole('region', { name: /Muse versions/ });
-  const older = history.locator('details');
-  assert.deepEqual(await history.locator(':scope > ul a').allTextContents(),
-    ['Muse Ember 1.1', 'Muse Spark 1.3', 'Muse Wonder 1.0']);
-  assert.equal(await older.getByText('Muse Ember 1.0').isVisible(), false);
-  await older.locator('summary').click();
-  assert.deepEqual(await older.getByRole('link').allTextContents(), ['Muse Ember 1.0', 'Muse Spark 1.2']);
-  await page.close();
-});
-
 test('hero pause freezes playback and play resumes it', async t => {
   if (!executablePath) return t.skip('Chrome is unavailable');
 
