@@ -268,6 +268,8 @@ test('every published Core model has a weight classification and featuredLeaders
   assert.match(showcase, /data-action="download-image"/);
   assert.match(showcase, /data-action="download-data"/);
   assert.match(showcase, /Best for Feather Wand/);
+  assert.ok(showcase.includes('href="https://jmeter.ai/feather-wand-free/"'));
+  assert.ok(showcase.includes('href: "#agent-systems"'));
 });
 
 test('bestFeatherWand picks the highest-scoring Feather Wand model and builds its export payload', async () => {
