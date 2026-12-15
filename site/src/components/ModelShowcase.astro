@@ -116,8 +116,18 @@ const cards = [
         </article>
       ))}
     </div>
+    <p class="leaders-cta">
+      <a href="https://jmeter.ai/feather-wand-free/">Run top-ranked JMeter models inside JMeter with Feather Wand ↗</a>
+      <span>Try free chat without an API key, or connect a provider to choose a model.</span>
+    </p>
   </section>
 )}
+
+<style>
+  .leaders-cta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; font-size: 13px; }
+  .leaders-cta a { color: var(--lime); text-decoration-color: currentColor; }
+  .leaders-cta span { color: var(--mute); }
+</style>
 
 <script>
   import { initLeaderCards } from "../lib/leader-card-actions.mjs";
