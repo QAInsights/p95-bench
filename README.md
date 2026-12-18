@@ -182,7 +182,7 @@ except Gemini at **65,536**):
 | OpenAI GPT-6.2 Sol / Astra / GPT-6.1 Terra / GPT-6 Luna | 128,000 each | [Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra), [Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra), [Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) |
 | Gemini 4 Carbon / Argon / Hydrogen / Neon | 65,536 synchronous each | [Carbon](https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon), [Argon](https://ai.google.dev/gemini-api/docs/models/gemini-4-argon), [Hydrogen](https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen), [Neon](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) |
 | Gemini 3.8 Flash | 65,536 | [Flash](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash) |
-| DeepSeek Flash / V4 Pro | 384K each | [Models](https://api-docs.deepseek.com/quick_start/pricing) |
+| DeepSeek Flash (V4.1-Flash-1214) / V4 Pro | 384K each | [Models](https://api-docs.deepseek.com/quick_start/pricing/) |
 | Qwen4-Max | 262,144 thinking + answer; 131,072 non-thinking | [Model](https://www.alibabacloud.com/help/en/model-studio/qwen4-max) |
 | Qwen3.8-Max / Qwen3.7-Max | 131,072 each | [3.8](https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max), [3.7](https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max) |
 | Qwen3.8-Flash-Next | Unknown; no hosted output maximum verified | [Vendor announcement](https://www.alibabacloud.com/blog/603501) |
@@ -199,8 +199,8 @@ may not fit alongside a long prompt. No output limit was inferred from those
 context lengths, but Tinker accepted `max_tokens: 128000` for all four registered
 Inkling models in live smoke requests. Verify unknown/host-specific limits before paid runs.
 
-Requests allow 600 seconds of socket inactivity. Anthropic, Meta, Qwen and
-Tinker stream long generations, avoiding the non-streaming timeout path;
+Requests allow 600 seconds of socket inactivity. Anthropic, DeepSeek, Meta, Qwen,
+SubQ and Tinker stream long generations, avoiding the non-streaming timeout path;
 this is not a 600-second total generation deadline. Anthropic's native SSE
 accumulator requires final usage and `message_stop`, excludes thinking text,
 and retries incomplete streams as uncertain, potentially billable attempts.
@@ -342,22 +342,27 @@ following OpenAI's [GPT-6 guidance](https://developers.openai.com/api/docs/guide
 new run metadata records `reasoning_mode: thinking-high`. Reasoning tokens
 count toward the completion cap and reported output usage.
 
-DeepSeek `/models` was queried during implementation and returned
-`deepseek-flash` and `deepseek-v4-pro`. Flash is the cheapest listed model.
-Use `OpenAICompatible(PROVIDERS['deepseek']).models()` in Python to refresh IDs.
-Model IDs and prices can change: update the table deliberately before running
-an unknown model. Unknown prices fail early rather than silently reporting $0.
+DeepSeek `/models` returns `deepseek-flash` and `deepseek-v4-pro`. As of
+2026-12-14, `deepseek-flash` serves **DeepSeek-V4.1-Flash-1214** (1M context,
+384K max output; legacy `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp`
+aliases are retired and route to V4.1-Flash-1214). Flash is the cheapest listed
+model. Use `OpenAICompatible(PROVIDERS['deepseek']).models()` in Python to
+refresh IDs. Model IDs and prices can change: update the table deliberately
+before running an unknown model. Unknown prices fail early rather than silently
+reporting $0.
 
 Prices are USD per million tokens, taken from
-<https://api-docs.deepseek.com/quick_start/pricing.md>. The table uses **peak**
+<https://api-docs.deepseek.com/quick_start/pricing/>. The table uses **peak**
 rates: Flash input $0.30, cached input $0.006, output $1.20; Pro input $1.32,
 cached input $0.044, output $3.96. DeepSeek advertises half-price off-peak rates;
 reported costs are conservative estimates, not invoices. Cache-hit input tokens
 are not charged twice. Each attempt records its price snapshot. Calls use
 temperature 0 where supported, a fixed system prompt and identical task/fixture messages across
-models. DeepSeek thinking uses high reasoning effort with a 128,000-token output cap.
-Temperature is omitted because it is ignored in thinking mode; the cap includes
-reasoning and visible output. Provider failures abort the run rather than count as
+models. DeepSeek thinking uses high reasoning effort with a 128,000-token output cap
+and streams with `stream_options.include_usage` so long thinking generations do
+not hit non-streaming read timeouts or `IncompleteRead` drops. Temperature is
+omitted because it is ignored in thinking mode; the cap includes reasoning and
+visible output. Provider failures abort the run rather than count as
 incorrect answers; already-written attempt lines remain available to score.
 
 ## Add a task
