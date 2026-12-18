@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "data": "node scripts/build-data.mjs",
     "og": "node scripts/generate-og.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.2.0",
