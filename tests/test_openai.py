@@ -288,6 +288,29 @@ def test_deepseek_stream_length_with_reasoning_only_is_thinking_exhausted(monkey
     assert response.thinking_exhausted
 
 
+def test_deepseek_stream_truncated_utf8_retries_as_transport_error(monkeypatch):
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'test-key')
+    monkeypatch.setattr('p95bench.providers.time.sleep', lambda _: None)
+    calls = []
+
+    def request(*args, **kwargs):
+        calls.append(None)
+        if len(calls) == 1:
+            return io.BytesIO(b'data: {"choices":[{"delta":{"content":"\xe2\x80')
+        return sse_response(
+            {'choices': [{'delta': {'content': 'ok'}, 'finish_reason': 'stop'}],
+             'usage': {'prompt_tokens': 10, 'completion_tokens': 2}},
+        )
+
+    monkeypatch.setattr('urllib.request.urlopen', request)
+
+    response = get_provider('deepseek').send('deepseek-flash', [])
+
+    assert len(calls) == 2
+    assert response.text == 'ok'
+    assert response.output_tokens == 2
+
+
 @pytest.mark.parametrize('model,rates', [
     ('gpt-6.2-sol', (2, .1, 2.5, 10)), ('gpt-6.2-astra', (8, .4, 10, 40)),
     ('gpt-6.1-terra', (1, .05, 1.25, 5)), ('gpt-6-luna', (.1, .01, .125, .5)),

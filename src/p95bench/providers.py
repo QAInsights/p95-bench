@@ -352,7 +352,10 @@ class OpenAICompatible:
         finish_reason = usage = None
         done = False
         for raw_line in response:
-            line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else raw_line
+            try:
+                line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else raw_line
+            except UnicodeDecodeError as error:
+                raise StreamInterrupted(f"Malformed stream UTF-8: {error}") from error
             line = line.strip()
             if not line or not line.startswith("data:"):
                 continue
