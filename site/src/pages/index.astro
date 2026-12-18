@@ -14,6 +14,7 @@ import HeroLatencyStream from "../components/HeroLatencyStream.astro";
 import ModelShowcase from "../components/ModelShowcase.astro";
 import SeoHead from "../components/SeoHead.astro";
 import VizActions from "../components/VizActions.astro";
+import ScoreChart from "../components/ScoreChart.astro";
 import { homeJsonLd } from "../lib/seo.mjs";
 import { parseAgentSystems, agentComparisons, agentDisplay } from "../lib/agent-systems.mjs";
 
@@ -37,10 +38,6 @@ const tools = TOOLS;
 const mean = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
 const toolScore = (m, tool) => { const v = mean(m.tasks.filter(a => a.tool === tool).map(a => attemptFraction(a, "repair")).filter(x => x !== null)); return v === null ? null : 100 * v; };
 const toolBest = Object.fromEntries(tools.map(tool => [tool, Math.max(...models.map(model => toolScore(model, tool)).filter(value => value !== null))]));
-const scoreExport = {
-  pack_id: data.pack_id,
-  models: models.map(m => ({ rank: m.rank, key: m.key, name: m.name, provider: m.providerLabel, score: Number(m.score.toFixed(2)), color: m.color })),
-};
 const rankingsExport = {
   pack_id: data.pack_id,
   total_cost_usd: Number(totalCost.toFixed(4)),
@@ -91,21 +88,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
 
       <ModelShowcase models={models} agentSystems={agentSystems} />
 
-      <section id="score" aria-labelledby="score-title">
-        <div class="section-head">
-          <h2 id="score-title" class="label">Score <span>/ 100</span></h2>
-          <VizActions id="score" title="Score / 100" subtitle={`${models.length} models · P95 Bench Core`} filename="p95-bench-score" kind="bars" data={scoreExport} />
-        </div>
-        <ol class="bars">
-          {models.map(m => (
-            <li>
-              <span class="bar-name">{m.name}</span>
-              <span class="bar-track"><span class="bar-fill" style={`width:${m.score}%;background:${m.color}`}></span></span>
-              <span class="bar-value num">{m.score.toFixed(1)}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <ScoreChart models={models} pack={data.pack_id} digest={data.pack_digest} />
 
       <section id="rankings" aria-labelledby="rankings-title">
         <div class="section-head">

@@ -5,6 +5,7 @@
   "visibility": "public",
   "provider": "deepseek",
   "model": "deepseek-flash",
+  "model_version": "DeepSeek-V4.1-Flash-1214",
   "base_url": "https://api.deepseek.com",
   "cost_note": "USD peak list-price estimate from reported token usage for all 104 Core first tries and 21 recorded repair responses; Core usage cost $6.378434. Rates per million tokens: $0.30 input, $0.006 cached input, and $1.20 output including reasoning. Not an invoice. DeepSeek Flash (DeepSeek-V4.1-Flash-1214) was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/50213321500 at head 4d62a5dae944efdb1eff6eddf00eb4d37ae17cd9. It used high reasoning effort with a 128,000-token output cap, SSE streaming, and no workflow spend cap. 1 first try and 0 repairs ended at the output cap and remain scored as recorded.",
   "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing/",

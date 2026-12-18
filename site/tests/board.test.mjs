@@ -8,6 +8,37 @@ import {
 import { buildFeatherWandExportData, buildLeaderExportData } from '../src/lib/leader-card-actions.mjs';
 import { bestFeatherWand, loadAgentSystem } from '../src/lib/agent-systems.mjs';
 import { fakeV2 } from './fake-v2.mjs';
+import { scoreSnapshot } from '../scripts/build-data.mjs';
+import { pointLabel, scoreRows } from '../src/lib/score-movement.mjs';
+
+test('a new post-repair score can move another model down without a score loss', () => {
+  const data = fakeV2();
+  data.pack_digest = 'same-pack';
+  const updated = data.models[1];
+  updated.after_repair = { overall_score: 64.44586, category_scores: { repair: 80, migration: 52 } };
+  const before = scoreSnapshot(data);
+  updated.after_repair = { overall_score: 71.84713, category_scores: { repair: 92, migration: 45 } };
+  const [winner, displaced] = scoreRows(boardModels(data), data.pack_digest, before);
+  assert.equal(winner.rankChange, 1);
+  assert.equal(pointLabel(winner.delta), '+7.4');
+  assert.deepEqual(winner.categories.map(item => pointLabel(item.delta)), ['+12.0', '−7.0']);
+  assert.equal(displaced.rankChange, -1);
+  assert.equal(displaced.delta, 0);
+  assert.deepEqual(displaced.categories, []);
+});
+
+test('new models and incompatible packs have no invented movement', () => {
+  const data = fakeV2();
+  data.pack_digest = 'old';
+  const models = boardModels(data);
+  data.models.pop();
+  const before = scoreSnapshot(data);
+  const added = scoreRows(models, 'old', before).at(-1);
+  assert.equal(added.isNew, true);
+  assert.equal(added.delta, undefined);
+  const rows = scoreRows(models, 'new', before);
+  assert.ok(rows.every(row => !row.isNew && row.rankChange === undefined && row.delta === undefined));
+});
 
 test('models sort by overall score and receive palette colors by rank', () => {
   const models = boardModels(fakeV2());
@@ -298,7 +329,9 @@ test('bestFeatherWand picks the highest-scoring Feather Wand model and builds it
   const page = await readFile(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
   const pareto = await readFile(new URL('../src/components/ParetoChamber.astro', import.meta.url), 'utf8');
   const agent = await readFile(new URL('../src/components/AgentSystems.astro', import.meta.url), 'utf8');
-  assert.match(page, /<VizActions id="score"/);
+  const score = await readFile(new URL('../src/components/ScoreChart.astro', import.meta.url), 'utf8');
+  assert.match(page, /<ScoreChart /);
+  assert.match(score, /<VizActions id="score"/);
   assert.match(page, /<VizActions id="rankings"/);
   assert.match(page, /<VizActions id="value"/);
   assert.match(pareto, /<VizActions[\s\S]*id="tradeoffs"/);

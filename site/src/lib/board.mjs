@@ -49,6 +49,7 @@ export function boardModels(data) {
       const key = `${m.provider}/${m.model}`;
       return {
         key, name: name(m.model), provider: m.provider,
+        version: m.model_version, runDate: m.run_date, outputCap: m.output_cap,
         providerLabel: providerName(m.provider),
         weightType: modelWeightType(key),
         score: final.overall_score, categories: final.category_scores,

@@ -131,6 +131,7 @@ test('Core deepseek-flash (DeepSeek-V4.1-Flash-1214) publishes complete streamed
   near(model.cost_attempts.reduce((sum, attempt) => sum + attempt.cost_usd, 0), model.cost);
   assert.equal(model.cost_attempts.filter(attempt => attempt.status === 'repair').length, 21);
   const displayed = boardModels(data).find(model => model.key === 'deepseek/deepseek-flash');
+  assert.equal(displayed.version, 'DeepSeek-V4.1-Flash-1214');
   assert.equal(displayed.score.toFixed(1), '71.8');
   assert.equal(displayed.score, model.after_repair.overall_score);
   assert.equal(displayed.weightType, 'open-weight');

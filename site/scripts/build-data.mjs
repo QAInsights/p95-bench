@@ -1,7 +1,8 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { parseArgs } from 'node:util';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { boardModels } from '../src/lib/board.mjs';
 import { parse } from 'yaml';
 import { createHash } from 'node:crypto';
 import { taskCoverage } from '../src/lib/scores.mjs';
@@ -166,6 +167,7 @@ export async function buildData(directories, options = {}) {
       || costAttempts.some(attempt => Object.hasOwn(attempt, 'cache_write_tokens'));
     models.push({
       provider: first.provider, model: first.model, overall_score: summary.overall_score,
+      ...(metadata.model_version ? { model_version: metadata.model_version } : {}),
       ...(v2 ? { pack_id: packId, pack_digest: summary.pack_digest,
         quality_score: summary.quality_score, efficiency_score: summary.efficiency_score,
         repeats: summary.repeats,
@@ -210,12 +212,31 @@ export async function buildData(directories, options = {}) {
     || a.cost - b.cost || a.model.localeCompare(b.model) || a.provider.localeCompare(b.provider)) };
 }
 
+// Preserve the displayed scores, including repair and the board's tie-breaks.
+export function scoreSnapshot(data) {
+  const models = boardModels(data).map(({ key, rank, score, categories, runDate, outputCap }) =>
+    [key, { rank, score, categories, runDate, outputCap }]);
+  return { pack_digest: data.pack_digest, models: Object.fromEntries(models) };
+}
+
+export async function savePreviousScores(target, data) {
+  const existing = await readJSON(target).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (!existing) return;
+  const previous = scoreSnapshot(existing);
+  if (isDeepStrictEqual(previous, scoreSnapshot(data))) return;
+  const snapshot = new URL('previous-core-scores.json', target);
+  await writeFile(snapshot, JSON.stringify(previous, null, 2) + '\n');
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const { values, positionals } = parseArgs({ options: { pack: { type: 'string', default: 'p95-v1' },
     tasks: { type: 'string' } }, allowPositionals: true });
   const data = await buildData(positionals, { packId: values.pack, tasksRoot: values.tasks });
   const filename = values.pack === 'p95-v1' ? 'leaderboard.json' : `leaderboard-${values.pack}.json`;
   const target = new URL('../src/data/' + filename, import.meta.url);
+  if (values.pack === 'p95-core') await savePreviousScores(target, data);
   await writeFile(target, JSON.stringify(data, null, 2) + '\n');
   console.log(`Wrote ${data.models.length} real model runs to ${fileURLToPath(target)}`);
 }

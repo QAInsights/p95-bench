@@ -1,4 +1,5 @@
 import { formatCost } from './board.mjs';
+import { pointLabel } from './score-movement.mjs';
 
 function triggerDownload(url, filename) {
   const link = document.createElement('a');
@@ -85,21 +86,35 @@ function createFramedCanvas(width, height, title, subtitle) {
 
 function renderBarsCanvas(payload, title, subtitle) {
   const items = payload.models ?? [];
-  const rowH = 34;
+  const rowH = 42;
   const width = 920;
   const height = Math.max(240, 140 + items.length * rowH);
   const { canvas, ctx, left, right, top } = createFramedCanvas(width, height, title, subtitle);
-  const nameCol = 185;
-  const scoreCol = 62;
+  const nameCol = 250;
+  const scoreCol = 122;
   const trackX = left + nameCol + 16;
   const trackW = right - trackX - scoreCol - 14;
 
   items.forEach((item, index) => {
     const y = top + index * rowH;
+    const gain = '#77e8ad';
+    const loss = '#ffa56f';
+    ctx.textAlign = 'left';
+    ctx.font = '400 12px "JetBrains Mono", monospace';
     ctx.fillStyle = '#a39fb0';
+    ctx.fillText(`#${item.rank}`, left, y + 15);
+    if (item.rankChange) {
+      ctx.fillStyle = item.rankChange > 0 ? gain : loss;
+      ctx.fillText((item.rankChange > 0 ? '↑' : '↓') + Math.abs(item.rankChange), left + 32, y + 15);
+    }
+    ctx.fillStyle = '#f4f1ea';
     ctx.font = '400 14px "Bricolage Grotesque", sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(item.name, left + nameCol, y + 15);
+    ctx.fillText(item.name, left + 64, y + 15, nameCol - 64);
+    if (item.version) {
+      ctx.font = '400 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#a39fb0';
+      ctx.fillText(item.version, left + 64, y + 29, nameCol - 64);
+    }
 
     ctx.fillStyle = '#1d1b25';
     ctx.beginPath();
@@ -112,10 +127,28 @@ function renderBarsCanvas(payload, title, subtitle) {
     ctx.roundRect(trackX, y + 2, Math.max(2, trackW * pct), 18, 3);
     ctx.fill();
 
+    if (item.delta) {
+      const previousX = trackX + trackW * item.previousScore / 100;
+      const changeWidth = trackW * item.delta / 100;
+      if (item.delta > 0) {
+        ctx.fillStyle = gain;
+        ctx.fillRect(previousX, y + 2, changeWidth, 18);
+      } else {
+        ctx.strokeStyle = loss;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeRect(previousX, y + 2, changeWidth, 18);
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = '#f4f1ea';
+      ctx.fillRect(previousX - 1, y - 1, 2, 24);
+    }
     ctx.fillStyle = '#f4f1ea';
     ctx.font = '400 16px "Geist Pixel Grid", "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(item.score.toFixed(1), right, y + 16);
+    ctx.fillText(item.score.toFixed(1), right - 72, y + 16);
+    ctx.font = '400 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = item.delta > 0 ? gain : item.delta < 0 ? loss : '#a39fb0';
+    if (item.delta || item.isNew) ctx.fillText(item.isNew ? 'New' : pointLabel(item.delta) + ' pts', right, y + 15);
   });
 
   return canvas;

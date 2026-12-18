@@ -1,0 +1,74 @@
+---
+import snapshot from "../data/previous-core-scores.json";
+import { scoreRows } from "../lib/score-movement.mjs";
+import ScoreBar from "./ScoreBar.astro";
+import VizActions from "./VizActions.astro";
+
+const { models, pack, digest } = Astro.props;
+const rows = scoreRows(models, digest, snapshot);
+const changes = rows.filter(row => row.delta || row.rankChange || row.isNew || row.categories?.length);
+const first = Math.max(1, (changes.at(0)?.rank ?? 1) - 1);
+const last = Math.min(rows.length, (changes.at(-1)?.rank ?? rows.length) + 1);
+const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+const subtitle = `${rows.length} models · P95 Bench Core` + (changes.length ? " · Changes since previous board" : "");
+---
+<section id="score" aria-labelledby="score-title">
+  <div class="section-head">
+    <h2 id="score-title" class="label">Score <span>/ 100</span></h2>
+    <VizActions id="score" title="Score / 100" subtitle={subtitle} filename="p95-bench-score" kind="bars" data={{ pack_id: pack, models: rows }} />
+  </div>
+  {changes.length > 0 && (
+    <div class="legend">
+      <span>Point changes since the previous Core board</span>
+      <span class="key previous">Previous score</span>
+      <span class="key gain">Gain</span>
+      <span class="key loss">Loss</span>
+      {last - first + 1 < rows.length && (
+        <label><input type="checkbox" /> Focus on ranks {first}–{last}</label>
+      )}
+    </div>
+  )}
+  <ol>
+    {rows.map(row => (
+      <li value={row.rank} class:list={{ outside: row.rank < first || row.rank > last }}>
+        {row.categories?.length ? (
+          <details>
+            <summary><ScoreBar row={row} /></summary>
+            <div class="breakdown">
+              <p>
+                <strong>By category</strong> ·
+                {row.previousDate && row.runDate && <>{date.format(new Date(row.previousDate))} to {date.format(new Date(row.runDate))} · </>}
+                {row.previousScore.toFixed(1)} to {row.score.toFixed(1)} points
+                {row.previousCap && row.outputCap && row.previousCap !== row.outputCap &&
+                  <> · Output cap {row.previousCap.toLocaleString("en-US")} to {row.outputCap.toLocaleString("en-US")} tokens</>}
+              </p>
+              {row.categories.map(category => <ScoreBar row={category} />)}
+            </div>
+          </details>
+        ) : <ScoreBar row={row} />}
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  #score { --gain: #77e8ad; --loss: #ffa56f; }
+  .legend, .key, label { display: flex; align-items: center; gap: 7px; }
+  .legend { flex-wrap: wrap; gap: 8px 18px; margin-bottom: 14px; color: var(--mute); font: 12px var(--mono); }
+  .key::before { content: ""; width: 14px; height: 9px; }
+  .previous::before { width: 2px; height: 14px; background: var(--ink); }
+  .gain::before { background: var(--gain); }
+  .loss::before { border: 1px dashed var(--loss); }
+  label { margin-left: auto; cursor: pointer; }
+  input { margin: 0; accent-color: var(--lime); }
+  ol { list-style: none; padding: 0; display: grid; gap: 6px; }
+  #score:has(input:checked) .outside { display: none; }
+  li { padding-inline: 8px; margin-inline: -8px; border-radius: 8px; }
+  li:hover { background: rgba(255,255,255,.03); }
+  details { background: var(--panel); margin-inline: -8px; padding-inline: 8px; border-radius: 8px; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .breakdown { padding-block: 10px; border-top: 1px solid var(--line); }
+  .breakdown p { font: 12px/1.6 var(--mono); color: var(--mute); margin-bottom: 8px; }
+  @media (max-width: 640px) { label { margin-left: 0; } }
+</style>
