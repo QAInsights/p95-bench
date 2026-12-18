@@ -16,7 +16,7 @@ test('Core regrades only fix-affected JMeter phases without inventing repairs', 
   assert.match(data.publication_note, /only fix-affected/);
   for (const [directory, phases] of Object.entries({
     'claude-sonnet-5-5': 4, 'Qwen-Ambassador-Qwen4-Max': 0,
-    'deepseek-v4-pro': 0, 'deepseek-flash': 0,
+    'deepseek-v4-pro': 0,
   })) {
     const metadata = JSON.parse(await readFile(new URL(`${directory}/metadata.json`, runs)));
     const note = metadata.regraded.at(-1);
@@ -69,12 +69,11 @@ test('Core publishes complete public Sonnet, DeepSeek, Qwen and OpenAI runs with
   assert.equal(displayed.score, model.after_repair.overall_score);
 });
 
-for (const expected of [
-  { model: 'deepseek-v4-pro', first: 44.15576676321813, after: 48.24482914686975,
-    cost: 14.505640776, repairs: 29 },
-  { model: 'deepseek-flash', first: 53.14515366802733, after: 64.44586406147408,
-    cost: 5.054729706, repairs: 27 },
-]) test(`Core ${expected.model} preserves matching manifest, public coverage, usage costs and after-repair display`, async () => {
+test('Core deepseek-v4-pro preserves matching manifest, public coverage, usage costs and after-repair display', async () => {
+  const expected = {
+    model: 'deepseek-v4-pro', first: 44.15576676321813, after: 48.24482914686975,
+    cost: 14.505640776, repairs: 29,
+  };
   const model = data.models.find(model => model.model === expected.model);
   assert.equal(model.provider, 'deepseek');
   assert.equal(model.pack_digest, data.pack_digest);
@@ -102,11 +101,45 @@ for (const expected of [
   near(Object.values(displayed.toolCosts).reduce((sum, cost) => sum + cost, 0), model.cost);
 });
 
-test('Flash provenance identifies the rerun Gatling shard without adding failed-run usage', () => {
+test('Core deepseek-flash (DeepSeek-V4.1-Flash-1214) publishes complete streamed provenance and after-repair scoring', async () => {
   const model = data.models.find(model => model.model === 'deepseek-flash');
-  assert.match(model.cost_note, /attempt 2 after an IncompleteRead transport failure in attempt 1/);
-  assert.match(data.publication_note, /Flash's Gatling shard uses attempt 2/);
-  assert.ok(model.derived_from.some(source => source.run === '20261123T020612Z-9edc7cba'));
+  assert.equal(model.provider, 'deepseek');
+  assert.equal(model.pack_digest, data.pack_digest);
+  assert.equal(model.output_cap, 128000);
+  assert.equal(model.reasoning_mode, 'thinking-high');
+  assert.equal(model.budget_file_sha256, budgetHash);
+  assert.equal(model.harness_commit, '4d62a5dae944efdb1eff6eddf00eb4d37ae17cd9');
+  assert.match(data.publication_note, /50213321500/);
+  assert.match(model.cost_note, /50213321500/);
+  assert.match(model.cost_note, /DeepSeek-V4\.1-Flash-1214/);
+  assert.match(model.cost_note, /21 recorded repair responses/);
+  assert.equal(model.derived_from.length, 4);
+  assert.ok(model.derived_from.every(source => source.harness_commit === model.harness_commit
+    && source.spend_cap_usd === null && source.run.startsWith('20261218T')));
+  assert.deepEqual(model.coverage, { run: 104, total: 104, partial: false, label: '104/104 tasks run' });
+  const rawAttempts = await readFile(new URL('deepseek-flash/attempts.jsonl', runs), 'utf8');
+  assert.doesNotMatch(rawAttempts, /sk-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{20,}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|DEEPSEEK_API_KEY/);
+  const attempts = rawAttempts.trim().split('\n').map(JSON.parse);
+  const { tasks } = await loadTaskData({ packId: 'p95-core' });
+  assert.equal(model.per_task_results.length, 104);
+  assert.deepEqual(new Set(model.per_task_results.map(task => task.task_id)), new Set(tasks.map(task => task.id)));
+  assert.ok(attempts.every(attempt => attempt.price_per_million.input === .3
+    && attempt.price_per_million.cached === .006 && attempt.price_per_million.output === 1.2));
+  near(model.overall_score, 60.59508017842112);
+  near(model.after_repair.overall_score, 71.84712990321202);
+  near(model.cost, 6.378433536);
+  near(model.cost_attempts.reduce((sum, attempt) => sum + attempt.cost_usd, 0), model.cost);
+  assert.equal(model.cost_attempts.filter(attempt => attempt.status === 'repair').length, 21);
+  const displayed = boardModels(data).find(model => model.key === 'deepseek/deepseek-flash');
+  assert.equal(displayed.score.toFixed(1), '71.8');
+  assert.equal(displayed.score, model.after_repair.overall_score);
+  assert.equal(displayed.weightType, 'open-weight');
+  assert.deepEqual(displayed.categories, model.after_repair.category_scores);
+  near(Object.values(displayed.toolCosts).reduce((sum, cost) => sum + cost, 0), model.cost);
+  near(displayed.toolCosts.jmeter, 1.9736358);
+  near(displayed.toolCosts.k6, 1.3507107);
+  near(displayed.toolCosts.locust, 1.393026516);
+  near(displayed.toolCosts.gatling, 1.66106052);
 });
 
 test('Qwen Core keeps public list pricing, complete coverage and after-repair scoring', async () => {

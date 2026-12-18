@@ -250,14 +250,14 @@ test('every published Core model has a weight classification and featuredLeaders
   assert.equal(proprietary?.key, 'openai/gpt-6.1-terra');
   assert.equal(proprietary?.rank, 1);
   assert.equal(openWeight?.key, 'deepseek/deepseek-flash');
-  assert.equal(openWeight?.rank, 7);
+  assert.equal(openWeight?.rank, 6);
 
   const exported = buildLeaderExportData(openWeight, {
     kind: 'open-weight', eyebrow: 'Best open-weight', slug: 'deepseek-flash',
   });
   assert.equal(exported.key, 'deepseek/deepseek-flash');
   assert.equal(exported.weight_type, 'open-weight');
-  assert.equal(exported.rank, 7);
+  assert.equal(exported.rank, 6);
   assert.ok(Number.isFinite(exported.overall_score));
   assert.ok(Number.isFinite(exported.cost_usd));
   assert.deepEqual(Object.keys(exported.tool_scores), ['jmeter', 'k6', 'locust', 'gatling']);

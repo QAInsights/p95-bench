@@ -1,13 +1,13 @@
 {
-  "run_date": "2026-11-22T23:22:43.599785+00:00",
+  "run_date": "2026-12-18T02:58:22.880076+00:00",
   "pack_id": "p95-core",
   "pack_digest": "f07f902e5bf1542afa91818eb962abbdb4873c8999983f17ff7a983a685fc9de",
   "visibility": "public",
   "provider": "deepseek",
   "model": "deepseek-flash",
   "base_url": "https://api.deepseek.com",
-  "cost_note": "USD list-price estimate from reported token usage at frozen registry prices for all 104 Core first tries and 27 repair responses; Core usage cost $5.054730. Not an invoice. Actions run https://github.com/QAInsights/p95-bench/actions/runs/45082823742. Gatling uses the shard from attempt 2 after an IncompleteRead transport failure in attempt 1; this estimate covers the merged saved responses.",
-  "pricing_source": "Frozen provider list-price snapshot in saved attempts",
+  "cost_note": "USD peak list-price estimate from reported token usage for all 104 Core first tries and 21 recorded repair responses; Core usage cost $6.378434. Rates per million tokens: $0.30 input, $0.006 cached input, and $1.20 output including reasoning. Not an invoice. DeepSeek Flash (DeepSeek-V4.1-Flash-1214) was published from Actions run https://github.com/QAInsights/p95-bench/actions/runs/50213321500 at head 4d62a5dae944efdb1eff6eddf00eb4d37ae17cd9. It used high reasoning effort with a 128,000-token output cap, SSE streaming, and no workflow spend cap. 1 first try and 0 repairs ended at the output cap and remain scored as recorded.",
+  "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing/",
   "temperature": null,
   "reasoning_mode": "thinking-high",
   "repair_rounds": 1,
@@ -15,7 +15,11 @@
     "type": "enabled"
   },
   "reasoning_effort": "high",
-  "max_tokens": 64000,
+  "max_tokens": 128000,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
   "task_scenarios": {
     "mx-a01-jtl-endpoints-gatling": "mx-a01-jtl-endpoints",
     "mx-a01-jtl-endpoints-jmeter": "mx-a01-jtl-endpoints",
@@ -122,49 +126,37 @@
     "mx-w07-burst-control-k6": "mx-w07-burst-control",
     "mx-w07-burst-control-locust": "mx-w07-burst-control"
   },
-  "output_cap": 64000,
-  "harness_commit": "9bc4ed5853a8913e325b40741920c021a936d725",
+  "output_cap": 128000,
+  "harness_commit": "4d62a5dae944efdb1eff6eddf00eb4d37ae17cd9",
   "harness_dirty": false,
   "derived_from": [
     {
       "pack_id": "p95-core",
       "pack_digest": "924ec8d9236f6502841960046c493ebe2e8dfd015b1214ffb1156589d528e491",
-      "run": "20261122T232243Z-d2aa63d8",
-      "harness_commit": "9bc4ed5853a8913e325b40741920c021a936d725",
-      "spend_cap_usd": 5.0
+      "run": "20261218T025822Z-39a611a1",
+      "harness_commit": "4d62a5dae944efdb1eff6eddf00eb4d37ae17cd9",
+      "spend_cap_usd": null
     },
     {
       "pack_id": "p95-core",
       "pack_digest": "c1bdc7627e4769d5d1256f0accad2686390996d4c5f2d6b17436491ab41657bf",
-      "run": "20261122T232251Z-cbb6d881",
-      "harness_commit": "9bc4ed5853a8913e325b40741920c021a936d725",
-      "spend_cap_usd": 5.0
+      "run": "20261218T025834Z-c33c4b9c",
+      "harness_commit": "4d62a5dae944efdb1eff6eddf00eb4d37ae17cd9",
+      "spend_cap_usd": null
     },
     {
       "pack_id": "p95-core",
       "pack_digest": "99ea76a056c6939bc55f05f23cb553a3f7eecb35339a2f2b1eb1dab808214313",
-      "run": "20261122T232251Z-847f34d4",
-      "harness_commit": "9bc4ed5853a8913e325b40741920c021a936d725",
-      "spend_cap_usd": 5.0
+      "run": "20261218T025825Z-2ea5ce8f",
+      "harness_commit": "4d62a5dae944efdb1eff6eddf00eb4d37ae17cd9",
+      "spend_cap_usd": null
     },
     {
       "pack_id": "p95-core",
       "pack_digest": "4855c7ba95ae6fc4a35db70a2d7d6c802153b0deb867dbd5fb5dab9d5594b666",
-      "run": "20261123T020612Z-9edc7cba",
-      "harness_commit": "9bc4ed5853a8913e325b40741920c021a936d725",
-      "spend_cap_usd": 5.0
-    }
-  ],
-  "regraded": [
-    {
-      "harness_commit": "beda2d574631a6c0f3becfa02481fb59c3ff6d95",
-      "grader": "native_numeric_affected_phases",
-      "reason": "Regrade only original JMX allowed-subset rejections that now pass patched validation; preserve all other original phase grades.",
-      "repair_policy": "Regrade recorded responses only; preserve historical repair selection, feedback, skipped rounds, cost, tokens and latency.",
-      "initial_attempts_scanned": 104,
-      "initial_attempts_regraded": 0,
-      "recorded_repairs_regraded": 0,
-      "score_changes": []
+      "run": "20261218T025832Z-6237b364",
+      "harness_commit": "4d62a5dae944efdb1eff6eddf00eb4d37ae17cd9",
+      "spend_cap_usd": null
     }
   ]
 }
