@@ -24,7 +24,7 @@ export function scoreRows(models, digest, snapshot) {
     const delta = score - previous.score;
     return {
       ...row, delta, previousScore: previous.score, rankChange: previous.rank - rank,
-      previousDate: previous.runDate, previousCap: previous.outputCap,
+      previousDate: previous.runDate, previousCap: previous.outputCap, previousVersion: previous.version,
       categories: delta !== 0 || categories.some(category => category.delta !== 0) ? categories : [],
     };
   });

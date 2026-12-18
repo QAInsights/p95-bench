@@ -214,9 +214,9 @@ export async function buildData(directories, options = {}) {
 }
 
 // Preserve the displayed scores, including repair and the board's tie-breaks.
-export function scoreSnapshot(data) {
-  const models = boardModels(data).map(({ key, rank, score, categories, runDate, outputCap }) =>
-    [key, { rank, score, categories, runDate, outputCap }]);
+export function scoreSnapshot(data, includeVersion = true) {
+  const models = boardModels(data).map(({ key, rank, score, categories, runDate, outputCap, version }) =>
+    [key, { rank, score, categories, runDate, outputCap, ...(includeVersion && version ? { version } : {}) }]);
   return { pack_digest: data.pack_digest, models: Object.fromEntries(models) };
 }
 
@@ -226,8 +226,9 @@ async function savePreviousScores(target, data, baseline) {
     'git', ['show', 'origin/main:site/src/data/leaderboard-p95-core.json'],
     { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 },
   ));
+  // Enriching release metadata alone should not reset the last comparison.
+  if (isDeepStrictEqual(scoreSnapshot(published, false), scoreSnapshot(data, false))) return;
   const previous = scoreSnapshot(published);
-  if (isDeepStrictEqual(previous, scoreSnapshot(data))) return;
   const snapshot = new URL('previous-core-scores.json', target);
   await writeFile(snapshot, JSON.stringify(previous, null, 2) + '\n');
 }

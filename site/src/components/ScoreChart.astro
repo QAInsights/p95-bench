@@ -35,6 +35,7 @@ const subtitle = `${rows.length} models · P95 Bench Core` + (changes.length ? "
           <details>
             <summary><ScoreBar row={row} /></summary>
             <div class="breakdown">
+              {row.previousVersion && <p>Previous release · {row.previousVersion}</p>}
               <p>
                 <strong>By category</strong> ·
                 {row.previousDate && row.runDate && <>{date.format(new Date(row.previousDate))} to {date.format(new Date(row.runDate))} · </>}

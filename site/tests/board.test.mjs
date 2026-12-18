@@ -15,11 +15,15 @@ test('a new post-repair score can move another model down without a score loss',
   const data = fakeV2();
   data.pack_digest = 'same-pack';
   const updated = data.models[1];
+  updated.model_version = 'release-1';
   updated.after_repair = { overall_score: 64.44586, category_scores: { repair: 80, migration: 52 } };
   const before = scoreSnapshot(data);
+  updated.model_version = 'release-2';
   updated.after_repair = { overall_score: 71.84713, category_scores: { repair: 92, migration: 45 } };
   const [winner, displaced] = scoreRows(boardModels(data), data.pack_digest, before);
   assert.equal(winner.rankChange, 1);
+  assert.equal(winner.previousVersion, 'release-1');
+  assert.equal(winner.version, 'release-2');
   assert.equal(pointLabel(winner.delta), '+7.4');
   assert.deepEqual(winner.categories.map(item => pointLabel(item.delta)), ['+12.0', '−7.0']);
   assert.equal(displaced.rankChange, -1);
