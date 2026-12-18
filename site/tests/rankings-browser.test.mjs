@@ -98,6 +98,25 @@ async function controlledHeroImage(url) {
   return image;
 }
 
+test('the score chart fits a phone while rankings scroll inside the table', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+  t.after(() => page.close());
+  await page.goto(baseUrl);
+  const widths = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const wrapper = document.querySelector('#rankings .table-wrap');
+    return {
+      viewport: document.documentElement.clientWidth,
+      page: document.documentElement.scrollWidth,
+      table: wrapper.scrollWidth,
+      wrapper: wrapper.clientWidth,
+    };
+  });
+  assert.equal(widths.page, widths.viewport);
+  assert.ok(widths.table > widths.wrapper);
+});
+
 test('rankings sorting and filtering work in a browser', async t => {
   if (!executablePath) return t.skip('Chrome is unavailable');
 

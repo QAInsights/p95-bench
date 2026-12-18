@@ -208,7 +208,7 @@ th[aria-sort="descending"] button::after { content: " ↓"; content: " ↓" / ""
 .tool-best { display: inline-block; padding: 1px 5px; border-radius: 4px; color: var(--lime); background: color-mix(in srgb, var(--lime) 14%, transparent); font-weight: 700; }
 .rankings { min-inline-size: 720px; }
 
-.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .scatter-wrap { padding: 14px 16px 12px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font-family: var(--mono); font-size: 11.5px; font-weight: 400; color: var(--dim); padding: 10px 10px; white-space: nowrap; }
