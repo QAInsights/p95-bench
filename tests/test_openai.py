@@ -51,9 +51,14 @@ def test_optional_prompt_token_details(monkeypatch, details, expected):
 def test_deepseek_thinking_payload_and_reasoning_tokens(monkeypatch):
     provider = get_provider('deepseek')
     assert provider.config.extra == {
-        'thinking': {'type': 'enabled'}, 'reasoning_effort': 'high', 'max_tokens': 128000}
+        'thinking': {'type': 'enabled'}, 'reasoning_effort': 'high',
+        'max_tokens': 128000, 'stream': True,
+        'stream_options': {'include_usage': True},
+    }
     assert provider.config.reasoning_mode == 'thinking-high'
     assert provider.config.temperature is None
+    assert provider.config.cost_note == 'USD · peak list-price estimate (includes reasoning tokens).'
+    assert provider.config.pricing_source == 'https://api-docs.deepseek.com/quick_start/pricing/'
     assert PROVIDERS['qwen'].reasoning_mode == 'thinking-high'
     assert PROVIDERS['openai'].reasoning_mode == 'thinking-high'
     assert all(config.reasoning_mode == 'provider-default'
@@ -77,6 +82,8 @@ def test_deepseek_thinking_payload_and_reasoning_tokens(monkeypatch):
     assert captured['thinking'] == {'type': 'enabled'}
     assert captured['reasoning_effort'] == 'high'
     assert captured['max_tokens'] == 128000
+    assert captured['stream'] is True
+    assert captured['stream_options'] == {'include_usage': True}
     assert 'temperature' not in captured
     assert isinstance(response, DeepSeekResponse)
     assert response.text == 'answer only'
@@ -224,25 +231,84 @@ def test_qwen_stream_error_is_unavailable(monkeypatch):
     assert len(calls) == 1
 
 
-def test_deepseek_non_stream_response_remains_plain_json(monkeypatch):
+def test_deepseek_stream_response_parses_final_usage_and_ignores_null_usage(monkeypatch):
     monkeypatch.setenv('DEEPSEEK_API_KEY', 'test-key')
-    payload = {
-        'choices': [{'message': {'content': 'answer'}, 'finish_reason': 'stop'}],
-        'usage': {'prompt_tokens': 30, 'completion_tokens': 50,
-                  'completion_tokens_details': {'reasoning_tokens': 18}},
-    }
+    messages = [{'role': 'user', 'content': 'Solve'}]
 
     def request(req, timeout):
-        assert 'stream' not in json.loads(req.data)
-        return io.BytesIO(json.dumps(payload).encode())
+        assert req.full_url == 'https://api.deepseek.com/chat/completions'
+        assert req.get_header('Authorization') == 'Bearer test-key'
+        assert json.loads(req.data) == {
+            'model': 'deepseek-flash', 'messages': messages,
+            'thinking': {'type': 'enabled'}, 'reasoning_effort': 'high',
+            'max_tokens': 128000, 'stream': True,
+            'stream_options': {'include_usage': True},
+        }
+        return sse_response(
+            {'choices': [{'delta': {'reasoning_content': 'step '}}], 'usage': None},
+            {'choices': [{'delta': {'content': 'ans'}}], 'usage': None},
+            {'choices': [{'delta': {'content': 'wer'}}], 'usage': None},
+            {'choices': [{'delta': {}, 'finish_reason': 'stop'}],
+             'usage': {'prompt_tokens': 100, 'prompt_cache_hit_tokens': 40,
+                       'completion_tokens': 50,
+                       'completion_tokens_details': {'reasoning_tokens': 18}}},
+            {'choices': [], 'usage': None},
+        )
+
+    monkeypatch.setattr('urllib.request.urlopen', request)
+
+    response = get_provider('deepseek').send('deepseek-flash', messages)
+
+    assert isinstance(response, DeepSeekResponse)
+    assert response.text == 'answer'
+    assert response.input_tokens == 100
+    assert response.cached_tokens == 40
+    assert response.output_tokens == 50
+    assert response.reasoning_tokens == 18
+    assert response.finish_reason == 'stop'
+    price = PROVIDERS['deepseek'].prices['deepseek-flash']
+    assert (price.input, price.cached, price.output) == (0.30, 0.006, 1.20)
+    assert price.cost(response) == pytest.approx((60 * 0.30 + 40 * 0.006 + 50 * 1.20) / 1_000_000)
+
+
+def test_deepseek_stream_length_with_reasoning_only_is_thinking_exhausted(monkeypatch):
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'test-key')
+    chunks = [
+        {'choices': [{'delta': {'reasoning_content': 'thinking'}}], 'usage': None},
+        {'choices': [{'delta': {}, 'finish_reason': 'length'}],
+         'usage': {'prompt_tokens': 100, 'completion_tokens': 128000,
+                   'completion_tokens_details': {'reasoning_tokens': 128000}}},
+    ]
+    monkeypatch.setattr('urllib.request.urlopen', lambda *args, **kwargs: sse_response(*chunks))
+
+    response = get_provider('deepseek').send('deepseek-flash', [])
+
+    assert response.text == ''
+    assert response.reasoning_tokens == 128000
+    assert response.thinking_exhausted
+
+
+def test_deepseek_stream_truncated_utf8_retries_as_transport_error(monkeypatch):
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'test-key')
+    monkeypatch.setattr('p95bench.providers.time.sleep', lambda _: None)
+    calls = []
+
+    def request(*args, **kwargs):
+        calls.append(None)
+        if len(calls) == 1:
+            return io.BytesIO(b'data: {"choices":[{"delta":{"content":"\xe2\x80')
+        return sse_response(
+            {'choices': [{'delta': {'content': 'ok'}, 'finish_reason': 'stop'}],
+             'usage': {'prompt_tokens': 10, 'completion_tokens': 2}},
+        )
 
     monkeypatch.setattr('urllib.request.urlopen', request)
 
     response = get_provider('deepseek').send('deepseek-flash', [])
 
-    assert response.text == 'answer'
-    assert response.reasoning_tokens == 18
-    assert response.finish_reason == 'stop'
+    assert len(calls) == 2
+    assert response.text == 'ok'
+    assert response.output_tokens == 2
 
 
 @pytest.mark.parametrize('model,rates', [

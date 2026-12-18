@@ -256,8 +256,11 @@ PROVIDERS = {
          "deepseek-v4-pro": Price(1.32, 0.044, 3.96)},
         temperature=None,
         extra={"thinking": {"type": "enabled"}, "reasoning_effort": "high",
-               "max_tokens": DEFAULT_OUTPUT_TOKENS},
+               "max_tokens": DEFAULT_OUTPUT_TOKENS, "stream": True,
+               "stream_options": {"include_usage": True}},
         max_retries=3,
+        cost_note="USD · peak list-price estimate (includes reasoning tokens).",
+        pricing_source="https://api-docs.deepseek.com/quick_start/pricing/",
         reasoning_mode="thinking-high",
     ),
     "anthropic": ProviderConfig(
@@ -349,7 +352,10 @@ class OpenAICompatible:
         finish_reason = usage = None
         done = False
         for raw_line in response:
-            line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else raw_line
+            try:
+                line = raw_line.decode("utf-8") if isinstance(raw_line, bytes) else raw_line
+            except UnicodeDecodeError as error:
+                raise StreamInterrupted(f"Malformed stream UTF-8: {error}") from error
             line = line.strip()
             if not line or not line.startswith("data:"):
                 continue
@@ -372,7 +378,7 @@ class OpenAICompatible:
                 ):
                     raise StreamInterrupted(f"Transient stream error: {message}")
                 raise ProviderUnavailable(f"Stream error: {message}")
-            if "usage" in chunk:
+            if chunk.get("usage") is not None:
                 usage = chunk["usage"]
             for choice in chunk.get("choices") or []:
                 delta = choice.get("delta") or {}
