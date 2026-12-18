@@ -11877,6 +11877,7 @@
     {
       "provider": "deepseek",
       "model": "deepseek-flash",
+      "model_version": "DeepSeek-V4.1-Flash-1214",
       "overall_score": 60.59508017842112,
       "pack_id": "p95-core",
       "pack_digest": "f07f902e5bf1542afa91818eb962abbdb4873c8999983f17ff7a983a685fc9de",

@@ -1,0 +1,63 @@
+---
+import { pointLabel } from "../lib/score-movement.mjs";
+
+const { row } = Astro.props;
+const { rank, name, version, rankChange, score, previousScore, delta, color, isNew } = row;
+const expandable = row.categories?.length > 0;
+const change = delta > 0 ? "gain" : delta < 0 ? "loss" : "";
+---
+<span class:list={["score-row", change]}>
+  {rank ? (
+    <span class="rank">
+      #{rank}
+      {rankChange !== 0 && rankChange != null && (
+        <span class={rankChange > 0 ? "gain" : "loss"}>
+          <span aria-hidden="true">{rankChange > 0 ? "↑" : "↓"}{Math.abs(rankChange)}</span>
+          <span class="visually-hidden">{rankChange > 0 ? "Up" : "Down"} {Math.abs(rankChange)} in rank</span>
+        </span>
+      )}
+    </span>
+  ) : <span class="prior"><span class="visually-hidden">Previous score </span>{previousScore.toFixed(1)}</span>}
+  <span class="name" title={row.key}>
+    {name}
+    {expandable && <span class="chevron" aria-hidden="true"></span>}
+    {version && <small>{version}</small>}
+    {expandable && <span class="visually-hidden">Category changes</span>}
+  </span>
+  <span class="bar-track" aria-hidden="true">
+    <span class="bar-fill" style={{ width: score + "%", background: color ?? "var(--stem)" }}></span>
+    {change && <>
+      <span class="difference" style={{ left: Math.min(previousScore, score) + "%", width: Math.abs(delta) + "%" }}></span>
+      <span class="tick" style={{ left: previousScore + "%" }}></span>
+    </>}
+  </span>
+  <span class="bar-value num">{score.toFixed(1)}</span>
+  <span class="delta">
+    {isNew ? "New" : delta != null && <>{pointLabel(delta)}<span class="visually-hidden">{change ? " points" : " unchanged score"}</span></>}
+  </span>
+</span>
+
+<style>
+  .score-row { display: grid; grid-template-columns: 62px 178px 1fr 54px 58px; align-items: center; gap: 10px; padding-block: 6px; }
+  .rank, .prior, .delta, small { font: 12px var(--mono); color: var(--mute); }
+  .rank { display: flex; gap: 6px; }
+  .rank .gain, .gain .delta { color: var(--gain); }
+  .rank .loss, .loss .delta { color: var(--loss); }
+  .name { color: var(--mute); min-width: 0; overflow-wrap: anywhere; }
+  small { display: block; font-size: 11px; }
+  .chevron { display: inline-block; width: 7px; height: 7px; margin: 0 0 2px 6px; border: solid var(--lime); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  :global(details[open]) .chevron { transform: rotate(225deg); margin-bottom: 0; }
+  :global(summary) .name, .score-row:hover .name { color: var(--ink); }
+  .bar-track { position: relative; overflow: visible; display: block; }
+  .difference, .tick { position: absolute; inset-block: 0; }
+  .gain .difference { background: var(--gain); }
+  .loss .difference { border: 1px dashed var(--loss); background: color-mix(in srgb, var(--loss) 15%, transparent); }
+  .tick { width: 2px; margin-left: -1px; inset-block: -3px; background: var(--ink); box-shadow: 0 0 0 1px var(--bg); }
+  .bar-value, .delta { inline-size: auto; text-align: right; }
+  @media (max-width: 640px) {
+    .score-row { grid-template-columns: 52px 1fr 44px 48px; gap: 5px; font-size: 13.5px; }
+    .rank, .prior, .delta { font-size: 11px; }
+    .bar-track { grid-row: 2; grid-column: 1 / -1; }
+    .bar-value { font-size: 16px; }
+  }
+</style>

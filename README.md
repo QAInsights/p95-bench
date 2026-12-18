@@ -116,7 +116,13 @@ npm run data -- --pack p95-core ../results/p95-core/*/
 ```
 
 This command regenerates the whole board, so always pass every published Core
-run directory. The builder doesn't write `budget_file_sha256` or
+run directory. Fetch the latest `origin/main` before regeneration. The builder
+reads the published Core board from that ref so repeated draft builds use the
+same baseline. Without that ref, pass `--baseline PATH` pointing to a copy of
+the last published Core leaderboard JSON. When results change, commit the generated
+`site/src/data/previous-core-scores.json` alongside the board so the score chart
+can compare consecutive publications. Set `model_version` in a run's metadata
+when a provider alias points to a verified release. The builder doesn't write `budget_file_sha256` or
 `publication_note`, so carry them over from the committed JSON when regenerating.
 
 An open-source benchmark for AI performance test scripting and engineering.

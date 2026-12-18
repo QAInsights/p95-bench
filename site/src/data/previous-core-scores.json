@@ -1,0 +1,174 @@
+{
+  "pack_digest": "f07f902e5bf1542afa91818eb962abbdb4873c8999983f17ff7a983a685fc9de",
+  "models": {
+    "openai/gpt-6.1-terra": {
+      "rank": 1,
+      "score": 84.92248315531599,
+      "categories": {
+        "repair": 88.19444444444444,
+        "migration": 79.375,
+        "correlation": 83.95833333333333,
+        "workload": 75.22222222250001,
+        "analysis": 100
+      },
+      "runDate": "2026-11-25T02:02:14.482124+00:00",
+      "outputCap": 128000
+    },
+    "anthropic/claude-sonnet-5-5": {
+      "rank": 2,
+      "score": 84.54197789514849,
+      "categories": {
+        "repair": 93.47222222222223,
+        "migration": 83.125,
+        "correlation": 75,
+        "workload": 78.33333333333333,
+        "analysis": 100
+      },
+      "runDate": "2026-11-22T20:26:14.605280+00:00",
+      "outputCap": 64000
+    },
+    "openai/gpt-6.2-sol": {
+      "rank": 3,
+      "score": 78.23680860887244,
+      "categories": {
+        "repair": 72.56944444444444,
+        "migration": 73.6371527778125,
+        "correlation": 69.27083333333333,
+        "workload": 84.16666666666667,
+        "analysis": 100
+      },
+      "runDate": "2026-11-24T23:38:30.189865+00:00",
+      "outputCap": 128000
+    },
+    "qwen/Qwen-Ambassador/Qwen4-Max": {
+      "rank": 4,
+      "score": 77.31725653059549,
+      "categories": {
+        "repair": 86.94444444444444,
+        "migration": 70.57291666625,
+        "correlation": 58.645833333333336,
+        "workload": 86.66666666666667,
+        "analysis": 97.5
+      },
+      "runDate": "2026-11-23T04:41:40.759981+00:00",
+      "outputCap": 64000
+    },
+    "gemini/gemini-4-neon": {
+      "rank": 5,
+      "score": 72.2179825882825,
+      "categories": {
+        "repair": 84.44444444444444,
+        "migration": 65.46875,
+        "correlation": 63.75,
+        "workload": 61.666666666666664,
+        "analysis": 100
+      },
+      "runDate": "2026-11-26T20:30:50.475465+00:00",
+      "outputCap": 65536
+    },
+    "openai/gpt-6-luna": {
+      "rank": 6,
+      "score": 68.82272260190327,
+      "categories": {
+        "repair": 84.09722222222223,
+        "migration": 50.460069444687505,
+        "correlation": 48.75,
+        "workload": 71.66666666666667,
+        "analysis": 96.25
+      },
+      "runDate": "2026-11-25T02:11:25.191879+00:00",
+      "outputCap": 128000
+    },
+    "deepseek/deepseek-flash": {
+      "rank": 7,
+      "score": 64.44586406147408,
+      "categories": {
+        "repair": 80.69444444444444,
+        "migration": 51.649305555625006,
+        "correlation": 47.291666666666664,
+        "workload": 56.666666666666664,
+        "analysis": 100
+      },
+      "runDate": "2026-11-22T23:22:43.599785+00:00",
+      "outputCap": 64000
+    },
+    "subq/subq-savant-1.4": {
+      "rank": 8,
+      "score": 62.318835700536724,
+      "categories": {
+        "repair": 80.97222222222223,
+        "migration": 44.635416666875,
+        "correlation": 45.9375,
+        "workload": 50,
+        "analysis": 100
+      },
+      "runDate": "2026-12-03T19:42:24.205553+00:00",
+      "outputCap": 128000
+    },
+    "meta/muse-ember-1.1": {
+      "rank": 9,
+      "score": 60.91786095896881,
+      "categories": {
+        "repair": 90.90277777777777,
+        "migration": 25.624999999999996,
+        "correlation": 35.88541666666667,
+        "workload": 56.666666666666664,
+        "analysis": 100
+      },
+      "runDate": "2026-12-08T21:23:23.978423+00:00",
+      "outputCap": 128000
+    },
+    "anthropic/claude-haiku-5-5": {
+      "rank": 10,
+      "score": 60.89215401307633,
+      "categories": {
+        "repair": 76.16049382722223,
+        "migration": 53.75,
+        "correlation": 18.541666666666668,
+        "workload": 78.30092592625,
+        "analysis": 98.75
+      },
+      "runDate": "2026-11-25T04:12:59.238740+00:00",
+      "outputCap": 64000
+    },
+    "thinkingmachines/thinkingmachines/Inkling-2-Small": {
+      "rank": 11,
+      "score": 49.01639208143699,
+      "categories": {
+        "repair": 87.56944444444444,
+        "migration": 31.874999999999996,
+        "correlation": 20.208333333333332,
+        "workload": 16.626157407083333,
+        "analysis": 100
+      },
+      "runDate": "2026-11-26T01:04:25.043814+00:00",
+      "outputCap": 128000
+    },
+    "deepseek/deepseek-v4-pro": {
+      "rank": 12,
+      "score": 48.24482914686975,
+      "categories": {
+        "repair": 82.23148148166666,
+        "migration": 33.75,
+        "correlation": 24.479166666666668,
+        "workload": 13.333333333333334,
+        "analysis": 100
+      },
+      "runDate": "2026-11-22T23:22:47.525204+00:00",
+      "outputCap": 64000
+    },
+    "thinkingmachines/thinkingmachines/Inkling-2-Mini": {
+      "rank": 13,
+      "score": 15.778785789240843,
+      "categories": {
+        "repair": 8.333333333333334,
+        "migration": 0,
+        "correlation": 0,
+        "workload": 0,
+        "analysis": 93.75
+      },
+      "runDate": "2026-11-25T18:16:03.872080+00:00",
+      "outputCap": 128000
+    }
+  }
+}
