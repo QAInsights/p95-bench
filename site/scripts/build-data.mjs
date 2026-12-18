@@ -1,4 +1,5 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
@@ -219,12 +220,13 @@ export function scoreSnapshot(data) {
   return { pack_digest: data.pack_digest, models: Object.fromEntries(models) };
 }
 
-export async function savePreviousScores(target, data) {
-  const existing = await readJSON(target).catch(error => {
-    if (error.code !== 'ENOENT') throw error;
-  });
-  if (!existing) return;
-  const previous = scoreSnapshot(existing);
+async function savePreviousScores(target, data, baseline) {
+  // A working-tree leaderboard may be an unpublished draft from an earlier build.
+  const published = baseline ? await readJSON(baseline) : JSON.parse(execFileSync(
+    'git', ['show', 'origin/main:site/src/data/leaderboard-p95-core.json'],
+    { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 },
+  ));
+  const previous = scoreSnapshot(published);
   if (isDeepStrictEqual(previous, scoreSnapshot(data))) return;
   const snapshot = new URL('previous-core-scores.json', target);
   await writeFile(snapshot, JSON.stringify(previous, null, 2) + '\n');
@@ -232,11 +234,11 @@ export async function savePreviousScores(target, data) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const { values, positionals } = parseArgs({ options: { pack: { type: 'string', default: 'p95-v1' },
-    tasks: { type: 'string' } }, allowPositionals: true });
+    tasks: { type: 'string' }, baseline: { type: 'string' } }, allowPositionals: true });
   const data = await buildData(positionals, { packId: values.pack, tasksRoot: values.tasks });
   const filename = values.pack === 'p95-v1' ? 'leaderboard.json' : `leaderboard-${values.pack}.json`;
   const target = new URL('../src/data/' + filename, import.meta.url);
-  if (values.pack === 'p95-core') await savePreviousScores(target, data);
+  if (values.pack === 'p95-core') await savePreviousScores(target, data, values.baseline);
   await writeFile(target, JSON.stringify(data, null, 2) + '\n');
   console.log(`Wrote ${data.models.length} real model runs to ${fileURLToPath(target)}`);
 }
