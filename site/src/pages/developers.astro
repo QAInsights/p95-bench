@@ -5,6 +5,7 @@ import "@fontsource/jetbrains-mono/latin-400.css";
 import "../styles/geist.css";
 import "../styles/board.css";
 import SeoHead from "../components/SeoHead.astro";
+import TopPluginsBanner from "../components/TopPluginsBanner.astro";
 import { pageJsonLd, REPO_URL, SITE_URL } from "../lib/seo.mjs";
 
 const pageTitle = "Developer Portal · P95 Bench";
@@ -26,6 +27,7 @@ const jsonLd = pageJsonLd({ type: "WebPage", name: pageTitle, path: "/developers
     <title>{pageTitle}</title>
   </head>
   <body>
+    <TopPluginsBanner />
     <header class="top">
       <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
       <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks/">Tasks</a><a href="/developers/" aria-current="page">Developers</a><a href={REPO_URL}>GitHub ↗</a></nav>

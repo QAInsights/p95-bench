@@ -6,6 +6,7 @@ import "../../styles/geist.css";
 import "../../styles/board.css";
 import data from "../../data/leaderboard-p95-core.json";
 import SeoHead from "../../components/SeoHead.astro";
+import TopPluginsBanner from "../../components/TopPluginsBanner.astro";
 import { boardModels, boardTasks, formatCost, toolLabel, TOOLS } from "../../lib/board.mjs";
 import { attemptFraction, modelSlug } from "../../lib/scores.mjs";
 import { canonicalUrl, REPO_URL, SITE_URL } from "../../lib/seo.mjs";
@@ -65,6 +66,7 @@ const jsonLd = {
     <title>{pageTitle}</title>
   </head>
   <body>
+    <TopPluginsBanner />
     <header class="top">
       <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
       <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/#tradeoffs">3D</a><a href="/tasks/">Tasks</a><a href={REPO_URL}>GitHub ↗</a></nav>
