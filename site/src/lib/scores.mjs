@@ -1,5 +1,6 @@
 export const name = (model) => model === 'deepseek-v4-pro' ? 'DeepSeek V4 Pro'
   : model === 'deepseek-flash' ? 'DeepSeek Flash'
+  : model === 'mistral-5-flash' ? 'Mistral 5 Flash'
   : model === 'claude-sonnet-5-5' ? 'Claude Sonnet 5.5'
   : model === 'claude-opus-5-5' ? 'Claude Opus 5.5'
   : model === 'claude-haiku-5-5' ? 'Claude Haiku 5.5'

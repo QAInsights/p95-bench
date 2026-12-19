@@ -92,8 +92,8 @@ Dispatch the `Benchmark` workflow with one `provider model` entry per line or
 comma-separated in **models**, for example `deepseek deepseek-flash`. Add the
 matching repository secret for every selected provider: `DEEPSEEK_API_KEY`,
 `MODELSCOPE_API_KEY`, `META_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`,
-`TINKER_API_KEY`, `SUBQ_API_KEY`, or `OPENAI_API_KEY`. Only secrets for selected
-providers are needed.
+`TINKER_API_KEY`, `SUBQ_API_KEY`, `MISTRAL_API_KEY`, or `OPENAI_API_KEY`. Only
+secrets for selected providers are needed.
 
 Leave **cap_usd_per_model** blank for unlimited spend, or set it for an optional
 total spend limit of each model, and choose
@@ -179,8 +179,8 @@ truncation checks and run metadata. Only documented lower output maxima belong i
 `model_output_limits`; Gemini is capped at its documented 65,536-token synchronous
 maximum. Unknown maxima retain the requested shared default, not a claim of API support.
 
-Output-limit documentation audit (2026-11-25; requested caps are **128,000**
-except Gemini at **65,536**):
+Output-limit documentation audit (2026-11-25, updated 2026-12-19 for Mistral 5
+Flash; requested caps are **128,000** except Gemini at **65,536**):
 
 | Provider/models | Documented maximum output | Source |
 | --- | --- | --- |
@@ -189,6 +189,7 @@ except Gemini at **65,536**):
 | Gemini 4 Carbon / Argon / Hydrogen / Neon | 65,536 synchronous each | [Carbon](https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon), [Argon](https://ai.google.dev/gemini-api/docs/models/gemini-4-argon), [Hydrogen](https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen), [Neon](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) |
 | Gemini 3.8 Flash | 65,536 | [Flash](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash) |
 | DeepSeek Flash (V4.1-Flash-1214) / V4 Pro | 384K each | [Models](https://api-docs.deepseek.com/quick_start/pricing/) |
+| Mistral 5 Flash | 256K | [Release notes](https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/) |
 | Qwen4-Max | 262,144 thinking + answer; 131,072 non-thinking | [Model](https://www.alibabacloud.com/help/en/model-studio/qwen4-max) |
 | Qwen3.8-Max / Qwen3.7-Max | 131,072 each | [3.8](https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max), [3.7](https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max) |
 | Qwen3.8-Flash-Next | Unknown; no hosted output maximum verified | [Vendor announcement](https://www.alibabacloud.com/blog/603501) |
@@ -205,8 +206,8 @@ may not fit alongside a long prompt. No output limit was inferred from those
 context lengths, but Tinker accepted `max_tokens: 128000` for all four registered
 Inkling models in live smoke requests. Verify unknown/host-specific limits before paid runs.
 
-Requests allow 600 seconds of socket inactivity. Anthropic, DeepSeek, Meta, Qwen,
-SubQ and Tinker stream long generations, avoiding the non-streaming timeout path;
+Requests allow 600 seconds of socket inactivity. Anthropic, DeepSeek, Meta, Mistral,
+Qwen, SubQ and Tinker stream long generations, avoiding the non-streaming timeout path;
 this is not a 600-second total generation deadline. Anthropic's native SSE
 accumulator requires final usage and `message_stop`, excludes thinking text,
 and retries incomplete streams as uncertain, potentially billable attempts.
@@ -252,6 +253,38 @@ published cost, while the spend ledger keeps its full reserved estimate.
 Exhausted requests are recorded in `not-run.jsonl`, not graded as failures.
 Authentication and other non-retryable errors abort the run. Published coverage
 counts only actual responses; an empty response is still a real, graded attempt.
+
+### Mistral
+
+Use `--provider mistral` with `MISTRAL_API_KEY`. The OpenAI-compatible endpoint
+is `https://api.mistral.ai/v1/chat/completions`. Only `mistral-5-flash` is
+registered in this change; Mistral 5 Nano can be added after the Flash run
+validates the adapter.
+
+Flash requests use temperature 0, `reasoning_effort: high`,
+`max_tokens: 128000`, and `stream: true`. Mistral documents a 256K maximum
+output, so the shared benchmark cap is lower than the model cap. Streaming
+responses report usage in the final chunk without OpenAI-style `stream_options`,
+which the API reference does not list. A stable hashed `prompt_cache_key` is
+derived from the initial system/user pair, so first tries and their repairs share
+a conversation cache identity without exposing prompt text or reusing keys
+across tasks.
+
+Mistral reasoning responses can return content as a string or as typed chunks.
+The adapter concatenates only top-level `text` chunks and excludes `thinking`
+chunks from the graded answer. Completion usage already covers reasoning plus
+visible output; reasoning is never substituted for an empty answer. Mistral
+requires the full assistant message in multi-turn conversations, so repair
+requests replay typed `thinking` chunks, including signatures, alongside the
+visible answer. Raw benchmark artifacts keep only the answer text and mark that
+assistant replay as redacted. Streams that end before `[DONE]` or without usage
+are retried as uncertain transport failures, matching the other streaming
+providers.
+
+[Mistral list prices](https://docs.mistral.ai/inference/pricing) for Flash are
+$0.21 input, $0.025 cached input, and $0.60 output per million tokens. Reported
+cached input is priced at the cached rate when returned by the API. Regional
+inference endpoints add 10%, but the benchmark uses the standard global endpoint.
 
 `src/p95bench/providers.py` defines a minimal `Provider.send(model, messages)`
 protocol returning text, token usage, and elapsed seconds.

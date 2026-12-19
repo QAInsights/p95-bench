@@ -22,6 +22,7 @@ export const MODEL_WEIGHT_TYPES = Object.freeze({
   'thinkingmachines/thinkingmachines/Inkling-2-Mini': 'proprietary',
   'deepseek/deepseek-flash': 'open-weight',
   'deepseek/deepseek-v4-pro': 'open-weight',
+  'mistral/mistral-5-flash': 'open-weight',
 });
 
 export const modelWeightType = key => MODEL_WEIGHT_TYPES[key] ?? null;
