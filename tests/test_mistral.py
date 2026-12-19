@@ -75,6 +75,25 @@ def test_flash_streaming_payload_text_chunks_and_cost(monkeypatch):
     assert price.cost(response) == pytest.approx((36 * .21 + 64 * .025 + 20 * .60) / 1_000_000)
 
 
+
+def test_stream_replay_preserves_multiple_signed_thinking_blocks():
+    events = [
+        [{'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'first '}]}],
+        [{'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'block'}],
+          'signature': 'sig-1'}],
+        [{'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'second block'}]}],
+        [{'type': 'thinking', 'thinking': [], 'signature': 'sig-2'},
+         {'type': 'text', 'text': 'answer'}],
+    ]
+
+    assert Mistral._stream_conversation_content(events) == [
+        {'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'first block'}],
+         'signature': 'sig-1'},
+        {'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'second block'}],
+         'signature': 'sig-2'},
+        {'type': 'text', 'text': 'answer'},
+    ]
+
 def test_prompt_cache_key_is_stable_for_repair_and_unique_per_task():
     provider = Mistral(PROVIDERS['mistral'])
     initial = [{'role': 'system', 'content': 'system'}, {'role': 'user', 'content': 'task one'}]

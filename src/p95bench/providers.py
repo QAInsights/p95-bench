@@ -565,11 +565,52 @@ class Mistral(OpenAICompatible):
         if all(isinstance(event, str) for event in events):
             return "".join(events)
 
-        thinking, text = [], []
+        chunks, text_parts, thinking_parts = [], [], []
         signature = closed = None
+
+        def flush_text():
+            if text_parts:
+                chunks.append({"type": "text", "text": "".join(text_parts)})
+                text_parts.clear()
+
+        def flush_thinking():
+            nonlocal signature, closed
+            if thinking_parts or signature is not None or closed is not None:
+                block = {"type": "thinking", "thinking": thinking_parts.copy()}
+                if signature is not None:
+                    block["signature"] = signature
+                if closed is not None:
+                    block["closed"] = closed
+                chunks.append(block)
+            thinking_parts.clear()
+            signature = closed = None
+
+        def add_text(value):
+            flush_thinking()
+            text_parts.append(value)
+
+        def add_thinking(chunk):
+            nonlocal signature, closed
+            flush_text()
+            for inner in chunk.get("thinking") or []:
+                if not isinstance(inner, dict):
+                    continue
+                replay = copy.deepcopy(inner)
+                if (replay.get("type", "text") == "text" and isinstance(replay.get("text"), str)
+                        and thinking_parts and thinking_parts[-1].get("type", "text") == "text"):
+                    thinking_parts[-1]["text"] += replay["text"]
+                else:
+                    thinking_parts.append(replay)
+            if chunk.get("signature") is not None:
+                signature = chunk["signature"]
+            if chunk.get("closed") is not None:
+                closed = chunk["closed"]
+            if signature is not None:
+                flush_thinking()
+
         for event in events:
             if isinstance(event, str):
-                text.append(event)
+                add_text(event)
                 continue
             if not isinstance(event, list):
                 continue
@@ -577,28 +618,16 @@ class Mistral(OpenAICompatible):
                 if not isinstance(chunk, dict):
                     continue
                 if chunk.get("type") == "thinking":
-                    for inner in chunk.get("thinking") or []:
-                        if (isinstance(inner, dict) and inner.get("type", "text") == "text"
-                                and isinstance(inner.get("text"), str)):
-                            thinking.append(inner["text"])
-                    if chunk.get("signature") is not None:
-                        signature = chunk["signature"]
-                    if chunk.get("closed") is not None:
-                        closed = chunk["closed"]
+                    add_thinking(chunk)
                 elif chunk.get("type", "text") == "text" and isinstance(chunk.get("text"), str):
-                    text.append(chunk["text"])
+                    add_text(chunk["text"])
+                elif isinstance(chunk.get("type"), str):
+                    flush_thinking()
+                    flush_text()
+                    chunks.append(copy.deepcopy(chunk))
 
-        chunks = []
-        if thinking or signature is not None:
-            block = {"type": "thinking",
-                     "thinking": [{"type": "text", "text": "".join(thinking)}]}
-            if signature is not None:
-                block["signature"] = signature
-            if closed is not None:
-                block["closed"] = closed
-            chunks.append(block)
-        if text:
-            chunks.append({"type": "text", "text": "".join(text)})
+        flush_thinking()
+        flush_text()
         return chunks
 
     def _conversation_content(self, choice, data, content):
