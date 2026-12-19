@@ -8,6 +8,7 @@ import { parse } from "yaml";
 import data from "../data/leaderboard-p95-core.json";
 import { boardTasks, categoryBlurbs, categoryLabels, taskCode, taskDetails, toolLabel, TOOLS } from "../lib/board.mjs";
 import SeoHead from "../components/SeoHead.astro";
+import TopPluginsBanner from "../components/TopPluginsBanner.astro";
 import { tasksJsonLd } from "../lib/seo.mjs";
 
 const sources = import.meta.glob("../../../packs/p95-core/tasks/**/*.yaml", { eager: true, query: "?raw", import: "default" });
@@ -37,6 +38,7 @@ const jsonLd = tasksJsonLd({ scenarioCount: tasks.length, taskTotal: tasks.lengt
     <title>Tasks · P95 Bench</title>
   </head>
   <body>
+    <TopPluginsBanner />
     <header class="top">
       <a class="wordmark" href="/" aria-label="P95 Bench, home"><img src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true" /><span><span class="brand-p95">P95</span> <span class="brand-bench">Bench</span></span></a>
       <nav aria-label="Site"><a href="/#rankings">Rankings</a><a href="/tasks/" aria-current="page">Tasks</a><a href="/#method">Method</a><a href={repo}>GitHub ↗</a></nav>
