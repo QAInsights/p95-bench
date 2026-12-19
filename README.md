@@ -273,9 +273,13 @@ across tasks.
 Mistral reasoning responses can return content as a string or as typed chunks.
 The adapter concatenates only top-level `text` chunks and excludes `thinking`
 chunks from the graded answer. Completion usage already covers reasoning plus
-visible output; reasoning is never substituted for an empty answer. Streams that
-end before `[DONE]` or without usage are retried as uncertain transport
-failures, matching the other streaming providers.
+visible output; reasoning is never substituted for an empty answer. Mistral
+requires the full assistant message in multi-turn conversations, so repair
+requests replay typed `thinking` chunks, including signatures, alongside the
+visible answer. Raw benchmark artifacts keep only the answer text and mark that
+assistant replay as redacted. Streams that end before `[DONE]` or without usage
+are retried as uncertain transport failures, matching the other streaming
+providers.
 
 [Mistral list prices](https://docs.mistral.ai/inference/pricing) for Flash are
 $0.21 input, $0.025 cached input, and $0.60 output per million tokens. Reported

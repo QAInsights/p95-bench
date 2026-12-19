@@ -153,7 +153,15 @@ class RepairProvider:
     def send(self, model, messages):
         self.messages.append(messages)
         text = "broken artifact" if self.calls == 0 else "corrected artifact" if self.calls == 1 else "answer"
-        response = Response(text, 100, 20, 0, 2)
+        replay_content = None
+        if self.calls == 0:
+            replay_content = [
+                {"type": "thinking",
+                 "thinking": [{"type": "text", "text": "private reasoning"}],
+                 "signature": "sig-1"},
+                {"type": "text", "text": text},
+            ]
+        response = Response(text, 100, 20, 0, 2, replay_content=replay_content)
         if self.calls == 0:
             response.reasoning_content = "private reasoning"
         self.calls += 1
@@ -338,7 +346,14 @@ def test_repair_round_is_bounded_private_and_scored_separately(tmp_path, monkeyp
         "Your previous answer failed before it could be scored:\n\n"
         f"{repair['feedback']}\n\n"
         "Return the complete corrected answer under the same output contract.")
-    assert provider.messages[1] == first["messages"] + repair["messages_appended"]
+    wire_assistant = {"role": "assistant", "content": [
+        {"type": "thinking", "thinking": [{"type": "text", "text": "private reasoning"}],
+         "signature": "sig-1"},
+        {"type": "text", "text": "broken artifact"},
+    ]}
+    assert provider.messages[1] == first["messages"] + [
+        wire_assistant, repair["messages_appended"][1]]
+    assert repair["assistant_replay_redacted"] is True
     assert repair["feedback"].startswith("Invalid model artifact")
     assert len(repair["feedback"].encode()) <= 4096
     repair["feedback"].encode().decode("utf-8")
@@ -348,6 +363,7 @@ def test_repair_round_is_bounded_private_and_scored_separately(tmp_path, monkeyp
     assert "100" not in repair["feedback"]
     assert "private reasoning" not in json.dumps(repair["messages_appended"])
     assert "reasoning_content" not in json.dumps(repair["messages_appended"])
+    assert "private reasoning" not in json.dumps(first)
     assert len(json.loads(ledger.path.read_text())["charges"]) == 6
     assert summary["repairs_triggered"] == summary["repairs_succeeded"] == 1
     assert sum(summary["cost_by_tool"].values()) == pytest.approx(summary["estimated_cost_usd"])
@@ -482,7 +498,7 @@ def test_output_cap_is_reserved_for_both_calls(tmp_path, monkeypatch, cap, price
             task_item.id: {"tokens": 100, "latency_seconds": 10}},
         budget_ledger=ledger)
     attempt = json.loads((directory / "attempts.jsonl").read_text())
-    repair_messages = attempt["messages"] + attempt["repair"]["messages_appended"]
+    repair_messages = provider.messages[1]
     metadata = json.loads((directory / "metadata.json").read_text())
     assert metadata["output_cap"] == metadata["max_tokens"] == cap
     retries = provider.config.transport_retries

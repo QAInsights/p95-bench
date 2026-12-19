@@ -1,12 +1,13 @@
 """Direct provider APIs and explicit per-million-token pricing."""
 
+import copy
 import hashlib
 import json
 import os
 import time
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass, field, replace
+from dataclasses import InitVar, dataclass, field, replace
 from datetime import UTC, datetime
 from http.client import HTTPException
 from typing import Protocol
@@ -24,6 +25,15 @@ class Response:
     cached_tokens: int = 0
     latency_seconds: float = 0
     cache_write_tokens: int = field(default=0, kw_only=True)
+    replay_content: InitVar[object] = field(default=None, kw_only=True)
+
+    def __post_init__(self, replay_content):
+        if replay_content is not None:
+            self._conversation_content = replay_content
+
+    @property
+    def conversation_content(self):
+        return getattr(self, "_conversation_content", self.text)
 
 
 class Provider(Protocol):
@@ -344,6 +354,8 @@ def gemini_prices(run_date: datetime) -> dict[str, Price]:
 
 
 class OpenAICompatible:
+    preserve_stream_content = False
+
     def __init__(self, config: ProviderConfig):
         self.config = config
 
@@ -365,7 +377,7 @@ class OpenAICompatible:
             return self._stream_response(response)
 
     def _stream_response(self, response):
-        text, reasoning = [], []
+        text, reasoning, stream_content = [], [], []
         finish_reason = usage = None
         done = False
         for raw_line in response:
@@ -400,6 +412,8 @@ class OpenAICompatible:
             for choice in chunk.get("choices") or []:
                 delta = choice.get("delta") or {}
                 if delta.get("content") is not None:
+                    if self.preserve_stream_content:
+                        stream_content.append(delta["content"])
                     text.append(self._stream_text(delta["content"]))
                 reasoning_delta = delta.get("reasoning_content")
                 if reasoning_delta is None:
@@ -412,9 +426,12 @@ class OpenAICompatible:
             raise StreamInterrupted("Streamed response ended without usage")
         if not done:
             raise StreamInterrupted("Streamed response ended before [DONE]")
-        return {"choices": [{"message": {
+        result = {"choices": [{"message": {
             "content": "".join(text), "reasoning_content": "".join(reasoning)},
             "finish_reason": finish_reason}], "usage": usage}
+        if self.preserve_stream_content:
+            result["_stream_content"] = stream_content
+        return result
 
     def _request(self, path: str, body: dict | None = None) -> dict:
         key = os.environ.get(self.config.key_env)
@@ -485,6 +502,9 @@ class OpenAICompatible:
             body["temperature"] = self.config.temperature
         return body
 
+    def _conversation_content(self, choice, data, content):
+        return content
+
     def send(self, model: str, messages: list[dict[str, str]]) -> Response:
         body = self._request_body(model, messages)
         start = time.perf_counter()
@@ -496,17 +516,26 @@ class OpenAICompatible:
         cache_write = prompt_details.get("cache_write_tokens", 0) or 0
         choice = data["choices"][0]
         content = self._message_text(choice["message"].get("content"))
+        conversation_content = self._conversation_content(choice, data, content)
+        if conversation_content == content:
+            conversation_content = None
         if self.config.reasoning_mode.startswith("thinking"):
             reasoning = ((usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
                          or 0)
-            return DeepSeekResponse(
+            response = DeepSeekResponse(
                 content, usage["prompt_tokens"], usage["completion_tokens"], cached, elapsed,
-                reasoning, choice.get("finish_reason", ""), cache_write_tokens=cache_write)
-        return Response(content, usage["prompt_tokens"], usage["completion_tokens"], cached,
-                        elapsed, cache_write_tokens=cache_write)
+                reasoning, choice.get("finish_reason", ""), cache_write_tokens=cache_write,
+                replay_content=conversation_content)
+        else:
+            response = Response(content, usage["prompt_tokens"], usage["completion_tokens"], cached,
+                                elapsed, cache_write_tokens=cache_write,
+                                replay_content=conversation_content)
+        return response
 
 
 class Mistral(OpenAICompatible):
+    preserve_stream_content = True
+
     def _request_body(self, model, messages):
         body = super()._request_body(model, messages)
         prefix = json.dumps(messages[:2], ensure_ascii=False, sort_keys=True,
@@ -528,6 +557,56 @@ class Mistral(OpenAICompatible):
             if isinstance(chunk, dict) and chunk.get("type", "text") == "text"
             and isinstance(chunk.get("text"), str)
         )
+
+    @staticmethod
+    def _stream_conversation_content(events):
+        if not events:
+            return ""
+        if all(isinstance(event, str) for event in events):
+            return "".join(events)
+
+        thinking, text = [], []
+        signature = closed = None
+        for event in events:
+            if isinstance(event, str):
+                text.append(event)
+                continue
+            if not isinstance(event, list):
+                continue
+            for chunk in event:
+                if not isinstance(chunk, dict):
+                    continue
+                if chunk.get("type") == "thinking":
+                    for inner in chunk.get("thinking") or []:
+                        if (isinstance(inner, dict) and inner.get("type", "text") == "text"
+                                and isinstance(inner.get("text"), str)):
+                            thinking.append(inner["text"])
+                    if chunk.get("signature") is not None:
+                        signature = chunk["signature"]
+                    if chunk.get("closed") is not None:
+                        closed = chunk["closed"]
+                elif chunk.get("type", "text") == "text" and isinstance(chunk.get("text"), str):
+                    text.append(chunk["text"])
+
+        chunks = []
+        if thinking or signature is not None:
+            block = {"type": "thinking",
+                     "thinking": [{"type": "text", "text": "".join(thinking)}]}
+            if signature is not None:
+                block["signature"] = signature
+            if closed is not None:
+                block["closed"] = closed
+            chunks.append(block)
+        if text:
+            chunks.append({"type": "text", "text": "".join(text)})
+        return chunks
+
+    def _conversation_content(self, choice, data, content):
+        events = data.get("_stream_content")
+        if events is not None:
+            return self._stream_conversation_content(events)
+        raw = choice["message"].get("content")
+        return copy.deepcopy(raw) if isinstance(raw, list) else raw or ""
 
     def _stream_text(self, content):
         return self._content_text(content)

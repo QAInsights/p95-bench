@@ -41,6 +41,9 @@ def test_flash_streaming_payload_text_chunks_and_cost(monkeypatch):
             ]}}], 'usage': None},
             {'choices': [{'delta': {'content': [
                 {'type': 'thinking', 'thinking': [{'type': 'text', 'text': ' reasoning'}]},
+            ]}}], 'usage': None},
+            {'choices': [{'delta': {'content': [
+                {'type': 'thinking', 'thinking': [], 'signature': 'sig-1'},
                 {'type': 'text', 'text': '1'},
             ]}}], 'usage': None},
             {'choices': [{'delta': {'content': '0'}, 'finish_reason': 'stop'}], 'usage': None},
@@ -62,6 +65,11 @@ def test_flash_streaming_payload_text_chunks_and_cost(monkeypatch):
     assert response.cached_tokens == 64
     assert response.latency_seconds == .5
     assert response.finish_reason == 'stop'
+    assert response.conversation_content == [
+        {'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'private reasoning'}],
+         'signature': 'sig-1'},
+        {'type': 'text', 'text': '10'},
+    ]
     price = PROVIDERS['mistral'].prices[model]
     assert (price.input, price.cached, price.output) == (.21, .025, .60)
     assert price.cost(response) == pytest.approx((36 * .21 + 64 * .025 + 20 * .60) / 1_000_000)
@@ -81,15 +89,25 @@ def test_prompt_cache_key_is_stable_for_repair_and_unique_per_task():
     assert provider._request_body('mistral-5-flash', other_task)['prompt_cache_key'] != first_key
 
 
-def test_nonstream_chunked_message_extracts_only_answer_text():
+def test_nonstream_chunked_message_extracts_answer_and_preserves_conversation(monkeypatch):
+    monkeypatch.setenv('MISTRAL_API_KEY', 'test-key')
     provider = Mistral(PROVIDERS['mistral'])
     content = [
-        {'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'private reasoning'}]},
+        {'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'private reasoning'}],
+         'signature': 'sig-1'},
         {'type': 'text', 'text': '```xml\n'},
         {'type': 'text', 'text': '<jmeterTestPlan/>'},
     ]
+    monkeypatch.setattr(provider, '_request', lambda *args: {
+        'choices': [{'message': {'content': content}, 'finish_reason': 'stop'}],
+        'usage': {'prompt_tokens': 10, 'completion_tokens': 5},
+    })
 
-    assert provider._message_text(content) == '```xml\n<jmeterTestPlan/>'
+    response = provider.send('mistral-5-flash', [])
+
+    assert response.text == '```xml\n<jmeterTestPlan/>'
+    assert response.conversation_content == content
+    assert response.conversation_content is not content
 
 
 def test_stream_without_usage_retries_as_transport_error(monkeypatch):
@@ -111,6 +129,7 @@ def test_stream_without_usage_retries_as_transport_error(monkeypatch):
 
     assert len(calls) == 2
     assert response.text == '10'
+    assert response.conversation_content == '10'
     assert (response.input_tokens, response.output_tokens) == (10, 2)
 
 
