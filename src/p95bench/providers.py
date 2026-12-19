@@ -1,5 +1,6 @@
 """Direct provider APIs and explicit per-million-token pricing."""
 
+import hashlib
 import json
 import os
 import time
@@ -263,6 +264,16 @@ PROVIDERS = {
         pricing_source="https://api-docs.deepseek.com/quick_start/pricing/",
         reasoning_mode="thinking-high",
     ),
+    "mistral": ProviderConfig(
+        "https://api.mistral.ai/v1", "MISTRAL_API_KEY",
+        {"mistral-5-flash": Price(0.21, 0.025, 0.60)},
+        extra={"max_tokens": DEFAULT_OUTPUT_TOKENS, "reasoning_effort": "high",
+               "stream": True},
+        max_retries=3,
+        cost_note="USD · list-price estimate (includes reasoning tokens).",
+        pricing_source="https://docs.mistral.ai/inference/pricing",
+        reasoning_mode="thinking-high",
+    ),
     "anthropic": ProviderConfig(
         "https://api.anthropic.com/v1", "ANTHROPIC_API_KEY",
         {"claude-sonnet-5-5": AnthropicPrice(2, 2 * .05, 10, cache_write=2 * 1.25),
@@ -340,6 +351,12 @@ class OpenAICompatible:
         return {"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                 "User-Agent": "p95bench/0.1.0"}
 
+    def _stream_text(self, content):
+        return content if isinstance(content, str) else ""
+
+    def _message_text(self, content):
+        return content or ""
+
     def _request_once(self, request):
         body = json.loads(request.data) if request.data is not None else {}
         with urllib.request.urlopen(request, timeout=self.config.timeout_seconds) as response:
@@ -383,7 +400,7 @@ class OpenAICompatible:
             for choice in chunk.get("choices") or []:
                 delta = choice.get("delta") or {}
                 if delta.get("content") is not None:
-                    text.append(delta["content"])
+                    text.append(self._stream_text(delta["content"]))
                 reasoning_delta = delta.get("reasoning_content")
                 if reasoning_delta is None:
                     reasoning_delta = delta.get("reasoning")
@@ -462,10 +479,14 @@ class OpenAICompatible:
     def models(self) -> list[str]:
         return [item["id"] for item in self._request("/models")["data"]]
 
-    def send(self, model: str, messages: list[dict[str, str]]) -> Response:
+    def _request_body(self, model: str, messages: list[dict[str, str]]):
         body = {"model": model, "messages": messages, **self.config.request_extra(model)}
         if self.config.temperature is not None:
             body["temperature"] = self.config.temperature
+        return body
+
+    def send(self, model: str, messages: list[dict[str, str]]) -> Response:
+        body = self._request_body(model, messages)
         start = time.perf_counter()
         data = self._request("/chat/completions", body)
         elapsed = time.perf_counter() - start
@@ -474,16 +495,45 @@ class OpenAICompatible:
         cached = usage.get("prompt_cache_hit_tokens", prompt_details.get("cached_tokens", 0))
         cache_write = prompt_details.get("cache_write_tokens", 0) or 0
         choice = data["choices"][0]
+        content = self._message_text(choice["message"].get("content"))
         if self.config.reasoning_mode.startswith("thinking"):
             reasoning = ((usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
                          or 0)
             return DeepSeekResponse(
-                choice["message"].get("content") or "", usage["prompt_tokens"],
-                usage["completion_tokens"], cached, elapsed, reasoning,
-                choice.get("finish_reason", ""), cache_write_tokens=cache_write)
-        return Response(choice["message"]["content"] or "",
-                        usage["prompt_tokens"], usage["completion_tokens"], cached, elapsed,
-                        cache_write_tokens=cache_write)
+                content, usage["prompt_tokens"], usage["completion_tokens"], cached, elapsed,
+                reasoning, choice.get("finish_reason", ""), cache_write_tokens=cache_write)
+        return Response(content, usage["prompt_tokens"], usage["completion_tokens"], cached,
+                        elapsed, cache_write_tokens=cache_write)
+
+
+class Mistral(OpenAICompatible):
+    def _request_body(self, model, messages):
+        body = super()._request_body(model, messages)
+        prefix = json.dumps(messages[:2], ensure_ascii=False, sort_keys=True,
+                            separators=(",", ":"))
+        digest = hashlib.sha256(prefix.encode()).hexdigest()[:24]
+        body["prompt_cache_key"] = f"p95bench-{digest}"
+        return body
+
+    @staticmethod
+    def _content_text(content):
+        if content is None:
+            return ""
+        if isinstance(content, str):
+            return content
+        if not isinstance(content, list):
+            return ""
+        return "".join(
+            chunk.get("text", "") for chunk in content
+            if isinstance(chunk, dict) and chunk.get("type", "text") == "text"
+            and isinstance(chunk.get("text"), str)
+        )
+
+    def _stream_text(self, content):
+        return self._content_text(content)
+
+    def _message_text(self, content):
+        return self._content_text(content)
 
 
 class Muse(OpenAICompatible):
@@ -714,7 +764,8 @@ class Anthropic(OpenAICompatible):
 
 
 def get_provider(name: str) -> Provider:
-    adapter = {"anthropic": Anthropic, "gemini": Gemini, "meta": Muse}.get(name, OpenAICompatible)
+    adapter = {"anthropic": Anthropic, "gemini": Gemini, "meta": Muse,
+               "mistral": Mistral}.get(name, OpenAICompatible)
     config = PROVIDERS[name]
     if name == "qwen":
         config = replace(config, base_url=os.environ.get("QWEN_BASE_URL", config.base_url))
