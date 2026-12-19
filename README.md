@@ -261,9 +261,11 @@ is `https://api.mistral.ai/v1/chat/completions`. Only `mistral-5-flash` is
 registered in this change; Mistral 5 Nano can be added after the Flash run
 validates the adapter.
 
-Flash requests use temperature 0, `reasoning_effort: high`,
-`max_tokens: 128000`, and `stream: true`. Mistral documents a 256K maximum
-output, so the shared benchmark cap is lower than the model cap. Streaming
+Flash requests use `reasoning_effort: high`, `max_tokens: 128000`,
+and `stream: true`. Temperature is omitted because Mistral 5 makes reasoning
+effort control sampling and rejects incompatible temperature overrides. Mistral
+documents a 256K maximum output, so the shared benchmark cap is lower than the
+model cap. Streaming
 responses report usage in the final chunk without OpenAI-style `stream_options`,
 which the API reference does not list. A stable hashed `prompt_cache_key` is
 derived from the initial system/user pair, so first tries and their repairs share

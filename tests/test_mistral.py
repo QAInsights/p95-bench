@@ -18,6 +18,7 @@ def test_flash_streaming_payload_text_chunks_and_cost(monkeypatch):
     monkeypatch.setenv('MISTRAL_API_KEY', 'test-key')
     provider = get_provider('mistral')
     assert type(provider) is Mistral
+    assert provider.config.temperature is None
     model = 'mistral-5-flash'
     messages = [{'role': 'system', 'content': SYSTEM_PROMPT},
                 {'role': 'user', 'content': 'Return only 10'}]
@@ -32,7 +33,7 @@ def test_flash_streaming_payload_text_chunks_and_cost(monkeypatch):
         assert cache_key.startswith('p95bench-')
         assert len(cache_key) == len('p95bench-') + 24
         assert body == {
-            'model': model, 'messages': messages, 'temperature': 0,
+            'model': model, 'messages': messages,
             'max_tokens': 128000, 'reasoning_effort': 'high', 'stream': True,
         }
         return sse_response(

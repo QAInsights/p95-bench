@@ -277,6 +277,7 @@ PROVIDERS = {
     "mistral": ProviderConfig(
         "https://api.mistral.ai/v1", "MISTRAL_API_KEY",
         {"mistral-5-flash": Price(0.21, 0.025, 0.60)},
+        temperature=None,
         extra={"max_tokens": DEFAULT_OUTPUT_TOKENS, "reasoning_effort": "high",
                "stream": True},
         max_retries=3,
