@@ -132,8 +132,21 @@
       "runDate": "2026-11-25T04:12:59.238740+00:00",
       "outputCap": 64000
     },
-    "thinkingmachines/thinkingmachines/Inkling-2-Small": {
+    "mistral/mistral-5-flash": {
       "rank": 11,
+      "score": 55.75470322137338,
+      "categories": {
+        "repair": 77.63888888888889,
+        "migration": 23.4375,
+        "correlation": 50.520833333333336,
+        "workload": 32.5,
+        "analysis": 100
+      },
+      "runDate": "2026-12-19T23:44:26.105442+00:00",
+      "outputCap": 128000
+    },
+    "thinkingmachines/thinkingmachines/Inkling-2-Small": {
+      "rank": 12,
       "score": 49.01639208143699,
       "categories": {
         "repair": 87.56944444444444,
@@ -146,7 +159,7 @@
       "outputCap": 128000
     },
     "deepseek/deepseek-v4-pro": {
-      "rank": 12,
+      "rank": 13,
       "score": 48.24482914686975,
       "categories": {
         "repair": 82.23148148166666,
@@ -159,7 +172,7 @@
       "outputCap": 64000
     },
     "thinkingmachines/thinkingmachines/Inkling-2-Mini": {
-      "rank": 13,
+      "rank": 14,
       "score": 15.778785789240843,
       "categories": {
         "repair": 8.333333333333334,
