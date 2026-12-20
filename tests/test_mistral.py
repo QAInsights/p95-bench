@@ -76,6 +76,14 @@ def test_flash_streaming_payload_text_chunks_and_cost(monkeypatch):
     assert price.cost(response) == pytest.approx((36 * .21 + 64 * .025 + 20 * .60) / 1_000_000)
 
 
+def test_nano_price_uses_same_output_cap_and_reasoning_payload():
+    price = PROVIDERS['mistral'].prices['mistral-5-nano']
+    assert (price.input, price.cached, price.output) == (.105, .0125, .30)
+    assert PROVIDERS['mistral'].output_cap('mistral-5-nano') == 128000
+    assert PROVIDERS['mistral'].request_extra('mistral-5-nano') == {
+        'max_tokens': 128000, 'reasoning_effort': 'high', 'stream': True,
+    }
+
 
 def test_stream_replay_preserves_multiple_signed_thinking_blocks():
     events = [
