@@ -66,8 +66,22 @@
       "runDate": "2026-11-26T20:30:50.475465+00:00",
       "outputCap": 65536
     },
-    "openai/gpt-6-luna": {
+    "deepseek/deepseek-flash": {
       "rank": 6,
+      "score": 71.84712990321202,
+      "categories": {
+        "repair": 92.70833333333333,
+        "migration": 44.6875,
+        "correlation": 55.208333333333336,
+        "workload": 75.83333333333333,
+        "analysis": 98.75
+      },
+      "runDate": "2026-12-18T02:58:22.880076+00:00",
+      "outputCap": 128000,
+      "version": "DeepSeek-V4.1-Flash-1214"
+    },
+    "openai/gpt-6-luna": {
+      "rank": 7,
       "score": 68.82272260190327,
       "categories": {
         "repair": 84.09722222222223,
@@ -78,19 +92,6 @@
       },
       "runDate": "2026-11-25T02:11:25.191879+00:00",
       "outputCap": 128000
-    },
-    "deepseek/deepseek-flash": {
-      "rank": 7,
-      "score": 64.44586406147408,
-      "categories": {
-        "repair": 80.69444444444444,
-        "migration": 51.649305555625006,
-        "correlation": 47.291666666666664,
-        "workload": 56.666666666666664,
-        "analysis": 100
-      },
-      "runDate": "2026-11-22T23:22:43.599785+00:00",
-      "outputCap": 64000
     },
     "subq/subq-savant-1.4": {
       "rank": 8,

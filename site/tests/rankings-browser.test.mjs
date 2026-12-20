@@ -69,6 +69,19 @@ after(async () => {
 
 const canvasImage = page => page.locator('#tail canvas').evaluate(canvas => canvas.toDataURL());
 
+async function stableCanvasImage(page) {
+  let previous = await canvasImage(page);
+  let stableReads = 0;
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await page.waitForTimeout(40);
+    const current = await canvasImage(page);
+    stableReads = current === previous ? stableReads + 1 : 0;
+    if (stableReads === 2) return current;
+    previous = current;
+  }
+  throw new Error('Canvas did not stabilize');
+}
+
 async function waitForCanvasChange(page, previous) {
   await page.waitForFunction(
     beforeImage => document.querySelector('#tail canvas').toDataURL() !== beforeImage,
@@ -202,7 +215,7 @@ test('reduced motion preserves the requested playback offset', async t => {
   await disableAnimationFrames(control);
   await control.goto(`${baseUrl}?t=500`);
   await control.evaluate(() => document.fonts.ready.then(() => undefined));
-  const expected = await canvasImage(control);
+  const expected = await stableCanvasImage(control);
   await control.close();
 
   const page = await browser.newPage();
@@ -210,11 +223,10 @@ test('reduced motion preserves the requested playback offset', async t => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${baseUrl}?t=500`);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
-  assert.notEqual(await canvasImage(page), expected);
+  assert.notEqual(await stableCanvasImage(page), expected);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.waitForTimeout(20);
-  assert.equal(await canvasImage(page), expected);
+  assert.equal(await stableCanvasImage(page), expected);
   await page.close();
 });
 
