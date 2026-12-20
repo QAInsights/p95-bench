@@ -42,8 +42,8 @@ test('Core publishes complete public Sonnet, DeepSeek, Qwen and OpenAI runs with
   assert.match(data.publication_note, /45066297860/);
   assert.match(data.publication_note, /final answer after the one allowed repair/);
   assert.doesNotMatch(JSON.stringify(data), /5a5d088256624100/);
-  assert.deepEqual((await readdir(runs)).sort(), ['Qwen-Ambassador-Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'inkling-2-mini', 'inkling-2-small', 'muse-ember-1.1', 'subq-savant-1.4']);
-  assert.deepEqual(data.models.map(model => model.model).sort(), ['Qwen-Ambassador/Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'muse-ember-1.1', 'subq-savant-1.4', 'thinkingmachines/Inkling-2-Mini', 'thinkingmachines/Inkling-2-Small']);
+  assert.deepEqual((await readdir(runs)).sort(), ['Qwen-Ambassador-Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'inkling-2-mini', 'inkling-2-small', 'mistral-5-flash', 'muse-ember-1.1', 'subq-savant-1.4']);
+  assert.deepEqual(data.models.map(model => model.model).sort(), ['Qwen-Ambassador/Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'mistral-5-flash', 'muse-ember-1.1', 'subq-savant-1.4', 'thinkingmachines/Inkling-2-Mini', 'thinkingmachines/Inkling-2-Small']);
   const model = data.models.find(model => model.provider === 'anthropic');
   assert.equal(model.provider, 'anthropic');
   assert.equal(model.output_cap, 64000);
@@ -141,6 +141,53 @@ test('Core deepseek-flash (DeepSeek-V4.1-Flash-1214) publishes complete streamed
   near(displayed.toolCosts.k6, 1.3507107);
   near(displayed.toolCosts.locust, 1.393026516);
   near(displayed.toolCosts.gatling, 1.66106052);
+});
+
+test('Mistral 5 Flash Core publishes complete retry-merged provenance and cost accounting', async () => {
+  const model = data.models.find(model => model.model === 'mistral-5-flash');
+  assert.equal(model.provider, 'mistral');
+  assert.equal(model.pack_digest, data.pack_digest);
+  assert.equal(model.output_cap, 128000);
+  assert.equal(model.reasoning_mode, 'thinking-high');
+  assert.equal(model.budget_file_sha256, budgetHash);
+  assert.equal(model.harness_commit, '7bb7f10ba566602c13497eb32c67cd9d7580a2bc');
+  assert.match(data.publication_note, /50555199494/);
+  assert.match(data.publication_note, /50576006572/);
+  assert.match(model.cost_note, /35 recorded repair responses/);
+  assert.match(model.cost_note, /Model is not available/);
+  assert.equal(model.derived_from.length, 6);
+  assert.ok(model.derived_from.every(source => source.harness_commit === model.harness_commit
+    && source.spend_cap_usd === null));
+  assert.ok(model.derived_from.some(source => source.run === '20261220T033238Z-5efae3fd'));
+  assert.ok(model.derived_from.some(source => source.run === '20261220T033238Z-4b1a4c4e'));
+  assert.deepEqual(model.coverage, { run: 104, total: 104, partial: false, label: '104/104 tasks run' });
+  const rawAttempts = await readFile(new URL('mistral-5-flash/attempts.jsonl', runs), 'utf8');
+  assert.doesNotMatch(rawAttempts, /sk-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{20,}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|MISTRAL_API_KEY|reasoning_content|"type":\s*"thinking"/);
+  const attempts = rawAttempts.trim().split('\n').map(JSON.parse);
+  const { tasks } = await loadTaskData({ packId: 'p95-core' });
+  assert.equal(model.per_task_results.length, 104);
+  assert.deepEqual(new Set(model.per_task_results.map(task => task.task_id)), new Set(tasks.map(task => task.id)));
+  assert.ok(attempts.every(attempt => attempt.price_per_million.input === .21
+    && attempt.price_per_million.cached === .025 && attempt.price_per_million.output === .6));
+  assert.ok(attempts.every(attempt => attempt.response.finish_reason !== 'length'
+    && (attempt.repair?.response?.finish_reason ?? '') !== 'length'));
+  near(model.overall_score, 49.4527424706122);
+  near(model.after_repair.overall_score, 55.75470322137338);
+  near(model.cost, 2.65431107);
+  near(model.cost_attempts.reduce((sum, attempt) => sum + attempt.cost_usd, 0), model.cost);
+  assert.equal(model.cost_attempts.filter(attempt => attempt.status === 'repair').length, 35);
+  assert.equal(model.per_task_results.find(task => task.task_id === 'mx-r04-status-recovery-locust').passed, true);
+  assert.equal(model.per_task_results.find(task => task.task_id === 'mx-w01-steady-starts-jmeter').passed, false);
+  const displayed = boardModels(data).find(model => model.key === 'mistral/mistral-5-flash');
+  assert.equal(displayed.score.toFixed(1), '55.8');
+  assert.equal(displayed.score, model.after_repair.overall_score);
+  assert.equal(displayed.weightType, 'open-weight');
+  assert.deepEqual(displayed.categories, model.after_repair.category_scores);
+  near(Object.values(displayed.toolCosts).reduce((sum, cost) => sum + cost, 0), model.cost);
+  near(displayed.toolCosts.jmeter, .89385581);
+  near(displayed.toolCosts.k6, .44508482);
+  near(displayed.toolCosts.locust, .56364624);
+  near(displayed.toolCosts.gatling, .7517242);
 });
 
 test('Qwen Core keeps public list pricing, complete coverage and after-repair scoring', async () => {
