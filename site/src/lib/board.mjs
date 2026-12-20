@@ -23,6 +23,7 @@ export const MODEL_WEIGHT_TYPES = Object.freeze({
   'deepseek/deepseek-flash': 'open-weight',
   'deepseek/deepseek-v4-pro': 'open-weight',
   'mistral/mistral-5-flash': 'open-weight',
+  'mistral/mistral-5-nano': 'open-weight',
 });
 
 export const modelWeightType = key => MODEL_WEIGHT_TYPES[key] ?? null;

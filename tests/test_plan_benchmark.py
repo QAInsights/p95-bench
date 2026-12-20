@@ -46,11 +46,17 @@ def test_plan_benchmark_uses_meta_api_key_for_muse_models():
 
 
 def test_plan_benchmark_uses_mistral_api_key_for_mistral_models():
-    models, shards = plan_benchmark.build_plan({"MODELS": "mistral mistral-5-flash"})
+    models, shards = plan_benchmark.build_plan({
+        "MODELS": "mistral mistral-5-flash, mistral mistral-5-nano",
+    })
 
-    assert models == [{"provider": "mistral", "model": "mistral-5-flash",
-                       "slug": "mistral-5-flash", "key_env": "MISTRAL_API_KEY"}]
-    assert [shard["key_env"] for shard in shards] == ["MISTRAL_API_KEY"] * 4
+    assert models == [
+        {"provider": "mistral", "model": "mistral-5-flash",
+         "slug": "mistral-5-flash", "key_env": "MISTRAL_API_KEY"},
+        {"provider": "mistral", "model": "mistral-5-nano",
+         "slug": "mistral-5-nano", "key_env": "MISTRAL_API_KEY"},
+    ]
+    assert [shard["key_env"] for shard in shards] == ["MISTRAL_API_KEY"] * 8
 
 
 @pytest.mark.parametrize(
