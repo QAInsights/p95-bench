@@ -21,6 +21,7 @@ test('model display names and artifact slugs preserve exact API IDs separately',
     ['gemini-4-neon', 'Gemini 4 Neon', 'gemini-4-neon'],
     ['muse-ember-1.1', 'Muse Ember 1.1', 'muse-ember-1-1'],
     ['subq-savant-1.4', 'SubQ Savant 1.4', 'subq-savant-1-4'],
+    ['subq-savant-1.5', 'SubQ Savant 1.5', 'subq-savant-1-5'],
   ]) {
     assert.equal(name(model), display);
     assert.equal(modelSlug(model), slug);

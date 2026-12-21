@@ -179,8 +179,8 @@ truncation checks and run metadata. Only documented lower output maxima belong i
 `model_output_limits`; Gemini is capped at its documented 65,536-token synchronous
 maximum. Unknown maxima retain the requested shared default, not a claim of API support.
 
-Output-limit documentation audit (2026-11-25, updated 2026-12-20 for Mistral 5
-Nano and Flash; requested caps are **128,000** except Gemini at **65,536**):
+Output-limit documentation audit (2026-11-25, updated 2026-12-21 for SubQ
+Savant 1.5; requested caps are **128,000** except Gemini at **65,536**):
 
 | Provider/models | Documented maximum output | Source |
 | --- | --- | --- |
@@ -197,7 +197,7 @@ Nano and Flash; requested caps are **128,000** except Gemini at **65,536**):
 | Muse Ember 1.1 / 1.0 | 524,288 each | [Model](https://dev.meta.ai/docs/muse-ember) |
 | Muse Wonder 1.0 / Spark 1.2 | Unknown; model pages specify context, not maximum output | [Wonder](https://dev.meta.ai/docs/muse-wonder), [Spark](https://dev.meta.ai/docs/muse-spark) |
 | Inkling / Inkling-Small / Inkling-2-Small / Inkling-2-Mini | Unknown; context is not a separate output maximum; the API accepted a 128,000-token request in a live smoke | [Models](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/), [Chat API](https://tinker-docs.thinkingmachines.ai/inference/openai/chat-completions/) |
-| SubQ Savant 1.4 | No separate output maximum; input plus output share a 4M-token context | [Token limits](https://docs.subq.ai/endpoints/chat-completions-api/#token-limits) |
+| SubQ Savant 1.4 / 1.5 | No separate output maximum; input plus output share a 4M-token context | [Token limits](https://docs.subq.ai/endpoints/chat-completions-api/#token-limits) |
 
 Qwen limits above are the vendor's model specifications; ModelScope's hosted
 alias limits have not been independently verified. Tinker lists 64K contexts for
@@ -347,10 +347,10 @@ above under `results/published/`. Site artifact links use those same slugs.
 
 SubQ uses the OpenAI-compatible Chat Completions endpoint at
 `https://api.subq.ai/v1`. Set `SUBQ_API_KEY` and select `--provider subq` with
-`subq-savant-1.4`. Savant always reasons before answering and fixes temperature
-at 1, so the harness omits temperature and sends `reasoning_effort: high`.
-Requests use `max_tokens: 128000`; SubQ documents `max_tokens`, not
-`max_completion_tokens`.
+`subq-savant-1.5` or `subq-savant-1.4`. Savant always reasons before answering
+and fixes temperature at 1, so the harness omits temperature and sends
+`reasoning_effort: high`. Requests use `max_tokens: 128000`; SubQ documents
+`max_tokens`, not `max_completion_tokens`.
 Reasoning tokens count inside output usage and the output cap. If reasoning
 exhausts the cap, null answer content is graded as empty text; reasoning is not
 substituted for the answer. Responses stream with
@@ -360,9 +360,11 @@ provider usage is treated as a transport error and retried. SubQ transport
 errors use five retries after the initial request (six attempts total) because
 long streamed generations can be interrupted intermittently before completion.
 
-Verified [SubQ prices](https://docs.subq.ai/using-the-api/models/#subq-savant-14)
-are $0.10 input, $0.01 cached input, and $0.50 output per million tokens, with
-reasoning billed as output. Default Savant limits are 250 requests per minute
+Verified [SubQ list prices](https://subq.ai/pricing) are $0.10 input,
+$0.01 cached input, and $0.50 output per million tokens for either Savant
+version, with reasoning billed as output. Benchmark estimates use standard list
+rates rather than temporary discounts for cross-model comparability. Default
+Savant limits are 250 requests per minute
 and 10 concurrent requests per organization, so the normal four tool shards fit
 within the documented concurrency limit.
 
@@ -563,12 +565,9 @@ time without changing their prompts, temperature or 8192-token output cap.
 Leaderboard and replay labels mark partial runs with their distinct-task coverage.
 Repeated attempts do not fill missing tasks, and not-run tasks are not failures.
 
-Model families and release order live in `site/src/data/model-registry.json`.
-The site defaults to the newest benchmarked release per family; enable
-"Show earlier versions" (`?versions=all`) to include every published result at
-its full rank. Add increasing `release_order` values within a `family` and set
-`discontinued: true` only when the provider no longer offers a model. Unknown
-model IDs get their own latest family automatically.
+Model display names live in `site/src/lib/scores.mjs`, and open-weight or
+proprietary classifications live in `site/src/lib/board.mjs`. Add new
+benchmarked models there before publication.
 
 ## Google Gemini
 
