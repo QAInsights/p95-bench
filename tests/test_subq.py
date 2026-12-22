@@ -62,6 +62,16 @@ def test_savant_transport_and_cost(monkeypatch):
     assert price.cost(response) == pytest.approx((60 * .10 + 40 * .01 + 20 * .50) / 1_000_000)
 
 
+def test_savant_1_5_price_uses_same_output_cap_and_reasoning_payload():
+    price = PROVIDERS['subq'].prices['subq-savant-1.5']
+    assert (price.input, price.cached, price.output) == (.10, .01, .50)
+    assert PROVIDERS['subq'].output_cap('subq-savant-1.5') == 128000
+    assert PROVIDERS['subq'].request_extra('subq-savant-1.5') == {
+        'max_tokens': 128000, 'reasoning_effort': 'high', 'stream': True,
+        'stream_options': {'include_usage': True},
+    }
+
+
 def test_savant_length_with_reasoning_only_is_thinking_exhausted(monkeypatch):
     monkeypatch.setenv('SUBQ_API_KEY', 'test-key')
 

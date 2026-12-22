@@ -148,7 +148,7 @@ test('rankings sorting and filtering work in a browser', async t => {
   assert.match((await visibleModels())[0], /^Inkling 2 Mini/);
   await page.click('#rankings-table thead th:nth-child(5) button');
   assert.equal(await page.getAttribute('#rankings-table thead th:nth-child(5)', 'aria-sort'), 'descending');
-  assert.match((await visibleModels())[0], /^Claude Sonnet 5\.5/);
+  assert.match((await visibleModels())[0], /^SubQ Savant 1\.5/);
 
   await page.fill('#model-filter', 'neon');
   assert.deepEqual(await visibleModels(), ['Gemini 4 Neon Google']);

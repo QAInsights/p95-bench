@@ -316,7 +316,8 @@ PROVIDERS = {
     ),
     "subq": ProviderConfig(
         "https://api.subq.ai/v1", "SUBQ_API_KEY",
-        {"subq-savant-1.4": Price(.10, .01, .50)},
+        {"subq-savant-1.4": Price(.10, .01, .50),
+         "subq-savant-1.5": Price(.10, .01, .50)},
         temperature=None,
         extra={"max_tokens": DEFAULT_OUTPUT_TOKENS, "reasoning_effort": "high",
                "stream": True, "stream_options": {"include_usage": True}},
@@ -324,7 +325,7 @@ PROVIDERS = {
         max_retries=5,
         transport_retries=5,
         cost_note="USD · list-price estimate (includes reasoning tokens).",
-        pricing_source="https://docs.subq.ai/using-the-api/models/#subq-savant-14",
+        pricing_source="https://subq.ai/pricing",
         reasoning_mode="thinking-high",
     ),
     "openai": ProviderConfig(

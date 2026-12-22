@@ -42,8 +42,8 @@ test('Core publishes complete public Sonnet, DeepSeek, Qwen and OpenAI runs with
   assert.match(data.publication_note, /45066297860/);
   assert.match(data.publication_note, /final answer after the one allowed repair/);
   assert.doesNotMatch(JSON.stringify(data), /5a5d088256624100/);
-  assert.deepEqual((await readdir(runs)).sort(), ['Qwen-Ambassador-Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'inkling-2-mini', 'inkling-2-small', 'mistral-5-flash', 'mistral-5-nano', 'muse-ember-1.1', 'subq-savant-1.4']);
-  assert.deepEqual(data.models.map(model => model.model).sort(), ['Qwen-Ambassador/Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'mistral-5-flash', 'mistral-5-nano', 'muse-ember-1.1', 'subq-savant-1.4', 'thinkingmachines/Inkling-2-Mini', 'thinkingmachines/Inkling-2-Small']);
+  assert.deepEqual((await readdir(runs)).sort(), ['Qwen-Ambassador-Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'inkling-2-mini', 'inkling-2-small', 'mistral-5-flash', 'mistral-5-nano', 'muse-ember-1.1', 'subq-savant-1.4', 'subq-savant-1.5']);
+  assert.deepEqual(data.models.map(model => model.model).sort(), ['Qwen-Ambassador/Qwen4-Max', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'deepseek-v4-pro', 'gemini-4-neon', 'gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol', 'mistral-5-flash', 'mistral-5-nano', 'muse-ember-1.1', 'subq-savant-1.4', 'subq-savant-1.5', 'thinkingmachines/Inkling-2-Mini', 'thinkingmachines/Inkling-2-Small']);
   const model = data.models.find(model => model.provider === 'anthropic');
   assert.equal(model.provider, 'anthropic');
   assert.equal(model.output_cap, 64000);
@@ -623,6 +623,64 @@ test('SubQ Savant 1.4 Core publishes complete streamed provenance, repair scorin
   near(displayed.toolCosts.k6, .21506688000000002);
   near(displayed.toolCosts.locust, .29183388000000005);
   near(displayed.toolCosts.gatling, .33124466);
+});
+
+
+test('SubQ Savant 1.5 Core publishes complete split-run provenance, capped response and cost accounting', async () => {
+  const model = data.models.find(model => model.model === 'subq-savant-1.5');
+  assert.equal(model.provider, 'subq');
+  assert.equal(model.pack_digest, data.pack_digest);
+  assert.equal(model.budget_file_sha256, budgetHash);
+  assert.equal(model.output_cap, 128000);
+  assert.equal(model.reasoning_mode, 'thinking-high');
+  assert.equal(model.harness_commit, '5e25502dafa10d617f563e6a56fadda2540ff932');
+  assert.equal(model.derived_from.length, 4);
+  assert.ok(model.derived_from.every(source => source.harness_commit === model.harness_commit && source.spend_cap_usd == null));
+  assert.ok(model.derived_from.some(source => source.run === '20261221T230438Z-ae4d69ef'));
+  assert.match(data.publication_note, /50906372178/);
+  assert.match(data.publication_note, /50920752345/);
+  assert.match(data.publication_note, /32 for SubQ Savant 1\.5/);
+  assert.match(model.cost_note, /32 repair responses/);
+  assert.match(model.cost_note, /Docker Hub rate-limited/);
+  assert.match(model.cost_note, /standard list prices/);
+  assert.deepEqual(model.coverage, { run: 104, total: 104, partial: false, label: '104/104 tasks run' });
+  const rawAttempts = await readFile(new URL('subq-savant-1.5/attempts.jsonl', runs), 'utf8');
+  assert.doesNotMatch(rawAttempts, /sk-[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{20,}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|SUBQ_API_KEY|reasoning_content/);
+  const rows = rawAttempts.trim().split('\n').map(JSON.parse);
+  const initial = rows.map(attempt => attempt.response);
+  const triggered = rows.filter(attempt => attempt.repair?.triggered);
+  const repairs = triggered.map(attempt => attempt.repair.response).filter(Boolean);
+  assert.equal(initial.length, 104);
+  assert.equal(triggered.length, 32);
+  assert.equal(repairs.length, 32);
+  assert.equal(initial.filter(response => response.finish_reason === 'stop').length, 103);
+  assert.equal(initial.filter(response => response.finish_reason === 'length').length, 1);
+  assert.equal(repairs.filter(response => response.finish_reason === 'stop').length, 32);
+  assert.equal(rows.find(attempt => attempt.response.finish_reason === 'length').task_id, 'mx-m05-pacing-semantics-gatling');
+  assert.equal(initial.filter(response => !response.text.trim()).length, 1);
+  assert.ok(rows.every(attempt => attempt.price_per_million.input === .1
+    && attempt.price_per_million.cached === .01 && attempt.price_per_million.output === .5));
+  const { tasks } = await loadTaskData({ packId: 'p95-core' });
+  assert.equal(model.per_task_results.length, 104);
+  assert.deepEqual(new Set(model.per_task_results.map(task => task.task_id)), new Set(tasks.map(task => task.id)));
+  near(model.overall_score, 60.16213970552293);
+  near(model.after_repair.overall_score, 71.84213418727856);
+  near(model.cost, 2.4836766);
+  near(model.latency, 34128.57406781202);
+  near(model.cost_attempts.reduce((sum, attempt) => sum + attempt.cost_usd, 0), model.cost);
+  assert.equal(model.cost_attempts.filter(attempt => attempt.status === 'repair').length, 32);
+  assert.equal(model.cost_attempts.filter(attempt => attempt.output_tokens === 128000).length, 1);
+  assert.equal(model.tokens.cache_read, 106880);
+  assert.equal(model.tokens.cache_write, 0);
+  const displayed = boardModels(data).find(model => model.key === 'subq/subq-savant-1.5');
+  assert.equal(displayed.score.toFixed(1), '71.8');
+  assert.equal(displayed.weightType, 'proprietary');
+  assert.deepEqual(displayed.categories, model.after_repair.category_scores);
+  near(Object.values(displayed.toolCosts).reduce((sum, cost) => sum + cost, 0), model.cost);
+  near(displayed.toolCosts.jmeter, .9509554200000001);
+  near(displayed.toolCosts.k6, .34083316);
+  near(displayed.toolCosts.locust, .5547536599999999);
+  near(displayed.toolCosts.gatling, .6371343599999999);
 });
 
 

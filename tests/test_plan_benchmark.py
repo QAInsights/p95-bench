@@ -59,6 +59,15 @@ def test_plan_benchmark_uses_mistral_api_key_for_mistral_models():
     assert [shard["key_env"] for shard in shards] == ["MISTRAL_API_KEY"] * 8
 
 
+def test_plan_benchmark_accepts_subq_savant_1_5():
+    models, shards = plan_benchmark.build_plan({"MODELS": "subq subq-savant-1.5"})
+
+    assert models == [{"provider": "subq", "model": "subq-savant-1.5",
+                       "slug": "subq-savant-1.5", "key_env": "SUBQ_API_KEY"}]
+    assert [shard["tool"] for shard in shards] == ["jmeter", "k6", "locust", "gatling"]
+    assert [shard["key_env"] for shard in shards] == ["SUBQ_API_KEY"] * 4
+
+
 @pytest.mark.parametrize(
     "models,cap,error",
     [
