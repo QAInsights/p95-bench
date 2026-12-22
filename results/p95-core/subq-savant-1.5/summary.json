@@ -1,0 +1,46 @@
+{
+  "pack_id": "p95-core",
+  "pack_digest": "f07f902e5bf1542afa91818eb962abbdb4873c8999983f17ff7a983a685fc9de",
+  "overall_score": 60.16213970552293,
+  "quality_score": 61.602777777777774,
+  "efficiency_score": 32.79001633268088,
+  "category_scores": {
+    "repair": 78.81944444444444,
+    "migration": 43.75,
+    "correlation": 28.125,
+    "workload": 70.27083333333333,
+    "analysis": 95.0
+  },
+  "attempts": 104,
+  "expected_attempts": 104,
+  "repeats": 1,
+  "complete": true,
+  "passed": 54,
+  "after_repair": {
+    "overall_score": 71.84213418727856,
+    "quality_score": 73.80329861111112,
+    "efficiency_score": 34.5800101344598,
+    "category_scores": {
+      "repair": 89.23611111111111,
+      "migration": 57.03125,
+      "correlation": 45.208333333333336,
+      "workload": 86.9375,
+      "analysis": 95.0
+    }
+  },
+  "repairs_triggered": 32,
+  "repairs_succeeded": 7,
+  "estimated_cost_usd": 2.4836766,
+  "input_tokens": 786488,
+  "output_tokens": 4829294,
+  "latency_seconds": 34128.574067812,
+  "cached_tokens": 106880,
+  "cache_write_tokens": 0,
+  "not_run": 0,
+  "cost_by_tool": {
+    "gatling": 0.6371343599999999,
+    "jmeter": 0.9509554200000001,
+    "k6": 0.3408331600000001,
+    "locust": 0.5547536599999999
+  }
+}

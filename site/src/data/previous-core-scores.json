@@ -171,8 +171,21 @@
       "runDate": "2026-11-22T23:22:47.525204+00:00",
       "outputCap": 64000
     },
-    "thinkingmachines/thinkingmachines/Inkling-2-Mini": {
+    "mistral/mistral-5-nano": {
       "rank": 14,
+      "score": 42.27375995143091,
+      "categories": {
+        "repair": 69.375,
+        "migration": 30.312499999999996,
+        "correlation": 25.208333333333332,
+        "workload": 0.8333333333333334,
+        "analysis": 100
+      },
+      "runDate": "2026-12-20T04:54:08.045598+00:00",
+      "outputCap": 128000
+    },
+    "thinkingmachines/thinkingmachines/Inkling-2-Mini": {
+      "rank": 15,
       "score": 15.778785789240843,
       "categories": {
         "repair": 8.333333333333334,
