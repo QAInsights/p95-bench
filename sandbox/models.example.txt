@@ -12,6 +12,7 @@
 # gemini gemini-3.8-flash
 # deepseek deepseek-flash
 # deepseek deepseek-v4-pro
+# kimi kimi-k3.2-flash
 # mistral mistral-5-flash
 # mistral mistral-5-nano
 # meta muse-wonder-1.0
