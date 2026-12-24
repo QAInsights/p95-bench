@@ -92,7 +92,8 @@ Dispatch the `Benchmark` workflow with one `provider model` entry per line or
 comma-separated in **models**, for example `deepseek deepseek-flash`. Add the
 matching repository secret for every selected provider: `DEEPSEEK_API_KEY`,
 `MODELSCOPE_API_KEY`, `META_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`,
-`TINKER_API_KEY`, `SUBQ_API_KEY`, `MISTRAL_API_KEY`, or `OPENAI_API_KEY`. Only
+`TINKER_API_KEY`, `SUBQ_API_KEY`, `MISTRAL_API_KEY`, `MOONSHOT_API_KEY`, or
+`OPENAI_API_KEY`. Only
 secrets for selected providers are needed.
 
 Leave **cap_usd_per_model** blank for unlimited spend, or set it for an optional
@@ -179,8 +180,8 @@ truncation checks and run metadata. Only documented lower output maxima belong i
 `model_output_limits`; Gemini is capped at its documented 65,536-token synchronous
 maximum. Unknown maxima retain the requested shared default, not a claim of API support.
 
-Output-limit documentation audit (2026-11-25, updated 2026-12-21 for SubQ
-Savant 1.5; requested caps are **128,000** except Gemini at **65,536**):
+Output-limit documentation audit (2026-11-25, updated 2026-12-24 for Kimi
+K3.2 Flash; requested caps are **128,000** except Gemini at **65,536**):
 
 | Provider/models | Documented maximum output | Source |
 | --- | --- | --- |
@@ -189,6 +190,7 @@ Savant 1.5; requested caps are **128,000** except Gemini at **65,536**):
 | Gemini 4 Carbon / Argon / Hydrogen / Neon | 65,536 synchronous each | [Carbon](https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon), [Argon](https://ai.google.dev/gemini-api/docs/models/gemini-4-argon), [Hydrogen](https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen), [Neon](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) |
 | Gemini 3.8 Flash | 65,536 | [Flash](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash) |
 | DeepSeek Flash (V4.1-Flash-1214) / V4 Pro | 384K each | [Models](https://api-docs.deepseek.com/quick_start/pricing/) |
+| Kimi K3.2 Flash | 1,048,576 | [Model guide](https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart) |
 | Mistral 5 Nano / Flash | 256K each | [Release notes](https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/) |
 | Qwen4-Max | 262,144 thinking + answer; 131,072 non-thinking | [Model](https://www.alibabacloud.com/help/en/model-studio/qwen4-max) |
 | Qwen3.8-Max / Qwen3.7-Max | 131,072 each | [3.8](https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max), [3.7](https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max) |
@@ -206,7 +208,7 @@ may not fit alongside a long prompt. No output limit was inferred from those
 context lengths, but Tinker accepted `max_tokens: 128000` for all four registered
 Inkling models in live smoke requests. Verify unknown/host-specific limits before paid runs.
 
-Requests allow 600 seconds of socket inactivity. Anthropic, DeepSeek, Meta, Mistral,
+Requests allow 600 seconds of socket inactivity. Anthropic, DeepSeek, Kimi, Meta, Mistral,
 Qwen, SubQ and Tinker stream long generations, avoiding the non-streaming timeout path;
 this is not a 600-second total generation deadline. Anthropic's native SSE
 accumulator requires final usage and `message_stop`, excludes thinking text,
@@ -253,6 +255,29 @@ published cost, while the spend ledger keeps its full reserved estimate.
 Exhausted requests are recorded in `not-run.jsonl`, not graded as failures.
 Authentication and other non-retryable errors abort the run. Published coverage
 counts only actual responses; an empty response is still a real, graded attempt.
+
+### Kimi
+
+Use `--provider kimi --model kimi-k3.2-flash` with `MOONSHOT_API_KEY`. The
+OpenAI-compatible endpoint is `https://api.moonshot.ai/v1`. Kimi documents
+`kimi-k3.2-flash` as access-gated while platform availability rolls out, so verify
+the key can call the model before dispatching a paid run.
+
+K3.2 Flash always thinks. Benchmark requests use top-level `reasoning_effort: high`,
+`max_completion_tokens: 128000`, streamed responses, and
+`stream_options.include_usage: true`. Temperature and other sampling fields are
+omitted because the model fixes them. Kimi supports a 1M-token output cap, so the
+shared benchmark cap is intentionally lower than the model maximum. Kimi requires
+the complete assistant message in multi-turn conversations. Repair calls therefore
+replay the assistant message with `reasoning_content`; raw benchmark artifacts keep
+only the visible answer and mark assistant replay as redacted.
+
+[Kimi list prices](https://platform.kimi.ai/docs/pricing/chat) per million tokens
+are $0.30 input, $0.006 cached input, $1.20 output, and $0.30 for default
+five-minute cache writes. One-hour cache writes cost $0.60 but are not requested.
+Input usage is mutually exclusive across uncached input, cache reads, and cache
+writes. Since five-minute writes are priced at the uncached input rate, a cache
+miss costs the same as uncached input and cache hits reduce reported cost.
 
 ### Mistral
 

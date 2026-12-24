@@ -59,6 +59,15 @@ def test_plan_benchmark_uses_mistral_api_key_for_mistral_models():
     assert [shard["key_env"] for shard in shards] == ["MISTRAL_API_KEY"] * 8
 
 
+def test_plan_benchmark_accepts_kimi_k3_2_flash():
+    models, shards = plan_benchmark.build_plan({"MODELS": "kimi kimi-k3.2-flash"})
+
+    assert models == [{"provider": "kimi", "model": "kimi-k3.2-flash",
+                       "slug": "kimi-k3.2-flash", "key_env": "MOONSHOT_API_KEY"}]
+    assert [shard["tool"] for shard in shards] == ["jmeter", "k6", "locust", "gatling"]
+    assert [shard["key_env"] for shard in shards] == ["MOONSHOT_API_KEY"] * 4
+
+
 def test_plan_benchmark_accepts_subq_savant_1_5():
     models, shards = plan_benchmark.build_plan({"MODELS": "subq subq-savant-1.5"})
 

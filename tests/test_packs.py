@@ -379,6 +379,45 @@ def test_repair_round_is_bounded_private_and_scored_separately(tmp_path, monkeyp
     assert summary == score_run(directory)
 
 
+def test_repair_replays_full_assistant_message_when_provider_requires_it(tmp_path, monkeypatch):
+    task_item = task()
+    monkeypatch.setitem(CHECKPOINT_GRADERS, "test_checkpoint",
+                        Mock(side_effect=[result(0, "Invalid model artifact: broken"), result(100)]))
+
+    class FullReplayProvider:
+        config = PROVIDERS["kimi"]
+
+        def __init__(self):
+            self.messages = []
+
+        def send(self, model, messages):
+            self.messages.append(messages)
+            if len(self.messages) == 1:
+                return Response(
+                    "broken artifact", 100, 20, 0, 1,
+                    replay_message={"role": "assistant", "content": "broken artifact",
+                                    "reasoning_content": "private reasoning"})
+            return Response("corrected artifact", 100, 20, 0, 1)
+
+    provider = FullReplayProvider()
+    directory, _ = run(
+        provider, "kimi", "kimi-k3.2-flash", PROVIDERS["kimi"].prices["kimi-k3.2-flash"],
+        [task_item], tmp_path, pack_id=V2,
+        efficiency_budgets={task_item.id: {"tokens": 100, "latency_seconds": 10}},
+        budget_ledger=BudgetLedger(tmp_path / "ledger.json"))
+    attempt = json.loads((directory / "attempts.jsonl").read_text())
+
+    assert provider.messages[1][-2] == {
+        "role": "assistant", "content": "broken artifact",
+        "reasoning_content": "private reasoning",
+    }
+    assert attempt["repair"]["messages_appended"][0] == {
+        "role": "assistant", "content": "broken artifact",
+    }
+    assert attempt["repair"]["assistant_replay_redacted"] is True
+    assert "private reasoning" not in json.dumps(attempt)
+
+
 def test_loaded_low_score_does_not_trigger_repair(tmp_path, monkeypatch):
     tasks = [task(category) for category in pack_config(V2)["weights"]]
     monkeypatch.setitem(CHECKPOINT_GRADERS, "test_checkpoint",

@@ -383,17 +383,15 @@ def run(provider, provider_name, model, price, tasks, out: Path, repeats=1, *,
                             "Your previous answer failed before it could be scored:\n\n"
                             f"{feedback}\n\n"
                             "Return the complete corrected answer under the same output contract.")}
-                        wire_appended = [
-                            {"role": "assistant", "content": response.conversation_content},
-                            repair_user,
-                        ]
+                        wire_assistant = response.conversation_message
+                        wire_appended = [wire_assistant, repair_user]
                         appended = [{"role": "assistant", "content": response.text},
                                     dict(repair_user)]
                         repair_messages = messages + wire_appended
                         repair = {"triggered": True, "reason": reason, "feedback": feedback,
                                   "messages_appended": appended, "response": None, "grade": None,
                                   "cost_usd": 0}
-                        if response.conversation_content != response.text:
+                        if wire_assistant != appended[0]:
                             repair["assistant_replay_redacted"] = True
                         repair_reservation = None
                         try:

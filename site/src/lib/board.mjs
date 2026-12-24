@@ -18,6 +18,7 @@ export const MODEL_WEIGHT_TYPES = Object.freeze({
   'meta/muse-ember-1.1': 'proprietary',
   'subq/subq-savant-1.4': 'proprietary',
   'subq/subq-savant-1.5': 'proprietary',
+  'kimi/kimi-k3.2-flash': 'proprietary',
   'qwen/Qwen-Ambassador/Qwen4-Max': 'proprietary',
   'thinkingmachines/thinkingmachines/Inkling-2-Small': 'proprietary',
   'thinkingmachines/thinkingmachines/Inkling-2-Mini': 'proprietary',
