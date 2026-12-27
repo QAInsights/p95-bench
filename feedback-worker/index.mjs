@@ -83,9 +83,9 @@ async function feedback(request, url, env) {
       INSERT INTO feedback (voter, vote, section, board, reason, model) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(voter) DO UPDATE SET
         vote = excluded.vote, section = excluded.section, board = excluded.board, reason = excluded.reason,
-        model = excluded.model,
+        model = CASE WHEN ? THEN feedback.model ELSE excluded.model END,
         day = CASE WHEN feedback.vote = excluded.vote THEN feedback.day ELSE excluded.day END
-    `).bind(voter, data.vote, data.section, data.board, data.reason, model).run();
+    `).bind(voter, data.vote, data.section, data.board, data.reason, model, data.model === undefined ? 1 : 0).run();
   }
   return new Response(null, { status: 204, headers: responseHeaders });
 }

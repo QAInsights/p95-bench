@@ -104,9 +104,12 @@ test('model requests normalize, update with reasons, clear and delete with an un
   assert.equal((await send({ ...sample, reason: 'Realistic tasks', model: ' Example Model ' })).status, 204);
   assert.equal(rows()[0].reason, 'Realistic tasks');
   assert.equal(rows()[0].model, 'Example Model');
-  assert.equal((await send({ ...sample, model: null, reason: null })).status, 204);
+  assert.equal((await send({ ...sample, vote: 'down' })).status, 204);
+  assert.equal(rows()[0].vote, 'down');
+  assert.equal(rows()[0].model, 'Example Model');
+  assert.equal((await send({ ...sample, vote: 'down', model: null, reason: null })).status, 204);
   assert.equal(rows()[0].model, null);
-  assert.equal((await send({ ...sample, model: 'Example Model' })).status, 204);
+  assert.equal((await send({ ...sample, vote: 'down', model: 'Example Model' })).status, 204);
   assert.equal((await send({ id: sample.id, vote: null })).status, 204);
   assert.equal(rows().length, 0);
 });
