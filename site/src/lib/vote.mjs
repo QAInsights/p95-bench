@@ -114,8 +114,6 @@ function resetRequest() {
     requestLabel.append(document.createTextNode('Requested '));
     const model = document.createElement('b');
     model.textContent = current.model;
-    model.style.color = 'var(--tone)';
-    model.style.fontWeight = '600';
     requestLabel.append(model);
     requestGo.textContent = 'Change';
   } else {
@@ -124,12 +122,25 @@ function resetRequest() {
   }
 }
 
-function openRequestForm() {
+async function openRequestForm() {
+  const anchor = group;
   cancelDismissal();
   compact(false);
   requestToggle.hidden = true;
   requestToggle.setAttribute('aria-expanded', 'true');
   requestForm.hidden = false;
+  await Promise.allSettled(fold.getAnimations().map(animation => animation.finished));
+  if (group !== anchor || !panel.isConnected || requestForm.hidden) return;
+  if (!panel.classList.contains('above')) {
+    const { top, bottom } = group.getBoundingClientRect();
+    const available = window.innerHeight - bottom - 20;
+    const deficit = panel.scrollHeight - available;
+    const scroll = Math.min(Math.ceil(deficit), Math.max(0, top - 10));
+    if (scroll > 0) {
+      window.scrollBy({ top: scroll, behavior: 'instant' });
+      positionPanel();
+    }
+  }
   requestInput.value = current.model ?? '';
   requestInput.focus({ preventScroll: true });
   Promise.allSettled(fold.getAnimations().map(animation => animation.finished)).then(() => {

@@ -126,7 +126,7 @@ const cards = {
   .request-toggle .request-check, .request-toggle svg.saved .request-plus { display: none; }
   .request-toggle svg.saved .request-check { display: initial; }
   .request-toggle .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .request-toggle b { color: var(--tone); font-weight: 600; }
+  .request-toggle :global(b) { color: var(--tone); font-weight: 600; }
   .request-toggle .go { margin-left: auto; padding-left: 6px; color: var(--mute); font-size: 12px; flex-shrink: 0; }
   .request-toggle:is(:hover, :focus-visible) {
     border-style: solid;

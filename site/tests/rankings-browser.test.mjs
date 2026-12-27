@@ -176,7 +176,7 @@ test('feedback is one shared toggle across data sections and leaderboards', asyn
 
 test('Missing models opens the request form and saves a model in the compact receipt', async t => {
   if (!executablePath) return t.skip('Chrome is unavailable');
-  const page = await browser.newPage();
+  const page = await browser.newPage({ viewport: { width: 1160, height: 760 } });
   t.after(() => page.close());
   page.setDefaultTimeout(4000);
   const votes = [];
@@ -185,20 +185,43 @@ test('Missing models opens the request form and saves a model in the compact rec
     return route.fulfill({ status: 204 });
   });
   await page.goto(baseUrl);
-  const thumb = page.locator('#score [data-vote="down"]');
+  const thumb = page.locator('[data-feedback="leaders"] [data-vote="down"]');
   await thumb.click();
   const before = await thumb.boundingBox();
+  const scrollBefore = await page.evaluate(() => window.scrollY);
   const panel = page.locator('.vote-panel');
   await panel.getByRole('button', { name: 'Missing models' }).click();
   const input = panel.locator('#feedback-model');
   await input.waitFor({ state: 'visible' });
   assert.equal(await input.evaluate(el => el === document.activeElement), true);
+  const bounds = await page.evaluate(() => {
+    const panel = document.querySelector('.vote-panel').getBoundingClientRect();
+    const close = document.querySelector('.vote-panel .close').getBoundingClientRect();
+    const input = document.querySelector('#feedback-model').getBoundingClientRect();
+    return {
+      height: window.innerHeight,
+      panel: { top: panel.top, bottom: panel.bottom },
+      close: { top: close.top, bottom: close.bottom },
+      input: { top: input.top, bottom: input.bottom },
+      scrollTop: document.querySelector('.vote-panel').scrollTop,
+    };
+  });
+  assert.equal(bounds.scrollTop, 0);
+  assert.ok(bounds.close.top >= 0 && bounds.close.bottom <= bounds.height);
+  assert.ok(bounds.close.top >= bounds.panel.top && bounds.close.bottom <= bounds.panel.bottom);
+  assert.ok(bounds.input.top >= 0 && bounds.input.bottom <= bounds.height);
+  assert.ok(bounds.input.top >= bounds.panel.top && bounds.input.bottom <= bounds.panel.bottom);
   await input.fill('Example Model');
   await input.press('Enter');
   await page.waitForFunction(() => document.querySelector('.caption span')?.textContent === 'Requested Example Model');
   assert.equal(votes.at(-1).model, 'Example Model');
   assert.equal(votes.at(-1).reason, 'Missing models');
-  assert.deepEqual(await thumb.boundingBox(), before);
+  const after = await thumb.boundingBox();
+  const scrollAfter = await page.evaluate(() => window.scrollY);
+  assert.equal(after.x, before.x);
+  assert.equal(after.width, before.width);
+  assert.equal(after.height, before.height);
+  assert.ok(Math.abs(before.y - after.y - (scrollAfter - scrollBefore)) < 1);
   const edit = panel.getByRole('button', { name: 'Edit', exact: true });
   await edit.waitFor({ state: 'visible' });
   await edit.click();
