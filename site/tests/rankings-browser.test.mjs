@@ -264,6 +264,35 @@ test('feedback floats beside the thumbs without moving results on narrow touchsc
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
 });
 
+test('editing a saved bottom-row reason keeps keyboard focus visible in a short viewport', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+  const page = await browser.newPage({ viewport: { width: 740, height: 320 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(4000);
+  await page.route('**/api/feedback', route => route.fulfill({ status: 204 }));
+  await page.goto(baseUrl);
+  await page.evaluate(() => document.fonts.ready);
+  const up = page.locator('#score [data-vote="up"]');
+  await up.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await up.click();
+  const card = page.getByRole('button', { name: 'Realistic tasks' });
+  await card.click();
+  const edit = page.getByRole('button', { name: 'Edit', exact: true });
+  await edit.press('Enter');
+  const checkFocus = () => page.waitForFunction(() => {
+    const selected = document.querySelector('.choices button:focus[aria-pressed="true"]');
+    if (!selected) return false;
+    const bounds = selected.getBoundingClientRect();
+    const panel = selected.closest('.vote-panel').getBoundingClientRect();
+    return bounds.top >= panel.top && bounds.bottom <= panel.bottom;
+  });
+  await checkFocus();
+  await page.keyboard.press('Escape');
+  await page.locator('.vote-panel').waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Edit feedback reason' }).press('Enter');
+  await checkFocus();
+});
+
 test('rankings sorting and filtering work in a browser', async t => {
   if (!executablePath) return t.skip('Chrome is unavailable');
 

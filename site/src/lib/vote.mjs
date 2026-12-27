@@ -120,7 +120,12 @@ function show(state) {
   if (!panel.isConnected) group.append(panel);
   if (state === 'editing') {
     const selected = panel.querySelector('.choices [aria-pressed="true"]');
-    (selected ?? panel.querySelector('.choices button:not([hidden])')).focus({ preventScroll: true });
+    const target = selected ?? panel.querySelector('.choices button:not([hidden])');
+    target.focus({ preventScroll: true });
+    // Wait for the grid to unfold before scrolling the panel to a lower row.
+    Promise.allSettled(fold.getAnimations().map(animation => animation.finished)).then(() => {
+      if (target === document.activeElement) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
     return;
   }
   if (state === 'error' || state === 'pending') return;
