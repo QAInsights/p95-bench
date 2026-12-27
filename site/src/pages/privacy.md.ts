@@ -4,7 +4,10 @@ export function GET() {
   const body = [
     '# Privacy Policy · P95 Bench',
     '',
-    '> P95 Bench (`p95.qainsights.com`), operated by QAInsights, is a public, static open-source benchmark site designed to minimize data collection.',
+    '> P95 Bench (`p95.qainsights.com`), operated by QAInsights, is a public open-source benchmark site designed to minimize data collection.',
+    '',
+    '## Optional feedback',
+    'When you vote, your browser saves a random ID and your selection in local storage so you can change or undo it across leaderboards. We store a hash of that ID, your vote, the leaderboard, section, UTC date and optional reason in Cloudflare D1. Selecting the same thumb again deletes your vote. Clearing browser storage removes your ability to change that vote. We use the request IP for rate limiting and exclude it from vote records.',
     '',
     `- **Canonical URL**: ${canonicalUrl('/privacy/')}`,
     '',

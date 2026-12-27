@@ -149,6 +149,10 @@ html.is-still :is(.intro > *, .tail, .live-dot) { animation: none; }
 .leader-icon-btn .icon-done { display: none; }
 .leader-icon-btn[data-state="done"] .icon-default { display: none; }
 .leader-icon-btn[data-state="done"] .icon-done { display: block; }
+.vote-panel { margin: 12px 0 18px; font-size: 14px; color: var(--ink); }
+.vote-panel [role="group"]:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; color: var(--mute); }
+.vote-panel button { padding: 8px 12px; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; cursor: pointer; }
+.vote-panel button:hover, .vote-panel button[aria-pressed="true"] { color: var(--lime); border-color: currentColor; }
 
 .bars { list-style: none; padding: 0; display: grid; gap: 6px; }
 .bars li { display: grid; grid-template-columns: 170px 1fr 56px; align-items: center; gap: 14px; padding: 5px 8px; margin-inline: -8px; border-radius: 8px; transition: background 140ms ease; }
