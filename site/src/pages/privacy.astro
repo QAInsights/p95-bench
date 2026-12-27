@@ -41,7 +41,7 @@ const jsonLd = pageJsonLd({ type: "WebPage", name: pageTitle, path: "/privacy/",
 
       <section class="method" aria-labelledby="feedback-title">
         <h2 id="feedback-title" class="label">Optional feedback</h2>
-        <p>When you vote, your browser saves a random ID and your selection in local storage so you can change or undo it across leaderboards. We store a hash of that ID, your vote, the leaderboard, section, UTC date and optional reason in Cloudflare D1. Selecting the same thumb again deletes your vote. Clearing browser storage removes your ability to change that vote. We use the request IP for rate limiting and exclude it from vote records.</p>
+        <p>When you vote, your browser saves a random ID and your selection in local storage so you can change or undo it across leaderboards. We store a hash of that ID, your vote, the leaderboard, section, UTC date, optional reason and optional model request (free text up to 80 characters) in Cloudflare D1. Model requests are visible only to the site owner and are removed when you undo your vote. Selecting the same thumb again deletes your vote. Clearing browser storage removes your ability to change that vote. We use the request IP for rate limiting and exclude it from vote records.</p>
       </section>
 
       <section class="method" aria-labelledby="collection-title">

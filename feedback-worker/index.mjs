@@ -41,12 +41,14 @@ async function owner(request, url, env) {
   return new Response(html, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
-function validFeedback({ vote, reason, board, section }) {
+function validFeedback({ vote, reason, board, section }, model) {
   return (vote === 'up' || vote === 'down')
     && typeof board === 'string' && Object.hasOwn(boards, board)
     && typeof section === 'string' && Object.hasOwn(sections, section)
     && (board === 'overall' || section === 'rankings')
-    && (reason === null || reasons[vote].includes(reason));
+    && (reason === null || reasons[vote].includes(reason))
+    && (model === null || (typeof model === 'string'
+      && model.length > 0 && model.length <= 80 && !/[\u0000-\u001f\u007f]/.test(model)));
 }
 
 async function feedback(request, url, env) {
@@ -69,18 +71,21 @@ async function feedback(request, url, env) {
 
   const data = await request.json().catch(() => null);
   if (typeof data?.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(data.id)) return invalid();
+  const model = data.model == null ? null
+    : typeof data.model === 'string' ? data.model.trim().replace(/\s+/g, ' ') : data.model;
   const digest = await crypto.subtle.digest('SHA-256', encoder.encode(data.id));
   const voter = btoa(String.fromCharCode(...new Uint8Array(digest)));
   if (data.vote === null) {
     await env.DB.prepare('DELETE FROM feedback WHERE voter = ?').bind(voter).run();
   } else {
-    if (!validFeedback(data)) return invalid();
+    if (!validFeedback(data, model)) return invalid();
     await env.DB.prepare(`
-      INSERT INTO feedback (voter, vote, section, board, reason) VALUES (?, ?, ?, ?, ?)
+      INSERT INTO feedback (voter, vote, section, board, reason, model) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(voter) DO UPDATE SET
         vote = excluded.vote, section = excluded.section, board = excluded.board, reason = excluded.reason,
+        model = CASE WHEN ? THEN feedback.model ELSE excluded.model END,
         day = CASE WHEN feedback.vote = excluded.vote THEN feedback.day ELSE excluded.day END
-    `).bind(voter, data.vote, data.section, data.board, data.reason).run();
+    `).bind(voter, data.vote, data.section, data.board, data.reason, model, data.model === undefined ? 1 : 0).run();
   }
   return new Response(null, { status: 204, headers: responseHeaders });
 }

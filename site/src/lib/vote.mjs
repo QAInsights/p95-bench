@@ -11,6 +11,12 @@ const fold = panel.querySelector('.fold');
 const question = panel.querySelector('.question span');
 const choices = panel.querySelectorAll('.choices button');
 const edit = panel.querySelector('.edit');
+const requestToggle = panel.querySelector('.request-toggle');
+const requestLabel = requestToggle.querySelector('.label');
+const requestGo = requestToggle.querySelector('.go');
+const requestIcon = requestToggle.querySelector('svg');
+const requestForm = panel.querySelector('.request-form');
+const requestInput = requestForm.querySelector('input[name="model"]');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let busy = false;
@@ -83,6 +89,7 @@ function open(button) {
   }
   cancelDismissal();
   panel.inert = false;
+  resetRequest();
   trigger = button;
   group = anchor;
   group.dataset.open = '';
@@ -96,8 +103,57 @@ function compact(value) {
   edit.hidden = !value || !caption.textContent;
 }
 
-function show(state) {
+function resetRequest() {
+  requestToggle.hidden = false;
+  requestToggle.setAttribute('aria-expanded', 'false');
+  requestForm.hidden = true;
+  requestInput.value = current.model ?? '';
+  requestIcon.classList.toggle('saved', Boolean(current.model));
+  requestLabel.replaceChildren();
+  if (current.model) {
+    requestLabel.append(document.createTextNode('Requested '));
+    const model = document.createElement('b');
+    model.textContent = current.model;
+    requestLabel.append(model);
+    requestGo.textContent = 'Change';
+  } else {
+    requestLabel.textContent = 'Suggest a model to benchmark';
+    requestGo.textContent = 'Optional';
+  }
+}
+
+async function openRequestForm() {
+  const anchor = group;
+  cancelDismissal();
+  compact(false);
+  requestToggle.hidden = true;
+  requestToggle.setAttribute('aria-expanded', 'true');
+  requestForm.hidden = false;
+  await Promise.allSettled(fold.getAnimations().map(animation => animation.finished));
+  if (group !== anchor || !panel.isConnected || requestForm.hidden) return;
+  if (!panel.classList.contains('above')) {
+    const { top, bottom } = group.getBoundingClientRect();
+    const available = window.innerHeight - bottom - 20;
+    const deficit = panel.scrollHeight - available;
+    const scroll = Math.min(Math.ceil(deficit), Math.max(0, top - 10));
+    if (scroll > 0) {
+      window.scrollBy({ top: scroll, behavior: 'instant' });
+      positionPanel();
+    }
+  }
+  requestInput.value = current.model ?? '';
+  requestInput.focus({ preventScroll: true });
+  Promise.allSettled(fold.getAnimations().map(animation => animation.finished)).then(() => {
+    if (requestInput === document.activeElement) {
+      requestInput.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  });
+}
+
+function show(state, { openRequest = false, modelAction = false } = {}) {
   const { vote, reason } = current;
+  const hadPanelFocus = panel.contains(document.activeElement);
+  if (state === 'editing' || state === 'saved') resetRequest();
   panel.dataset.tone = vote;
   panel.classList.toggle('removed', !vote);
   panel.classList.toggle('error', state === 'error');
@@ -106,15 +162,21 @@ function show(state) {
     editing: 'Edit your reason',
     error: 'Couldn’t save your change. Please try again.',
     pending: 'Saving…',
-    saved: reason ? 'Feedback saved' : 'Vote saved',
+    saved: reason || current.model ? 'Feedback saved' : 'Vote saved',
     removed: 'Vote removed',
   }[state];
   question.textContent = vote === 'up' ? 'What helped?' : 'What could be better?';
   caption.textContent = '';
+  let reasonLabel = '';
   for (const button of choices) {
     button.hidden = button.dataset.for !== vote;
     button.setAttribute('aria-pressed', String(button.value === reason));
-    if (button.value === reason && state === 'saved') caption.textContent = button.textContent.trim();
+    if (button.value === reason && state === 'saved') reasonLabel = button.textContent.trim();
+  }
+  if (state === 'saved') {
+    caption.textContent = current.model
+      ? `${reasonLabel && reason !== 'Missing models' ? `${reasonLabel} · ` : ''}Requested ${current.model}`
+      : reasonLabel;
   }
   compact(!vote || state === 'pending');
   if (!panel.isConnected) group.append(panel);
@@ -128,16 +190,24 @@ function show(state) {
     });
     return;
   }
+  if (openRequest) {
+    openRequestForm();
+    return;
+  }
   if (state === 'error' || state === 'pending') return;
-  if (reason) {
+  if (reason || current.model) {
     // Keep the selected card visible briefly before folding it into the receipt.
     foldTimer = setTimeout(() => {
       const keyboard = fold.querySelector(':focus-visible');
+      const focusInside = panel.contains(document.activeElement) || hadPanelFocus;
       compact(true);
-      if (keyboard) edit.focus({ preventScroll: true });
+      if (keyboard || (modelAction && focusInside)) {
+        if (!edit.hidden) edit.focus({ preventScroll: true });
+        else trigger.focus({ preventScroll: true });
+      }
     }, reducedMotion.matches ? 0 : 460);
   }
-  scheduleDismissal(vote && !reason ? 8000 : 3000);
+  scheduleDismissal(vote && !reason && !current.model ? 8000 : 3000);
 }
 
 function editReason(button) {
@@ -153,6 +223,17 @@ edit.addEventListener('click', () => editReason(trigger));
 for (const button of choices) {
   button.addEventListener('click', () => submit({ reason: button.value }));
 }
+requestToggle.addEventListener('click', openRequestForm);
+requestForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const model = requestInput.value.trim().replace(/\s+/g, ' ');
+  if (!model) {
+    if (current.model) submit({ model: null });
+    else requestInput.focus({ preventScroll: true });
+    return;
+  }
+  submit({ model });
+});
 panel.querySelector('.close').addEventListener('click', () => dismiss(true));
 function dismissOutside(event) {
   if (group && !group.contains(event.target)) dismiss(true);
@@ -209,15 +290,26 @@ function updateThumbs() {
   }
 }
 
-function nextResponse(group, { vote, reason }) {
+function nextResponse(group, action) {
+  const { vote, reason } = action;
   const { id } = current;
+  if (Object.hasOwn(action, 'model')) {
+    return current.vote ? { ...current, model: action.model } : null;
+  }
   if (reason) {
     // Another tab may have changed the vote while this tab waited for the lock.
     if (!reasons[current.vote]?.includes(reason)) return null;
     return { ...current, reason: current.reason === reason ? null : reason };
   }
   if (vote === current.vote) return { id, vote: null };
-  return { id, vote, section: group.dataset.feedback, board: group.dataset.board, reason: null };
+  return {
+    id,
+    vote,
+    section: group.dataset.feedback,
+    board: group.dataset.board,
+    reason: null,
+    model: current.model ?? null,
+  };
 }
 
 async function save(anchor, action) {
@@ -248,7 +340,10 @@ async function save(anchor, action) {
   }
   // Closing the panel while the request was in flight should keep it closed.
   if (!group) return;
-  show(next.vote ? 'saved' : 'removed');
+  show(next.vote ? 'saved' : 'removed', {
+    openRequest: action.reason === 'Missing models' && next.reason === 'Missing models',
+    modelAction: Object.hasOwn(action, 'model'),
+  });
 }
 
 async function submit(action) {
