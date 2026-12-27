@@ -174,6 +174,53 @@ test('feedback is one shared toggle across data sections and leaderboards', asyn
   assert.equal(votes[5].vote, 'down');
 });
 
+test('dismissing the feedback panel preserves the saved vote and reason', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+  const page = await browser.newPage({ reducedMotion: 'no-preference' });
+  t.after(() => page.close());
+  page.setDefaultTimeout(4000);
+  const votes = [];
+  await page.route('**/api/feedback', route => {
+    votes.push(route.request().postDataJSON());
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto(baseUrl);
+  const up = page.locator('#score [data-vote="up"]');
+  const panel = page.locator('.vote-panel');
+  const close = page.getByRole('button', { name: 'Dismiss feedback' });
+  await up.click();
+  await panel.getByText('Realistic tasks', { exact: true }).waitFor();
+  const timing = () => panel.evaluate(el => el.getAnimations()[0].effect.getTiming());
+  assert.equal((await timing()).delay, 8000);
+  await close.click();
+  await panel.waitFor({ state: 'detached' });
+  assert.equal(await up.getAttribute('aria-pressed'), 'true');
+  assert.equal(votes.length, 1);
+
+  const down = page.locator('#score [data-vote="down"]');
+  await down.click();
+  await panel.getByText('Missing models', { exact: true }).click();
+  await panel.getByText('Thanks! Vote and reason saved.').waitFor();
+  assert.equal((await timing()).delay, 3000);
+  assert.ok((await timing()).duration > 0);
+  await panel.evaluate(el => el.getAnimations()[0].finish());
+  await panel.waitFor({ state: 'detached' });
+  assert.equal(await down.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('p95-feedback')).reason), 'Missing models');
+  assert.equal(votes.length, 3);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await down.click();
+  await panel.getByText('Vote removed.').waitFor();
+  assert.equal((await timing()).duration, 0);
+  await page.keyboard.press('Tab');
+  assert.ok(await close.evaluate(el => el === document.activeElement));
+  assert.equal(await panel.evaluate(el => el.getAnimations()[0].playState), 'paused');
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'detached' });
+  assert.ok(await down.evaluate(el => el === document.activeElement));
+});
+
 test('rankings sorting and filtering work in a browser', async t => {
   if (!executablePath) return t.skip('Chrome is unavailable');
 
