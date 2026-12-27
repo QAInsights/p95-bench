@@ -16,6 +16,7 @@ import SeoHead from "../components/SeoHead.astro";
 import TopPluginsBanner from "../components/TopPluginsBanner.astro";
 import VizActions from "../components/VizActions.astro";
 import Feedback from "../components/Feedback.astro";
+import FeedbackPanel from "../components/FeedbackPanel.astro";
 import ScoreChart from "../components/ScoreChart.astro";
 import { homeJsonLd } from "../lib/seo.mjs";
 import { parseAgentSystems, agentComparisons, agentDisplay } from "../lib/agent-systems.mjs";
@@ -194,6 +195,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
         </ul>
       </section>
     </main>
+    <FeedbackPanel />
 
     <footer class="bottom">
       <span>Pack {data.pack_id}</span>
