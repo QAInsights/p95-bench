@@ -165,6 +165,13 @@ test('feedback is one shared toggle across data sections and leaderboards', asyn
   await down.click();
   await page.getByText('Vote removed.').waitFor();
   assert.deepEqual(votes[3], { id: votes[0].id, vote: null });
+  await down.click();
+  await page.getByText('Missing models', { exact: true }).waitFor();
+  await page.evaluate(() => localStorage.clear());
+  await down.click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('p95-feedback'))?.vote === 'down');
+  assert.notEqual(votes[5].id, votes[0].id);
+  assert.equal(votes[5].vote, 'down');
 });
 
 test('rankings sorting and filtering work in a browser', async t => {

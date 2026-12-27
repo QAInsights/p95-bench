@@ -13,15 +13,20 @@ panel.append(status, choices);
 
 let busy = false;
 let current;
+let storageUnavailable = false;
 
 function restore() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved?.id && (saved.vote === null || ['up', 'down'].includes(saved.vote))) return saved;
+    if (!storageUnavailable) {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved?.id && (saved.vote === null || ['up', 'down'].includes(saved.vote))) return saved;
+    }
   } catch {
-    // Browsers with storage disabled can still vote during this page visit.
+    storageUnavailable = true;
   }
-  return current ?? { id: crypto.randomUUID(), vote: null };
+  // Only reuse memory when storage is disabled. Clearing storage must forget the old ID.
+  if (storageUnavailable && current) return current;
+  return { id: crypto.randomUUID(), vote: null };
 }
 
 function remember(response) {
@@ -29,7 +34,7 @@ function remember(response) {
   try {
     localStorage.setItem(storageKey, JSON.stringify(response));
   } catch {
-    // Keep the in-memory response.
+    storageUnavailable = true;
   }
 }
 
