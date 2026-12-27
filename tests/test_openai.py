@@ -64,7 +64,7 @@ def test_deepseek_thinking_payload_and_reasoning_tokens(monkeypatch):
     assert all(config.reasoning_mode == 'provider-default'
                for name, config in PROVIDERS.items()
                if name not in {'deepseek', 'qwen', 'anthropic', 'openai', 'subq',
-                               'thinkingmachines', 'mistral'})
+                               'thinkingmachines', 'mistral', 'kimi'})
     captured = {}
 
     def request(path, body):

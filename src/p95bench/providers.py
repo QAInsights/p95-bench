@@ -26,14 +26,22 @@ class Response:
     latency_seconds: float = 0
     cache_write_tokens: int = field(default=0, kw_only=True)
     replay_content: InitVar[object] = field(default=None, kw_only=True)
+    replay_message: InitVar[object] = field(default=None, kw_only=True)
 
-    def __post_init__(self, replay_content):
+    def __post_init__(self, replay_content, replay_message):
         if replay_content is not None:
             self._conversation_content = replay_content
+        if replay_message is not None:
+            self._conversation_message = replay_message
 
     @property
     def conversation_content(self):
         return getattr(self, "_conversation_content", self.text)
+
+    @property
+    def conversation_message(self):
+        return getattr(self, "_conversation_message",
+                       {"role": "assistant", "content": self.conversation_content})
 
 
 class Provider(Protocol):
@@ -274,6 +282,21 @@ PROVIDERS = {
         pricing_source="https://api-docs.deepseek.com/quick_start/pricing/",
         reasoning_mode="thinking-high",
     ),
+    "kimi": ProviderConfig(
+        "https://api.moonshot.ai/v1", "MOONSHOT_API_KEY",
+        {"kimi-k3.2-flash": CacheWritePrice(.30, .006, 1.20, cache_write=.30)},
+        temperature=None,
+        extra={"reasoning_effort": "high",
+               "max_completion_tokens": DEFAULT_OUTPUT_TOKENS, "stream": True,
+               "stream_options": {"include_usage": True}},
+        output_limit_field="max_completion_tokens",
+        timeout_seconds=600,
+        max_retries=5,
+        cost_note=("USD · list-price estimate (includes reasoning tokens and default "
+                   "5-minute cache writes)."),
+        pricing_source="https://platform.kimi.ai/docs/pricing/chat",
+        reasoning_mode="thinking-high",
+    ),
     "mistral": ProviderConfig(
         "https://api.mistral.ai/v1", "MISTRAL_API_KEY",
         {"mistral-5-flash": Price(0.21, 0.025, 0.60),
@@ -508,6 +531,9 @@ class OpenAICompatible:
     def _conversation_content(self, choice, data, content):
         return content
 
+    def _replay_message(self, choice, data, content, conversation_content):
+        return None
+
     def send(self, model: str, messages: list[dict[str, str]]) -> Response:
         body = self._request_body(model, messages)
         start = time.perf_counter()
@@ -522,17 +548,18 @@ class OpenAICompatible:
         conversation_content = self._conversation_content(choice, data, content)
         if conversation_content == content:
             conversation_content = None
+        replay_message = self._replay_message(choice, data, content, conversation_content)
         if self.config.reasoning_mode.startswith("thinking"):
             reasoning = ((usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
                          or 0)
             response = DeepSeekResponse(
                 content, usage["prompt_tokens"], usage["completion_tokens"], cached, elapsed,
                 reasoning, choice.get("finish_reason", ""), cache_write_tokens=cache_write,
-                replay_content=conversation_content)
+                replay_content=conversation_content, replay_message=replay_message)
         else:
             response = Response(content, usage["prompt_tokens"], usage["completion_tokens"], cached,
                                 elapsed, cache_write_tokens=cache_write,
-                                replay_content=conversation_content)
+                                replay_content=conversation_content, replay_message=replay_message)
         return response
 
 
@@ -645,6 +672,16 @@ class Mistral(OpenAICompatible):
 
     def _message_text(self, content):
         return self._content_text(content)
+
+
+class Kimi(OpenAICompatible):
+    def _replay_message(self, choice, data, content, conversation_content):
+        message = copy.deepcopy(choice["message"])
+        if not isinstance(message, dict):
+            return None
+        message = {key: value for key, value in message.items() if value is not None}
+        message["role"] = "assistant"
+        return message
 
 
 class Muse(OpenAICompatible):
@@ -875,7 +912,7 @@ class Anthropic(OpenAICompatible):
 
 
 def get_provider(name: str) -> Provider:
-    adapter = {"anthropic": Anthropic, "gemini": Gemini, "meta": Muse,
+    adapter = {"anthropic": Anthropic, "gemini": Gemini, "kimi": Kimi, "meta": Muse,
                "mistral": Mistral}.get(name, OpenAICompatible)
     config = PROVIDERS[name]
     if name == "qwen":
