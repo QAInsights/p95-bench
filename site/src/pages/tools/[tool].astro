@@ -7,6 +7,7 @@ import "../../styles/board.css";
 import data from "../../data/leaderboard-p95-core.json";
 import SeoHead from "../../components/SeoHead.astro";
 import Feedback from "../../components/Feedback.astro";
+import FeedbackPanel from "../../components/FeedbackPanel.astro";
 import TopPluginsBanner from "../../components/TopPluginsBanner.astro";
 import { boardModels, boardTasks, formatCost, toolLabel, TOOLS } from "../../lib/board.mjs";
 import { attemptFraction, modelSlug } from "../../lib/scores.mjs";
@@ -104,6 +105,7 @@ const jsonLd = {
         </div>
       </section>
     </main>
+    <FeedbackPanel />
 
     <footer class="bottom">
       <span>Pack {data.pack_id} · {label}</span>

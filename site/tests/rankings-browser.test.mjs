@@ -149,7 +149,7 @@ test('feedback is one shared toggle across data sections and leaderboards', asyn
   assert.ok(await up.locator('.tip').isHidden());
   await up.click();
   await page.getByText('Realistic tasks', { exact: true }).click();
-  await page.getByText('Thanks! Vote and reason saved.').waitFor();
+  await page.getByText('Feedback saved').waitFor();
   assert.equal(votes.length, 2);
   assert.equal(votes[0].section, 'score');
   assert.equal(votes[1].reason, 'Realistic tasks');
@@ -163,7 +163,7 @@ test('feedback is one shared toggle across data sections and leaderboards', asyn
   await page.getByText('Missing models', { exact: true }).waitFor();
   assert.deepEqual(votes[2], { id: votes[0].id, board: 'k6', section: 'rankings', vote: 'down', reason: null });
   await down.click();
-  await page.getByText('Vote removed.').waitFor();
+  await page.getByText('Vote removed').waitFor();
   assert.deepEqual(votes[3], { id: votes[0].id, vote: null });
   await down.click();
   await page.getByText('Missing models', { exact: true }).waitFor();
@@ -190,7 +190,7 @@ test('dismissing the feedback panel preserves the saved vote and reason', async 
   const close = page.getByRole('button', { name: 'Dismiss feedback' });
   await up.click();
   await panel.getByText('Realistic tasks', { exact: true }).waitFor();
-  const timing = () => panel.evaluate(el => el.getAnimations()[0].effect.getTiming());
+  const timing = () => panel.evaluate(el => el.getAnimations().find(a => a.id === 'dismiss-feedback').effect.getTiming());
   assert.equal((await timing()).delay, 8000);
   await close.click();
   await panel.waitFor({ state: 'detached' });
@@ -200,26 +200,32 @@ test('dismissing the feedback panel preserves the saved vote and reason', async 
   const down = page.locator('#score [data-vote="down"]');
   await down.click();
   await panel.getByText('Missing models', { exact: true }).click();
-  await panel.getByText('Thanks! Vote and reason saved.').waitFor();
+  await panel.getByText('Feedback saved').waitFor();
+  const expanded = await panel.boundingBox();
+  await panel.getByRole('button', { name: 'Edit', exact: true }).waitFor();
+  await page.waitForFunction(() => document.querySelector('.vote-panel').offsetHeight < 100);
+  assert.ok((await panel.boundingBox()).height < expanded.height / 2);
+  assert.equal(await panel.getByRole('button').count(), 2);
   assert.equal((await timing()).delay, 3000);
   assert.ok((await timing()).duration > 0);
-  await panel.evaluate(el => el.getAnimations()[0].finish());
+  await panel.evaluate(el => el.getAnimations().find(a => a.id === 'dismiss-feedback').finish());
   await panel.waitFor({ state: 'detached' });
   assert.equal(await down.getAttribute('aria-pressed'), 'true');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('p95-feedback')).reason), 'Missing models');
   assert.equal(votes.length, 3);
 
   await page.getByRole('button', { name: 'Edit feedback reason' }).click();
-  assert.equal(await panel.getByText('Missing models').getAttribute('aria-pressed'), 'true');
+  const selected = panel.getByRole('button', { name: 'Missing models' });
+  assert.equal(await selected.getAttribute('aria-pressed'), 'true');
   assert.equal(votes.length, 3);
-  await panel.getByText('Missing models').click();
-  await panel.getByText(/Thanks! Vote saved/).waitFor();
+  await selected.click();
+  await panel.getByText('Vote saved').waitFor();
   assert.deepEqual(votes[3], { ...votes[2], reason: null });
   await close.click();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await down.click();
-  await panel.getByText('Vote removed.').waitFor();
+  await panel.getByText('Vote removed').waitFor();
   assert.equal((await timing()).duration, 0);
   await page.keyboard.press('Tab');
   assert.ok(await close.evaluate(el => el === document.activeElement));
@@ -227,6 +233,64 @@ test('dismissing the feedback panel preserves the saved vote and reason', async 
   await page.keyboard.press('Escape');
   await panel.waitFor({ state: 'detached' });
   assert.ok(await down.evaluate(el => el === document.activeElement));
+});
+
+test('feedback floats beside the thumbs without moving results on narrow touchscreens', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+  });
+  t.after(() => page.close());
+  page.setDefaultTimeout(4000);
+  await page.route('**/api/feedback', route => route.fulfill({ status: 204 }));
+  await page.goto(baseUrl);
+  await page.evaluate(() => document.fonts.ready);
+  const panel = page.locator('.vote-panel');
+  for (const [index, group] of (await page.locator('[data-feedback]').all()).entries()) {
+    const thumb = group.locator(index % 2 ? '[data-vote="down"]' : '[data-vote="up"]');
+    await thumb.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    const before = await thumb.boundingBox();
+    await thumb.tap();
+    await panel.getByText('Vote saved').waitFor();
+    assert.deepEqual(await thumb.boundingBox(), before);
+    const bounds = await panel.boundingBox();
+    assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320);
+    assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 568);
+    assert.equal(await panel.getByRole('group', { name: 'Optional reason' }).getByRole('button').count(), 4);
+    await page.touchscreen.tap(5, 5);
+    await panel.waitFor({ state: 'detached' });
+    assert.equal(await thumb.getAttribute('aria-pressed'), 'true');
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+});
+
+test('editing a saved bottom-row reason keeps keyboard focus visible in a short viewport', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+  const page = await browser.newPage({ viewport: { width: 740, height: 320 } });
+  t.after(() => page.close());
+  page.setDefaultTimeout(4000);
+  await page.route('**/api/feedback', route => route.fulfill({ status: 204 }));
+  await page.goto(baseUrl);
+  await page.evaluate(() => document.fonts.ready);
+  const up = page.locator('#score [data-vote="up"]');
+  await up.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await up.click();
+  const card = page.getByRole('button', { name: 'Realistic tasks' });
+  await card.click();
+  const edit = page.getByRole('button', { name: 'Edit', exact: true });
+  await edit.press('Enter');
+  const checkFocus = () => page.waitForFunction(() => {
+    const selected = document.querySelector('.choices button:focus[aria-pressed="true"]');
+    if (!selected) return false;
+    const bounds = selected.getBoundingClientRect();
+    const panel = selected.closest('.vote-panel').getBoundingClientRect();
+    return bounds.top >= panel.top && bounds.bottom <= panel.bottom;
+  });
+  await checkFocus();
+  await page.keyboard.press('Escape');
+  await page.locator('.vote-panel').waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Edit feedback reason' }).press('Enter');
+  await checkFocus();
 });
 
 test('rankings sorting and filtering work in a browser', async t => {

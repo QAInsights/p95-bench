@@ -1,0 +1,161 @@
+---
+import { reasons } from "../lib/feedback.mjs";
+
+// Keep the stored reason values stable while using shorter labels on the cards.
+const cards = {
+  "Helped me choose a model": ["Choosing a model", "m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"],
+  "Clear cost comparison": ["Cost comparison", "M19 6c0 2-3 3-7 3S5 8 5 6s3-3 7-3 7 1 7 3Zm0 0v12c0 2-3 3-7 3s-7-1-7-3V6m0 6c0 2 3 3 7 3s7-1 7-3"],
+  "Realistic tasks": ["Realistic tasks", "M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4 6-6m-1 1V4l3-3v3h3l-3 3z"],
+  "Tool-specific scores": ["Tool breakdown", "M4 5h8m4 0h4M4 12h3m4 0h9M4 19h11m4 0h1M12 3v4M8 10v4m8 3v4"],
+  "Missing models": ["Missing models", "m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"],
+  "Scoring is unclear": ["Unclear scores", "M3 4v16h18M8 15v-3m5 3V6m5 9V9"],
+  "Missing scenarios": ["Missing scenarios", "m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"],
+  "Results feel outdated": ["Outdated results", "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2"],
+};
+---
+
+<template id="feedback-panel">
+  <div class="vote-panel" role="group" aria-label="Feedback">
+    <div class="receipt">
+      <span class="seal" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path class="check" d="m5 12 4 4 10-10"/>
+          <path class="undo" d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>
+        </svg>
+      </span>
+      <div class="notice" role="status">
+        <strong></strong>
+        <div class="caption"><span></span></div>
+      </div>
+      <button type="button" class="edit" hidden>Edit</button>
+      <button type="button" class="close" aria-label="Dismiss feedback">×</button>
+    </div>
+    <div class="fold">
+      <div>
+        <div class="question"><span></span><small>Optional</small></div>
+        <div class="choices" role="group" aria-label="Optional reason">
+          {Object.entries(reasons).map(([vote, labels]) => labels.map((reason, index) => {
+            const [label, path] = cards[reason];
+            return (
+              <button type="button" data-for={vote} value={reason} style={`--delay: ${35 + index * 25}ms`}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={path}/>
+                </svg>
+                {label}
+              </button>
+            );
+          }))}
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  import "../lib/vote.mjs";
+</script>
+
+<style>
+  .vote-panel {
+    --tone: var(--lime);
+    --shift: -6px;
+    position: absolute;
+    z-index: 25;
+    right: 0;
+    top: calc(100% + 10px);
+    width: min(348px, 100vw - 28px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 12px 15px;
+    border-radius: 17px;
+    text-align: left;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--cell) 78%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--line) 76%, var(--mute));
+    box-shadow: inset 0 1px #ffffff0d, 0 14px 48px #0c0b10d6, 0 4px 12px #0c0b1073;
+    transform-origin: calc(100% - 38px) top;
+  }
+  .vote-panel.above {
+    bottom: calc(100% + 10px);
+    top: auto;
+    --shift: 6px;
+    transform-origin: calc(100% - 38px) bottom;
+  }
+  .vote-panel[data-tone="down"], .vote-panel.error { --tone: #ff9986; }
+  button { background: transparent; border: none; color: var(--stem); font: 13px/1.25 var(--display); cursor: pointer; }
+  .vote-panel button[hidden] { display: none; }
+  .receipt { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+  .seal { display: grid; place-items: center; width: 24px; height: 24px; background: var(--tone); color: var(--bg); border-radius: 50%; flex-shrink: 0; }
+  .removed .seal { background: var(--line); color: var(--ink); }
+  .removed .check, .vote-panel:not(.removed) .undo, .error .seal, .pending .seal { display: none; }
+  .notice { flex: 1; }
+  .notice strong { display: block; font: 600 15px/1.35 var(--display); letter-spacing: -.015em; }
+  .caption { display: grid; grid-template-rows: 0fr; opacity: 0; }
+  .compact .caption { grid-template-rows: 1fr; opacity: 1; }
+  .caption span { min-height: 0; overflow: hidden; font: 13px/1.35 var(--display); color: var(--mute); }
+  .close { margin-right: -5px; width: 30px; height: 30px; padding: 0; border-radius: 8px; font-size: 18px; }
+  .close:hover { color: var(--ink); background: var(--line); }
+  .edit { padding: 6px; color: var(--tone); }
+  .edit:hover { text-decoration: underline; }
+  .fold { display: grid; grid-template-rows: 1fr; }
+  .fold > div { min-height: 0; overflow: hidden; margin: 0 -6px; padding: 0 6px; }
+  .compact .fold { grid-template-rows: 0fr; opacity: 0; }
+  .question {
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--line) 89%, var(--mute));
+  }
+  .question small { color: var(--mute); font-size: 12px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding-bottom: 6px; }
+  .choices button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 10px;
+    text-align: left;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--line) 63%, var(--cell));
+    color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--line) 88%, var(--mute));
+  }
+  .choices svg { color: var(--stem); }
+  .choices button:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--tone) 6%, var(--cell));
+    border-color: color-mix(in srgb, var(--tone) 43%, var(--line));
+  }
+  .choices button[aria-pressed="true"] { background: color-mix(in srgb, var(--tone) 10%, var(--cell)); color: var(--tone); border-color: var(--tone); }
+  .choices button:is(:hover, :focus-visible, [aria-pressed="true"]) svg { color: var(--tone); }
+  @media (max-width: 360px) {
+    .vote-panel { padding-inline: 12px; }
+    .choices button { padding-inline: 8px; }
+  }
+  @media (pointer: coarse) {
+    .close { width: 44px; height: 44px; }
+    .edit { min-width: 44px; min-height: 44px; }
+    .vote-panel { padding-block: 8px; }
+    .question { margin-top: 6px; }
+  }
+  @media (max-height: 620px) {
+    .choices button { padding: 6px; gap: 5px; }
+    .question { margin: 3px 0 6px; padding-top: 7px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .vote-panel { transition: opacity 190ms ease-out, transform 320ms var(--ease-out-quint); }
+    @starting-style {
+      .vote-panel { opacity: 0; transform: translateY(var(--shift)) scale(.97); }
+    }
+    .choices button { transition: background-color 180ms, color 180ms, border-color 180ms, scale 200ms var(--ease-out-quart); }
+    .choices button:active { scale: .94; }
+    .fold { transition: grid-template-rows 310ms var(--ease-out-quart), opacity 160ms ease 60ms; }
+    .compact .fold { transition: grid-template-rows 320ms cubic-bezier(.45, 0, .15, 1), opacity 140ms; }
+    .caption { transition: grid-template-rows 300ms var(--ease-out-quart), opacity 180ms; }
+    .vote-panel:not(.compact) .choices button { animation: reveal 290ms var(--ease-out-quart) var(--delay) backwards; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(5px); } }
+  }
+</style>

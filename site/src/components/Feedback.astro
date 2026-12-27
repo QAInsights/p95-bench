@@ -5,62 +5,94 @@ const question = "Was P95 Bench useful to you?";
 
 <div data-feedback={section} data-board={board} class:list={["feedback", { prompt }]} role="group" aria-label={question}>
   {prompt && <strong>{question}</strong>}
-  <button type="button" class="leader-icon-btn" data-edit-reason hidden
-    aria-label="Edit feedback reason" title="Edit feedback reason">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
-    </svg>
-  </button>
-  {["up", "down"].map(vote => (
-    <button type="button" class="leader-icon-btn" data-vote={vote} aria-pressed="false"
-      aria-label={vote === "up" ? "P95 Bench was useful" : "P95 Bench was not useful"}>
+  <div class="ballot">
+    <button type="button" class="leader-icon-btn" data-edit-reason hidden
+      aria-label="Edit feedback reason" title="Edit feedback reason">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-        <path d="M7 10v11H3V10h4l5-6c1-2 4-1 3 2l-1 4h5a2 2 0 0 1 2 2.5l-1.7 7A2 2 0 0 1 17.4 21H7"/>
+        <path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
       </svg>
-      {prompt && (vote === "up" ? "Yes" : "No")}
-      <span class="tip" role="tooltip">
-        <b>{question}</b>
-        <span class="answer">{vote === "up" ? "Yes, this was useful" : "No, this wasn’t useful"}</span>
-        <span class="undo">Select again to undo</span>
-      </span>
     </button>
-  ))}
+    {["up", "down"].map(vote => (
+      <button type="button" class="leader-icon-btn" data-vote={vote} aria-pressed="false"
+        aria-label={vote === "up" ? "P95 Bench was useful" : "P95 Bench was not useful"}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 10v11H3V10h4l5-6c1-2 4-1 3 2l-1 4h5a2 2 0 0 1 2 2.5l-1.7 7A2 2 0 0 1 17.4 21H7"/>
+        </svg>
+        {prompt && (vote === "up" ? "Yes" : "No")}
+        <span class="tip" role="tooltip">
+          <b>{question}</b>
+          <span class="answer">{vote === "up" ? "Yes, this was useful" : "No, this wasn’t useful"}</span>
+          <span class="undo">Select again to undo</span>
+        </span>
+      </button>
+    ))}
+  </div>
 </div>
 
-<script>
-  import "../lib/vote.mjs";
-</script>
-
 <style>
-  .feedback { display: flex; align-items: center; gap: 4px; }
-  :global(.viz-actions) .feedback { margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--line); }
+  .feedback {
+    --button-width: 35px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    min-width: calc(3 * var(--button-width) + 8px);
+  }
+  .ballot {
+    display: flex;
+    padding: 3px;
+    background: var(--panel);
+    border: 1px solid color-mix(in srgb, var(--line) 90%, var(--mute));
+    border-radius: 12px;
+  }
   .prompt { flex-wrap: wrap; gap: 8px; margin-top: 18px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
   .prompt strong { margin-right: auto; }
-  .prompt button { width: auto; height: 38px; padding: 0 14px; gap: 6px; font: inherit; }
-  button { position: relative; --tone: var(--lime); }
-  button[hidden] { display: none; }
-  [data-vote="down"] { --tone: #ff9986; }
-  [data-vote="down"] svg { transform: rotate(180deg); }
-  button[aria-pressed="true"], button:hover, button:focus-visible {
-    color: var(--tone); border-color: var(--tone); background: color-mix(in srgb, var(--tone) 10%, transparent);
+  .prompt .ballot [data-vote] { width: 75px; height: 38px; gap: 6px; font: inherit; }
+  .prompt .ballot [data-edit-reason] { height: 38px; }
+  button.leader-icon-btn {
+    position: relative;
+    --tone: var(--lime);
+    width: var(--button-width);
+    height: 30px;
+    color: var(--stem);
+    border: none;
+    border-radius: 8px;
   }
-  .tip { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); width: max-content;
+  button[hidden] { display: none; }
+  .ballot [data-vote="down"] { --tone: #ff9986; }
+  [data-vote="down"] svg { transform: rotate(180deg); }
+  .ballot button:is(:hover, :focus-visible) { color: var(--tone); background: var(--cell); }
+  .ballot button[aria-pressed="true"] { color: var(--bg); background: var(--tone); }
+  .tip { visibility: hidden; opacity: 0; position: absolute; right: 0; bottom: calc(100% + 10px); width: max-content;
     max-width: min(230px, 60vw); color: var(--tone); font: 13px/1.5 var(--display); text-align: left;
-    padding: 10px 12px; background: var(--cell); border: 1px solid #403b4c; border-radius: 9px; z-index: 10;
+    padding: 10px 12px; background: var(--cell); border: 1px solid #403b4c; border-radius: 11px; z-index: 10;
     box-shadow: 0 8px 24px #0006; }
-  .tip::after { content: ""; position: absolute; inset: 100% 0 -9px; }
-  [data-below] .tip { top: calc(100% + 8px); bottom: auto; }
-  [data-below] .tip::after { inset: -9px 0 100%; }
+  .tip::after { content: ""; position: absolute; inset: 100% 0 -11px; }
+  [data-below] .tip { top: calc(100% + 10px); bottom: auto; }
+  [data-below] .tip::after { inset: -11px 0 100%; }
   .tip b { display: block; color: var(--ink); }
   [aria-pressed="true"] .answer, [aria-pressed="false"] .undo { display: none; }
-  button:focus-visible:not([data-dismissed]) .tip { display: block; }
-  @media (hover: hover) { button:hover:not([data-dismissed]) .tip { display: block; } }
-  @media (pointer: coarse) { button.leader-icon-btn { min-width: 44px; min-height: 44px; } }
-  @media (max-width: 580px) {
-    :global(.viz-actions) .feedback { margin-left: 0; padding-left: 4px; }
+  .feedback:not([data-open]) button:focus-visible:not([data-dismissed]) .tip { visibility: visible; opacity: 1; }
+  @media (hover: hover) {
+    .feedback:not([data-open]) button:hover:not([data-dismissed]) .tip { visibility: visible; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tip { transition: opacity 160ms ease; }
+    .ballot button { transition: background-color 180ms, color 180ms, scale 200ms var(--ease-out-quart); }
+    .ballot button:active { scale: .94; }
+    [data-vote][aria-pressed="true"] svg { animation: press 380ms var(--ease-out-quart); }
+    @keyframes press { from { scale: .82; } 45% { scale: 1.12; } to { scale: 1; } }
+    @starting-style { .ballot button[data-edit-reason] { width: 0; opacity: 0; } }
+    .ballot button[data-edit-reason] { transition: width 280ms var(--ease-out-quart), opacity 220ms, color 180ms, background-color 180ms; }
+  }
+  @media (pointer: coarse) {
+    .feedback { --button-width: 44px; }
+    button.leader-icon-btn { min-height: 44px; }
+  }
+  @media (max-width: 640px) {
     :global(.section-head:has(.viz-actions)) { flex-wrap: wrap; }
     :global(.section-head .viz-actions) { margin-left: auto; }
-    .prompt { justify-content: flex-end; }
     .prompt strong { flex-basis: 100%; }
     .prompt .tip { max-width: 48vw; }
   }
