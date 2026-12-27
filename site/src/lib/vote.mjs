@@ -3,18 +3,68 @@ import { pagesOrigin, reasons } from './feedback.mjs';
 const storageKey = 'p95-feedback';
 const endpoint = location.origin === pagesOrigin ? 'https://p95.qainsights.com/api/feedback' : '/api/feedback';
 const thumbs = document.querySelectorAll('[data-vote]');
+const editors = document.querySelectorAll('[data-edit-reason]');
 const panel = document.createElement('div');
 panel.className = 'vote-panel';
 const status = document.createElement('span');
 status.setAttribute('role', 'status');
+const close = document.createElement('button');
+close.type = 'button';
+close.className = 'leader-icon-btn';
+close.setAttribute('aria-label', 'Dismiss feedback');
+close.textContent = '×';
 const choices = document.createElement('div');
 choices.setAttribute('role', 'group');
 choices.setAttribute('aria-label', 'Optional reason');
-panel.append(status, choices);
+panel.append(status, close, choices);
 
 let busy = false;
 let current;
 let storageUnavailable = false;
+let dismissal;
+let trigger;
+
+function cancelDismissal() {
+  if (!dismissal) return;
+  dismissal.onfinish = null;
+  dismissal.cancel();
+  dismissal = null;
+}
+
+function dismiss() {
+  cancelDismissal();
+  if (panel.contains(document.activeElement)) {
+    trigger.focus({ preventScroll: true });
+    trigger.dataset.dismissed = '';
+  }
+  panel.remove();
+}
+
+function scheduleDismissal() {
+  const choosingReason = current.vote && !current.reason;
+  dismissal = panel.animate({ opacity: [1, 0] }, {
+    delay: choosingReason ? 8000 : 3000,
+    duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220,
+    easing: 'ease-out',
+    fill: 'forwards',
+  });
+  dismissal.onfinish = dismiss;
+  if (panel.querySelector(':focus-visible')) dismissal.pause();
+}
+
+close.addEventListener('click', dismiss);
+panel.addEventListener('keydown', event => {
+  if (event.key === 'Escape') dismiss();
+});
+panel.addEventListener('pointermove', () => {
+  if (dismissal) dismissal.currentTime = 0;
+});
+panel.addEventListener('focusin', event => {
+  if (event.target.matches(':focus-visible')) dismissal?.pause();
+});
+panel.addEventListener('focusout', () => {
+  if (dismissal?.playState === 'paused') dismissal.play();
+});
 
 function restore() {
   try {
@@ -41,7 +91,7 @@ function remember(response) {
 
 function sync() {
   current = restore();
-  panel.remove();
+  dismiss();
   updateThumbs();
 }
 
@@ -49,6 +99,29 @@ function updateThumbs() {
   for (const thumb of thumbs) {
     thumb.setAttribute('aria-pressed', String(thumb.dataset.vote === current.vote));
   }
+  for (const editor of editors) {
+    const { feedback, board } = editor.closest('[data-feedback]').dataset;
+    editor.hidden = !current.vote || current.section !== feedback || current.board !== board;
+  }
+}
+
+function openPanel(group) {
+  cancelDismissal();
+  const anchor = group.closest('.section-head') ?? group;
+  if (anchor.nextElementSibling !== panel) anchor.after(panel);
+}
+
+for (const editor of editors) {
+  editor.addEventListener('click', () => {
+    if (busy) return;
+    const group = editor.closest('[data-feedback]');
+    trigger = editor;
+    openPanel(group);
+    status.textContent = 'Edit feedback reason';
+    showReasons(group);
+    const selected = choices.querySelector('[aria-pressed="true"]');
+    (selected ?? choices.querySelector('button'))?.focus();
+  });
 }
 
 function showReasons(group) {
@@ -82,10 +155,10 @@ async function save(group, action) {
   if (!next) return sync();
   // Persist the ID before sending so a retry targets the same row even if the response is lost.
   remember(current);
-  const focused = choices.contains(document.activeElement) ? document.activeElement.textContent : null;
-  const anchor = group.closest('.section-head') ?? group;
-  anchor.after(panel);
+  if (action.vote) trigger = group.querySelector(`[data-vote="${action.vote}"]`);
+  openPanel(group);
   status.textContent = 'Saving…';
+  close.disabled = true;
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -102,10 +175,14 @@ async function save(group, action) {
     if (!next.vote) status.textContent = 'Vote removed.';
   } catch {
     status.textContent = 'Couldn’t save your change. Please try again.';
+    return;
   } finally {
+    close.disabled = false;
+    const focused = choices.contains(document.activeElement) ? document.activeElement.textContent : null;
     showReasons(group);
     if (focused) Array.from(choices.children).find(button => button.textContent === focused)?.focus();
   }
+  if (panel.isConnected) scheduleDismissal();
 }
 
 async function submit(group, action) {

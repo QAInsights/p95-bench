@@ -5,6 +5,12 @@ const question = "Was P95 Bench useful to you?";
 
 <div data-feedback={section} data-board={board} class:list={["feedback", { prompt }]} role="group" aria-label={question}>
   {prompt && <strong>{question}</strong>}
+  <button type="button" class="leader-icon-btn" data-edit-reason hidden
+    aria-label="Edit feedback reason" title="Edit feedback reason">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
+    </svg>
+  </button>
   {["up", "down"].map(vote => (
     <button type="button" class="leader-icon-btn" data-vote={vote} aria-pressed="false"
       aria-label={vote === "up" ? "P95 Bench was useful" : "P95 Bench was not useful"}>
@@ -32,6 +38,7 @@ const question = "Was P95 Bench useful to you?";
   .prompt strong { margin-right: auto; }
   .prompt button { width: auto; height: 38px; padding: 0 14px; gap: 6px; font: inherit; }
   button { position: relative; --tone: var(--lime); }
+  button[hidden] { display: none; }
   [data-vote="down"] { --tone: #ff9986; }
   [data-vote="down"] svg { transform: rotate(180deg); }
   button[aria-pressed="true"], button:hover, button:focus-visible {
@@ -50,6 +57,7 @@ const question = "Was P95 Bench useful to you?";
   @media (hover: hover) { button:hover:not([data-dismissed]) .tip { display: block; } }
   @media (pointer: coarse) { button.leader-icon-btn { min-width: 44px; min-height: 44px; } }
   @media (max-width: 580px) {
+    :global(.viz-actions) .feedback { margin-left: 0; padding-left: 4px; }
     :global(.section-head:has(.viz-actions)) { flex-wrap: wrap; }
     :global(.section-head .viz-actions) { margin-left: auto; }
     .prompt { justify-content: flex-end; }
