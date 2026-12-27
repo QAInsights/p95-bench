@@ -209,6 +209,14 @@ test('dismissing the feedback panel preserves the saved vote and reason', async 
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('p95-feedback')).reason), 'Missing models');
   assert.equal(votes.length, 3);
 
+  await page.getByRole('button', { name: 'Edit feedback reason' }).click();
+  assert.equal(await panel.getByText('Missing models').getAttribute('aria-pressed'), 'true');
+  assert.equal(votes.length, 3);
+  await panel.getByText('Missing models').click();
+  await panel.getByText(/Thanks! Vote saved/).waitFor();
+  assert.deepEqual(votes[3], { ...votes[2], reason: null });
+  await close.click();
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await down.click();
   await panel.getByText('Vote removed.').waitFor();

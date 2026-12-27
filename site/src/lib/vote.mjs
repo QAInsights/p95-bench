@@ -3,6 +3,7 @@ import { pagesOrigin, reasons } from './feedback.mjs';
 const storageKey = 'p95-feedback';
 const endpoint = location.origin === pagesOrigin ? 'https://p95.qainsights.com/api/feedback' : '/api/feedback';
 const thumbs = document.querySelectorAll('[data-vote]');
+const editors = document.querySelectorAll('[data-edit-reason]');
 const panel = document.createElement('div');
 panel.className = 'vote-panel';
 const status = document.createElement('span');
@@ -98,6 +99,29 @@ function updateThumbs() {
   for (const thumb of thumbs) {
     thumb.setAttribute('aria-pressed', String(thumb.dataset.vote === current.vote));
   }
+  for (const editor of editors) {
+    const { feedback, board } = editor.closest('[data-feedback]').dataset;
+    editor.hidden = !current.vote || current.section !== feedback || current.board !== board;
+  }
+}
+
+function openPanel(group) {
+  cancelDismissal();
+  const anchor = group.closest('.section-head') ?? group;
+  if (anchor.nextElementSibling !== panel) anchor.after(panel);
+}
+
+for (const editor of editors) {
+  editor.addEventListener('click', () => {
+    if (busy) return;
+    const group = editor.closest('[data-feedback]');
+    trigger = editor;
+    openPanel(group);
+    status.textContent = 'Edit feedback reason';
+    showReasons(group);
+    const selected = choices.querySelector('[aria-pressed="true"]');
+    (selected ?? choices.querySelector('button'))?.focus();
+  });
 }
 
 function showReasons(group) {
@@ -131,10 +155,8 @@ async function save(group, action) {
   if (!next) return sync();
   // Persist the ID before sending so a retry targets the same row even if the response is lost.
   remember(current);
-  cancelDismissal();
   if (action.vote) trigger = group.querySelector(`[data-vote="${action.vote}"]`);
-  const anchor = group.closest('.section-head') ?? group;
-  if (anchor.nextElementSibling !== panel) anchor.after(panel);
+  openPanel(group);
   status.textContent = 'Saving…';
   close.disabled = true;
   try {
