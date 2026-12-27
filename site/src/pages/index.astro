@@ -15,6 +15,7 @@ import ModelShowcase from "../components/ModelShowcase.astro";
 import SeoHead from "../components/SeoHead.astro";
 import TopPluginsBanner from "../components/TopPluginsBanner.astro";
 import VizActions from "../components/VizActions.astro";
+import Feedback from "../components/Feedback.astro";
 import ScoreChart from "../components/ScoreChart.astro";
 import { homeJsonLd } from "../lib/seo.mjs";
 import { parseAgentSystems, agentComparisons, agentDisplay } from "../lib/agent-systems.mjs";
@@ -145,6 +146,7 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
             </tfoot>
           </table>
         </div>
+        <Feedback section="rankings" prompt />
       </section>
 
       <ParetoChamber models={models} taskTotal={tasks.length * tools.length} />
@@ -164,10 +166,15 @@ const jsonLd = homeJsonLd({ models, taskTotal: tasks.length * tools.length, scen
         </section>
       )}
 
-      <AgentSystems rows={agentRows} notes={agentNotes} />
+      <AgentSystems rows={agentRows} notes={agentNotes}>
+        <Feedback slot="feedback" section="agent-systems" />
+      </AgentSystems>
 
       <section aria-labelledby="by-tool-title">
-        <h2 id="by-tool-title" class="label">By tool <span>dedicated leaderboards</span></h2>
+        <div class="section-head">
+          <h2 id="by-tool-title" class="label">By tool <span>dedicated leaderboards</span></h2>
+          <Feedback section="by-tool" />
+        </div>
         <div class="tool-links">
           {tools.map(t => <a class="tool-link-card" href={`/tools/${t}/`}><strong>{toolLabel(t)}</strong><span>{tasks.length} tasks →</span></a>)}
         </div>

@@ -1,4 +1,5 @@
 ---
+import Feedback from "./Feedback.astro";
 import { featuredLeaders, formatCost } from "../lib/board.mjs";
 import { bestFeatherWand } from "../lib/agent-systems.mjs";
 import { buildFeatherWandExportData, buildLeaderExportData } from "../lib/leader-card-actions.mjs";
@@ -57,7 +58,10 @@ const cards = [
 
 {cards.length > 0 && (
   <section class="leaders-section" aria-labelledby="leaders-title">
-    <h2 id="leaders-title" class="label">Category leaders <span>top proprietary, open-weight &amp; Feather Wand models</span></h2>
+    <div class="section-head">
+      <h2 id="leaders-title" class="label">Category leaders <span>top proprietary, open-weight &amp; Feather Wand models</span></h2>
+      <Feedback section="leaders" />
+    </div>
     <p id="leaders-status" role="status" aria-live="polite" class="visually-hidden"></p>
     <div class="leaders-grid">
       {cards.map(card => (

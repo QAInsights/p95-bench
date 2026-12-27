@@ -6,6 +6,7 @@ import "../../styles/geist.css";
 import "../../styles/board.css";
 import data from "../../data/leaderboard-p95-core.json";
 import SeoHead from "../../components/SeoHead.astro";
+import Feedback from "../../components/Feedback.astro";
 import TopPluginsBanner from "../../components/TopPluginsBanner.astro";
 import { boardModels, boardTasks, formatCost, toolLabel, TOOLS } from "../../lib/board.mjs";
 import { attemptFraction, modelSlug } from "../../lib/scores.mjs";
@@ -80,7 +81,10 @@ const jsonLd = {
       </section>
 
       <section aria-labelledby="tool-rankings-title">
-        <h2 id="tool-rankings-title" class="label">{label} Rankings <span>score / 100 · {tasks.length} tasks</span></h2>
+        <div class="section-head">
+          <h2 id="tool-rankings-title" class="label">{label} Rankings <span>score / 100 · {tasks.length} tasks</span></h2>
+          <Feedback section="rankings" board={tool} />
+        </div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>#</th><th>Model</th><th class="n">{label} Score</th><th class="n">Overall</th><th class="n">{label} Cost</th><th class="n">Avg Speed</th></tr></thead>

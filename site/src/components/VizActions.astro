@@ -1,4 +1,5 @@
 ---
+import Feedback from "./Feedback.astro";
 const { id, title, subtitle = "", filename, kind, data } = Astro.props;
 ---
 
@@ -43,6 +44,7 @@ const { id, title, subtitle = "", filename, kind, data } = Astro.props;
       <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
     </svg>
   </button>
+  <Feedback section={id} />
 </div>
 
 <script>

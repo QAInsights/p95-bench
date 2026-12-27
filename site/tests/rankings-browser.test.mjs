@@ -130,6 +130,43 @@ test('the score chart fits a phone while rankings scroll inside the table', asyn
   assert.ok(widths.table > widths.wrapper);
 });
 
+test('feedback is one shared toggle across data sections and leaderboards', async t => {
+  if (!executablePath) return t.skip('Chrome is unavailable');
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  page.setDefaultTimeout(4000);
+  const votes = [];
+  await page.route('**/api/feedback', route => {
+    votes.push(route.request().postDataJSON());
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto(baseUrl);
+  assert.equal(await page.locator('.section-head [data-vote]').count(), 14);
+  const up = page.locator('#score [data-vote="up"]');
+  await up.hover();
+  await up.locator('.tip').waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await up.locator('.tip').isHidden());
+  await up.click();
+  await page.getByText('Realistic tasks', { exact: true }).click();
+  await page.getByText('Thanks! Vote and reason saved.').waitFor();
+  assert.equal(votes.length, 2);
+  assert.equal(votes[0].section, 'score');
+  assert.equal(votes[1].reason, 'Realistic tasks');
+  assert.equal(await page.locator('[data-vote="up"][aria-pressed="true"]').count(), 8);
+  await page.goto(baseUrl + 'tools/k6/');
+  await page.locator('[data-vote="up"][aria-pressed="true"]').waitFor();
+  const down = page.locator('[data-vote="down"]');
+  await down.focus();
+  await down.locator('.tip').waitFor();
+  await page.keyboard.press('Enter');
+  await page.getByText('Missing models', { exact: true }).waitFor();
+  assert.deepEqual(votes[2], { id: votes[0].id, board: 'k6', section: 'rankings', vote: 'down', reason: null });
+  await down.click();
+  await page.getByText('Vote removed.').waitFor();
+  assert.deepEqual(votes[3], { id: votes[0].id, vote: null });
+});
+
 test('rankings sorting and filtering work in a browser', async t => {
   if (!executablePath) return t.skip('Chrome is unavailable');
 
