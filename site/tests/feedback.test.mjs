@@ -96,11 +96,63 @@ test('votes update across sections, retain one optional reason and undo by delet
   assert.equal(rows()[0].vote, 'up');
 });
 
+test('model requests normalize, update with reasons, clear and delete with an undone vote', async t => {
+  const { db, send } = fixture(t);
+  const rows = () => db.prepare('SELECT * FROM feedback').all();
+  assert.equal((await send({ ...sample, model: '  Example   Model  ' })).status, 204);
+  assert.equal(rows()[0].model, 'Example Model');
+  assert.equal((await send({ ...sample, reason: 'Realistic tasks', model: ' Example Model ' })).status, 204);
+  assert.equal(rows()[0].reason, 'Realistic tasks');
+  assert.equal(rows()[0].model, 'Example Model');
+  assert.equal((await send({ ...sample, model: null, reason: null })).status, 204);
+  assert.equal(rows()[0].model, null);
+  assert.equal((await send({ ...sample, model: 'Example Model' })).status, 204);
+  assert.equal((await send({ id: sample.id, vote: null })).status, 204);
+  assert.equal(rows().length, 0);
+});
+
+test('dashboard groups, filters and safely escapes requested models', async t => {
+  const { db, send, login, get } = fixture(t);
+  const session = (await login()).headers.get('set-cookie').split(';')[0];
+  const stats = async query => (await get('/stats?' + query, session)).text();
+  assert.match(await stats('days=30'), /No model requests yet\./);
+
+  assert.equal((await send({ ...sample, model: 'Example Model' })).status, 204);
+  assert.equal((await send({
+    ...sample,
+    id: crypto.randomUUID(),
+    vote: 'down',
+    section: 'rankings',
+    board: 'k6',
+    model: 'example model',
+  })).status, 204);
+  assert.equal((await send({
+    ...sample,
+    id: crypto.randomUUID(),
+    model: '<script>alert(1)</script>',
+  })).status, 204);
+
+  const html = await stats('days=30');
+  assert.match(html, /Requested models · 3 requests/);
+  const requestSection = html.match(/<section class="wide"><h2>Requested models[\s\S]*?<\/section>/)[0];
+  const requestRows = requestSection.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
+  assert.equal((requestRows.match(/<tr>/g) ?? []).length, 2);
+  assert.match(requestSection, /<th scope="row">(Example Model|example model)<\/th><td>2<\/td><td>1<\/td>/);
+  assert.ok(!html.includes('<script>alert(1)</script>'));
+  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+
+  const filtered = await stats('days=30&board=k6');
+  assert.match(filtered, /Requested models · 1 requests/);
+  assert.match(filtered, /<th scope="row">example model<\/th><td>1<\/td><td>1<\/td>/);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM feedback').get().n, 3);
+});
+
 test('public submissions reject cross-origin, malformed, oversized and rate-limited votes', async t => {
   const { env, send, db } = fixture(t);
   assert.equal((await send(sample, 'https://example.com')).status, 404);
   for (const patch of [{ vote: 'yes' }, { id: 2 }, { section: 'constructor' }, { board: 'bad' },
-    { reason: 'Missing models' }, { reason: 'x'.repeat(1024) }]) {
+    { reason: 'Missing models' }, { reason: 'x'.repeat(1024) },
+    { model: 'x'.repeat(81) }, { model: 42 }, { model: 'bad\u0001model' }]) {
     assert.equal((await send({ ...sample, ...patch })).status, 400);
   }
   env.VOTE_LIMIT.limit = async () => ({ success: false });

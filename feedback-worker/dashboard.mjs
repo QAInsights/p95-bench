@@ -48,6 +48,41 @@ function reasonList(rows, vote) {
   }).join('');
 }
 
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]);
+}
+
+function requestedModels(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = row.model.toLowerCase();
+    let group = groups.get(key);
+    if (!group) {
+      group = { name: row.model, total: 0, down: 0, spellings: new Map() };
+      groups.set(key, group);
+    }
+    group.total += row.n;
+    if (row.vote === 'down') group.down += row.n;
+    group.spellings.set(row.model, (group.spellings.get(row.model) ?? 0) + row.n);
+  }
+  for (const group of groups.values()) {
+    let mostRows = 0;
+    for (const [name, n] of group.spellings) {
+      if (n > mostRows) {
+        group.name = name;
+        mostRows = n;
+      }
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+}
+
 export async function dashboard(db, params) {
   const board = Object.hasOwn(filters, params.get('board')) ? params.get('board') : 'all';
   const days = Object.hasOwn(periods, params.get('days')) ? params.get('days') : '30';
@@ -58,6 +93,14 @@ export async function dashboard(db, params) {
     WHERE day >= ? AND (? = 'all' OR board = ?)
     GROUP BY day, board, section, vote, reason
   `).bind(start, board, board).all();
+  const { results: modelResults } = await db.prepare(`
+    SELECT model, vote, count(*) AS n FROM feedback
+    WHERE model IS NOT NULL AND day >= ? AND (? = 'all' OR board = ?)
+    GROUP BY model, vote
+  `).bind(start, board, board).all();
+  const allModels = requestedModels(modelResults);
+  const modelTotal = allModels.reduce((sum, model) => sum + model.total, 0);
+  const models = allModels.slice(0, 25);
   const { up, down, total } = counts(results);
   const answered = counts(results.filter(row => row.reason)).total;
   return `<!doctype html>
@@ -116,5 +159,9 @@ ${trend(results, Number(days), now)}</section>
 <section class="wide"><h2>Optional reasons · ${answered} of ${total} votes</h2>
 <div class="grid"><div><h3 class="up">Useful</h3>${reasonList(results, 'up')}</div>
 <div><h3 class="down">Not useful</h3>${reasonList(results, 'down')}</div></div></section>
+<section class="wide"><h2>Requested models · ${modelTotal} requests</h2>
+${modelTotal ? `<table><thead><tr><th>Model</th><th>Requests</th><th>Thumbs down</th></tr></thead>
+<tbody>${models.map(model => `<tr><th scope="row">${escapeHtml(model.name)}</th><td>${model.total}</td><td>${model.down}</td></tr>`).join('')}</tbody></table>`
+    : '<p>No model requests yet.</p>'}</section>
 </main></body></html>`;
 }
