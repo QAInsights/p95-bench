@@ -1,3 +1,4 @@
+export const pagesOrigin = 'https://p95-bench.pages.dev';
 export const boards = { overall: 'Overall', jmeter: 'JMeter', k6: 'k6', locust: 'Locust', gatling: 'Gatling' };
 export const sections = {
   leaders: 'Category leaders',

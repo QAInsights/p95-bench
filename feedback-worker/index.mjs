@@ -1,4 +1,4 @@
-import { boards, reasons, sections } from '../site/src/lib/feedback.mjs';
+import { boards, pagesOrigin, reasons, sections } from '../site/src/lib/feedback.mjs';
 import { dashboard } from './dashboard.mjs';
 
 const headers = {
@@ -50,7 +50,17 @@ function validFeedback({ vote, reason, board, section }) {
 }
 
 async function feedback(request, url, env) {
-  if (request.method !== 'POST' || request.headers.get('Origin') !== url.origin) return hidden();
+  const origin = request.headers.get('Origin');
+  if (origin !== url.origin && origin !== pagesOrigin) return hidden();
+  const responseHeaders = origin === pagesOrigin ? { ...headers, 'Access-Control-Allow-Origin': pagesOrigin } : headers;
+  if (request.method === 'OPTIONS' && origin === pagesOrigin) {
+    return new Response(null, { status: 204, headers: {
+      ...responseHeaders,
+      'Access-Control-Allow-Methods': 'POST',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    } });
+  }
+  if (request.method !== 'POST') return hidden();
   const invalid = () => new Response(null, { status: 400, headers });
   const size = Number(request.headers.get('Content-Length'));
   if (!(size > 0 && size <= 1024) || request.headers.get('Content-Type') !== 'application/json') return invalid();
@@ -72,7 +82,7 @@ async function feedback(request, url, env) {
         day = CASE WHEN feedback.vote = excluded.vote THEN feedback.day ELSE excluded.day END
     `).bind(voter, data.vote, data.section, data.board, data.reason).run();
   }
-  return new Response(null, { status: 204, headers });
+  return new Response(null, { status: 204, headers: responseHeaders });
 }
 
 export default {

@@ -1,6 +1,7 @@
-import { reasons } from './feedback.mjs';
+import { pagesOrigin, reasons } from './feedback.mjs';
 
 const storageKey = 'p95-feedback';
+const endpoint = location.origin === pagesOrigin ? 'https://p95.qainsights.com/api/feedback' : '/api/feedback';
 const thumbs = document.querySelectorAll('[data-vote]');
 const panel = document.createElement('div');
 panel.className = 'vote-panel';
@@ -86,7 +87,7 @@ async function save(group, action) {
   anchor.after(panel);
   status.textContent = 'Saving…';
   try {
-    const response = await fetch('/api/feedback', {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(next),

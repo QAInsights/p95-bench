@@ -107,3 +107,18 @@ test('public submissions reject cross-origin, malformed, oversized and rate-limi
   assert.equal((await send(sample)).status, 429);
   assert.equal(db.prepare('SELECT count(*) AS n FROM feedback').get().n, 0);
 });
+
+test('only the production Pages alias can submit cross-origin votes', async t => {
+  const { env, send } = fixture(t);
+  const pages = 'https://p95-bench.pages.dev';
+  const preflight = from => worker.fetch(new Request(origin + '/api/feedback', {
+    method: 'OPTIONS', headers: { Origin: from, 'Access-Control-Request-Method': 'POST' },
+  }), env);
+  assert.equal((await preflight('https://other.pages.dev')).status, 404);
+  const allowed = await preflight(pages);
+  assert.equal(allowed.status, 204);
+  assert.equal(allowed.headers.get('access-control-allow-methods'), 'POST');
+  const response = await send(sample, pages);
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get('access-control-allow-origin'), pages);
+});
